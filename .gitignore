@@ -1,0 +1,165 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+.cache/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Conda environments
+.conda/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# PyCharm
+#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#  be added to the global gitignore or merged into this file.  For a more nuclear
+#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
+.idea/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# Data directories (can be large)
+data/wsi/
+data/tiles/
+data/features/
+data/expression/
+*.svs
+*.tiff
+*.tif
+*.ndpi
+
+# Logs and temporary files
+logs/
+*.tmp
+bootstrap_errors.log
+bootstrap.log
+
+# Model checkpoints and results
+results/eval/*/
+*.hdf5
+*.zarr
+
+# Wandb
+wandb/
+
+# Cache directories
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Documentation builds
+docs/_build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Package files
+*.tar.gz
+*.zip
+
+# Temporary data files
+manifests/*.json
+manifests/*.csv
+splits/
+status/
+
+# Exclude sample test data, reproducible splits, paired manifests, and compact summaries
+!/tests/small_sample/
+!/data/.gitkeep
+!/results/.gitkeep
+!/splits/
+!/splits/**
+!/manifests/tcga_*_paired_200pt.csv
+!/manifests/multitissue_manifest_summary.json
+!/manifests/tcga_*_200pt.txt
+!/results/epoch_ablation_v3/
+!/results/epoch_ablation_v3/**
+!/results/multitissue_v1/
+!/results/multitissue_v1/**
+!/results/full_cohort_v3/cms_stratification/
+!/results/full_cohort_v3/cms_stratification/**
+!/paper/plos_one/figures/*.tif
+
+# Large binaries, checkpoints, logs, Nextflow, Marimo, caches, and PNG heatmaps stay ignored
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.npy
+*.log
+results/checkpoints/
+work/
+.nextflow*
+**/__marimo__/
+*clinical_cache.json
+results/*/attention_heatmaps/*.png
+
+# Configuration backups
+config_backup*.yaml
+
+# Additional data, model caches, and LaTeX build intermediates
+data/features*/
+data/tiles*/
+results/*/linear_models/
+results/*/checkpoints/
+*.pkl
+*.joblib
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz

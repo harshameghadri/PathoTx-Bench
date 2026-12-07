@@ -1,0 +1,34 @@
+# Include important project files
+include README.md
+include LICENSE
+include requirements.txt
+include environment.yml
+include config.yaml
+include bootstrap.sh
+include Dockerfile
+include Singularity.def
+include setup.py
+include run_train.sbatch
+
+# Include all source code
+recursive-include src *.py
+
+# Include tests
+recursive-include tests *.py
+
+# Include sample data
+recursive-include tests/small_sample *
+
+# Include documentation
+recursive-include docs *.md *.rst
+
+# Include notebooks
+recursive-include notebooks *.ipynb
+
+# Exclude cache and temporary files
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude *.pyd
+global-exclude __pycache__
+global-exclude *.so
+global-exclude .DS_Store

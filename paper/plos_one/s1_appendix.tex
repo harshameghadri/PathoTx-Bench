@@ -1,0 +1,272 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\sloppy
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Supporting Information (S1 Appendix)\par}
+\vspace{0.6em}
+{\large\bfseries PathoTx-Bench: Leakage-Free, Multi-Tissue Benchmarking of Whole-Slide Image-to-Transcriptome Prediction Across Linear Baselines, Spatial Transformers, and Foundation Encoders\par}
+\vspace{0.5em}
+{\normalsize Sri Harsha Meghadri\par}
+{\small\url{https://github.com/harshameghadri/PathoTx-Bench}\par}
+\end{center}
+\hrule
+\vspace{1.0em}
+
+% =========================================================================
+% S1 TEXT
+% =========================================================================
+\section*{S1 Text. Supporting Methods, Quality-Control Presets, Mathematical Formulations, and Reproducibility Guide}
+
+\subsection*{1. Tissue-Agnostic WSI Quality-Control Presets}
+
+Whole-slide images are standardized to a physical resolution of $0.50\ \mu\text{m}/\text{px}$ ($20\times$ equivalent) and tiled into $512 \times 512$ pixel patches using five YAML-configured quality-control presets (\texttt{src/pathotx/presets/qc.yaml}). Each preset adapts foreground tissue masking, morphological cleanup, Laplacian variance blur filtering ($\text{Var}(\nabla^2 I)$), optical-density and dark-nuclei retention, and HSV artificial pen-ink filtering to specific tissue morphologies (Table A in S1 Text).
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{Table A in S1 Text. Parameters of the five tissue-tailored quality-control YAML presets in PathoTx-Bench.}}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\textwidth}{@{}l c c c c c c c X@{}}
+\toprule
+\textbf{Preset} & \textbf{Tissue} & \textbf{Lap.} & \textbf{Close /} & \textbf{Fill} & \textbf{OD / Dark} & \textbf{Pigment} & \textbf{Ink} & \textbf{Target Tissue Morphology} \\
+ & \textbf{Thr.} & \textbf{Min} & \textbf{Open} & \textbf{Holes} & \textbf{Nuc.} & \textbf{Safe} & \textbf{Sat./Val.} & \\
+\midrule
+\texttt{standard\_he} & 0.15 & 60.0 & 5 / 3 & No & Off / Off & No & 170 / 180 & Solid H\&E resections (COAD, BRCA, liver, prostate) \\
+\texttt{clear\_or\_mucinous} & 0.08 & 25.0 & 7 / 2 & Yes & 0.05 / $\le 170$ & No & 170 / 180 & Clear-cell, mucinous, or adipocyte-rich tumors \\
+\texttt{aerated\_or\_papillary} & 0.06 & 35.0 & 11 / 1 & Yes & 0.05 / $\le 165$ & Yes & 190 / 160 & Aerated lung parenchyma (LUAD) and papillary fronds \\
+\texttt{biopsy\_small} & 0.08 & 30.0 & 3 / 1 & Yes & 0.06 / $\le 165$ & No & 170 / 180 & Core needle biopsies and tissue microarrays (min 1 patch) \\
+\texttt{pigment\_safe} & 0.10 & 40.0 & 5 / 2 & Yes & 0.06 / $\le 155$ & Yes & 200 / 220 & Melanoma and pigment-rich specimens (melanin/hemosiderin) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{2. Mathematical Formulations of Loss Functions, Model Architectures, and Spatial Attribution}
+
+\subsubsection*{2.1 Hybrid MSE-Pearson Loss and Output Bias Initialization}
+Let $\hat{Y}, Y \in \mathbb{R}^{B \times G}$ denote predicted and observed $\log_2(\text{TPM} + 1)$ gene expression across a mini-batch of $B$ patients and $G = 1{,}000$ target genes. Output layer biases are initialized to the training-split empirical gene means $\bar{y}_{\text{train}} \in \mathbb{R}^G$ prior to optimization. Models minimize the multi-objective loss:
+\begin{equation}
+\mathcal{L}_{\text{hybrid}}(\hat{Y}, Y) = \lambda_{\text{MSE}} \frac{1}{BG}\sum_{b=1}^B\sum_{g=1}^G (\hat{Y}_{b,g} - Y_{b,g})^2 + \lambda_{\text{corr}}\left(1 - \frac{1}{|\mathcal{G}_+|}\sum_{g \in \mathcal{G}_+} r_g(\hat{Y}_{:,g}, Y_{:,g})\right),
+\end{equation}
+with $\lambda_{\text{MSE}} = 0.25$, $\lambda_{\text{corr}} = 0.75$, and $\mathcal{G}_+$ denoting genes with positive batch target variance ($\sum_b (Y_{b,g} - \bar{Y}_g)^2 > 10^{-8}$), computed in FP32 precision for mixed-precision stability:
+\begin{equation}
+r_g(\hat{Y}_{:,g}, Y_{:,g}) = \frac{\sum_{b=1}^B (\hat{Y}_{b,g} - \bar{\hat{Y}}_g)(Y_{b,g} - \bar{Y}_g)}{\sqrt{\sum_{b=1}^B (\hat{Y}_{b,g} - \bar{\hat{Y}}_g)^2 + \epsilon}\sqrt{\sum_{b=1}^B (Y_{b,g} - \bar{Y}_g)^2 + \epsilon}}, \quad \epsilon = 10^{-6}.
+\end{equation}
+
+\subsubsection*{2.2 Gated Attention MIL}
+Given standardized patch embeddings $H = \{h_1, \dots, h_N\} \in \mathbb{R}^{N \times D}$ projected into a hidden embedding $z_k = \phi(h_k) \in \mathbb{R}^{d}$, gated attention pooling computes normalized patch weights:
+\begin{equation}
+a_k = \frac{\exp\left(w^\top \left[\tanh(V z_k) \odot \sigma(U z_k)\right]\right)}{\sum_{j=1}^N \exp\left(w^\top \left[\tanh(V z_j) \odot \sigma(U z_j)\right]\right)}, \qquad z_{\text{bag}} = \sum_{k=1}^N a_k z_k,
+\end{equation}
+where $\sigma(\cdot)$ is the element-wise sigmoid gate and $\hat{y} = \psi_{\text{MLP}}(z_{\text{bag}}) \in \mathbb{R}^G$.
+
+\subsubsection*{2.3 Edge-Aware Spatial Transformer and Multi-Slide Coordinate Isolation}
+For bags with 2D Level-0 patch coordinates $c_k = (x_k, y_k)$ and slide identifiers $s_k$, \texttt{EdgeAwareSpatialTransformer} projects patch features to $d_{\text{model}} = 256$ tokens and normalizes coordinates strictly within each slide $s$ to $[-1, 1]^2$ in FP32. When slide identifiers are omitted on concatenated multi-slide patient bags, adjacent patches separated by sorted $x$-coordinate gaps $\ge 80{,}000\ \text{px}$ are assigned distinct intra-bag slide clusters. Pairwise Euclidean coordinate distances $d_{ij} = \|c_i - c_j\|_2$ within the same slide ($s_i = s_j$) parameterize a learnable multi-head spatial attention bias $b_{ij}^{(h)}$, while cross-slide pairs ($s_i \neq s_j$) interact semantically with $b_{ij}^{(h)} = 0$:
+\begin{equation}
+\text{Attn}^{(h)}(Q, K, V) = \text{softmax}\left(\frac{Q^{(h)} (K^{(h)})^\top}{\sqrt{d_k}} + B^{(h)}\right) V^{(h)}.
+\end{equation}
+A learnable slide-summary token aggregates the transformed bag across $L = 3$ layers ($H = 8$ heads) prior to a two-layer GELU expression head.
+
+\subsubsection*{2.4 Patch-GCN, M2OST, Cross-Modal, and LoRA Adapter Models}
+\texttt{PatchGCNRegressor} constructs an intra-slide $k$-nearest-neighbor graph ($k = 8$) over normalized spatial coordinates, applies 3 residual spatial graph convolutional layers with LayerNorm and dropout ($0.20$), and pools node embeddings via gated attention. \texttt{M2OSTRegressor} extracts multi-scale projected representations across $512$-, $256$-, and $128$-dimensional subspaces followed by hierarchical self-attention and cross-attention to a learnable slide context token. \texttt{CrossModalTransformer} conditions histological patch tokens on learnable latent genomic pathway queries via bidirectional multi-head cross-attention. \texttt{FoundationModelAdapter} applies a residual rank-$32$ low-rank bottleneck adapter ($\Delta h = \alpha_{\text{scale}} W_{\text{up}} \text{GELU}(W_{\text{down}} h)$) paired with 3D spatial attention pooling.
+
+\subsubsection*{2.5 Gene-Specific $\text{Input} \times \text{Grad}$ Attribution and Adaptive Gaussian Smoothing}
+For a target gene $g$ and predicted expression $\hat{y}_g$, patch-level salience is computed via input-gradient attribution:
+\begin{equation}
+s_{k,g} = \left\| \frac{\partial \hat{y}_g}{\partial h_k} \odot h_k \right\|_1, \qquad \tilde{a}_{k,g} = \frac{s_{k,g}}{\sum_{j=1}^N s_{j,g}}, \qquad \text{focus\_ratio}_g = \frac{\max_k \tilde{a}_{k,g}}{1/N}.
+\end{equation}
+Continuous spatial surfaces are rendered over WSI thumbnails using an adaptive isotropic Gaussian kernel whose bandwidth scales with thumbnail tile footprint and median nearest-neighbor patch spacing:
+\begin{equation}
+\sigma = \max\left(2.0,\; 0.45 \cdot \text{tile\_px},\; 0.90 \cdot d_{\text{NN}}\right),
+\end{equation}
+masked strictly to valid tissue coordinates and normalized to $[0, 1]$ between the 2nd and 99.5th percentiles.
+
+\subsection*{3. \texttt{pathotx} CLI and Nextflow DSL2 Reproducibility Guide}
+
+The \texttt{pathotx} command-line interface exposes 13 modular subcommands operating on an opaque \texttt{samplesheet.csv} contract (\texttt{patient\_id, slide\_id, wsi\_path, rna\_path, sample\_type, modality, tss\_code, cohort}):
+\texttt{validate}, \texttt{split}, \texttt{prepare-expr}, \texttt{extract}, \texttt{bag-stats}, \texttt{train-linear}, \texttt{train-deep}, \texttt{audit}, \texttt{biology}, \texttt{subtype}, \texttt{report}, \texttt{import-tcga}, and \texttt{make-synthetic}.
+These steps are orchestrated end-to-end in Nextflow DSL2 (\texttt{main.nf}, \texttt{workflows/pathotx\_bench.nf}, Nextflow $\ge 23.10.0$) across 11 workflow processes (\texttt{MAKE\_SYNTHETIC\_COHORT} through \texttt{BUILD\_REPORT}) with five execution profiles: \texttt{local}, \texttt{test} (deterministic synthetic smoke workflow completing in $<60\text{ s}$ on CPU), \texttt{docker}, \texttt{singularity}, and \texttt{slurm}. Complete usage examples and configuration schemas reside in the repository (\url{https://github.com/harshameghadri/PathoTx-Bench}).
+
+\clearpage
+
+% =========================================================================
+% S1 TABLE
+% =========================================================================
+\section*{S1 Table. Full 13-Model TCGA-COAD Leaderboard and Model Specifications}
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{S1 Table. Complete held-out TCGA-COAD test metrics ($N = 70$ patients, ResNet-50 2,048D, 1,000 genes, 45 epochs for deep models) and parameter counts.}}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}X c c c c c c c c c@{}}
+\toprule
+\textbf{Model} & \textbf{Params (2048D / 768D)} & \textbf{Mean $r$} & \textbf{Med.\ $r$} & \textbf{Mean $\rho$} & \textbf{Med.\ $\rho$} & \textbf{MSE} & \textbf{MAE} & \textbf{Sp.\ FDR} & \textbf{Pe.\ FDR} \\
+\midrule
+Edge-Aware Spatial Transf. & 3.54M / 3.21M & \textbf{0.3788} & \textbf{0.3824} & \textbf{0.3730} & \textbf{0.3844} & \textbf{2.1539} & \textbf{1.1154} & \textbf{780} & \textbf{785} \\
+Cross-Modal PathGen Transf. & 3.70M / 3.37M & 0.3467 & 0.3664 & 0.3375 & 0.3606 & 2.3362 & 1.1736 & 762 & 756 \\
+M2OST Spatial Transformer & 6.57M / 6.24M & 0.3523 & 0.3532 & 0.3519 & 0.3615 & 2.2024 & 1.1380 & 769 & 752 \\
+Gated Attention MIL & 7.95M / 2.24M & 0.3364 & 0.3434 & 0.3269 & 0.3227 & 2.2269 & 1.1425 & 680 & 703 \\
+LoRA Foundation Adapter & 9.78M / 2.19M & 0.3308 & 0.3369 & 0.3203 & 0.3190 & 2.2553 & 1.1492 & 674 & 685 \\
+Patch-GCN Microenv.\ Graph & 2.10M / 1.77M & 0.3348 & 0.3328 & 0.3300 & 0.3379 & 2.2502 & 1.1553 & 752 & 744 \\
+\midrule
+Tuned RidgeCV (25-Alpha) & 2.05M / 0.77M & 0.3239 & 0.3186 & 0.3219 & 0.3221 & 2.1570 & 1.1268 & 659 & 669 \\
+ElasticNet ($\alpha=0.1, \ell_1=0.5$) & 2.05M / 0.77M & 0.3097 & 0.2982 & 0.3121 & 0.3051 & 2.3108 & 1.1522 & 654 & 650 \\
+Tuned ElasticNet (Val Grid) & 2.05M / 0.77M & 0.3082 & 0.2941 & 0.3076 & 0.2957 & 2.1867 & 1.1344 & 644 & 641 \\
+Random Forest (100 trees) & Non-param. & 0.2845 & 0.2826 & 0.2764 & 0.2660 & 2.2731 & 1.1610 & 563 & 589 \\
+Strong Ridge ($\alpha=10.0$) & 2.05M / 0.77M & 0.2633 & 0.2576 & 0.2629 & 0.2536 & 3.4607 & 1.3968 & 545 & 536 \\
+Ridge Regression ($\alpha=1.0$) & 2.05M / 0.77M & 0.2519 & 0.2449 & 0.2520 & 0.2429 & 3.7688 & 1.4547 & 522 & 514 \\
+Mean Predictor Baseline & 1,000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 2.4806 & 1.2256 & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+Sp.\ FDR and Pe.\ FDR denote numbers of genes with one-sided Spearman and Pearson BH-FDR $q < 0.05$, respectively. Linear model parameter counts correspond to $D \times G + G$ weights and intercepts.
+\end{flushleft}
+\end{table}
+
+% =========================================================================
+% S2 TABLE
+% =========================================================================
+\section*{S2 Table. Full 45-, 100-, and 200-Epoch Overfitting Ablation Across Six Deep Architectures}
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{S2 Table. TCGA-COAD ($N = 458$, 320/68/70, ResNet-50 2,048D) validation-restored versus unstopped final-epoch test metrics across 45-, 100-, and 200-epoch training budgets.}}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{@{}X c c c c c c c c c@{}}
+\toprule
+\textbf{Model} & \textbf{Budget} & \textbf{Best Ep.} & \textbf{Val $r$} & \textbf{Val Loss} & \textbf{Best $r$} & \textbf{Best FDR} & \textbf{Final $r$} & \textbf{Final FDR} & \textbf{Time (s)} \\
+\midrule
+Edge-Aware & 45  & 31 & 0.3413 & 1.0992 & 0.3830 & 770 & \textbf{0.3881} & 775 & 207.9 \\
+Edge-Aware & 100 & 35 & 0.3459 & 1.1477 & \textbf{0.3877} & 784 & 0.3594 & 737 & 474.9 \\
+Edge-Aware & 200 & 35 & 0.3492 & 1.1970 & 0.3874 & \textbf{788} & 0.3335 & 691 & 942.5 \\
+\midrule
+M2OST & 45  & 20 & 0.3213 & 1.1462 & 0.3604 & 751 & 0.3614 & 743 & 91.1 \\
+M2OST & 100 & 20 & 0.3205 & 1.2241 & 0.3793 & 764 & 0.3251 & 671 & 203.2 \\
+M2OST & 200 & 20 & 0.3212 & 1.2909 & 0.3812 & 769 & 0.3015 & 632 & 410.4 \\
+\midrule
+Patch-GCN & 45  & 16 & 0.3348 & 1.1310 & 0.3656 & 767 & 0.3634 & 773 & 215.2 \\
+Patch-GCN & 100 & 23 & 0.3356 & 1.1338 & 0.3641 & 771 & 0.3847 & 789 & 477.8 \\
+Patch-GCN & 200 & 48 & 0.3347 & 1.1476 & 0.3726 & 780 & 0.3606 & 758 & 954.2 \\
+\midrule
+Cross-Modal & 45  & 18 & 0.3345 & 1.1524 & 0.3704 & 760 & 0.3498 & 728 & 31.2 \\
+Cross-Modal & 100 & 35 & 0.3455 & 1.2102 & 0.3466 & 709 & 0.3172 & 682 & 73.5 \\
+Cross-Modal & 200 & 35 & 0.3435 & 1.2735 & 0.3445 & 713 & 0.3187 & 639 & 146.2 \\
+\midrule
+Gated MIL & 45  & 10 & 0.3045 & 1.1610 & 0.3467 & 693 & 0.3218 & 660 & 45.0 \\
+Gated MIL & 100 & 11 & 0.3036 & 1.2207 & 0.3353 & 667 & 0.3004 & 614 & 96.5 \\
+Gated MIL & 200 & 10 & 0.3035 & 1.2450 & 0.3475 & 689 & 0.2914 & 600 & 206.9 \\
+\midrule
+LoRA Adapter & 45  & 9  & 0.3051 & 1.2093 & 0.3369 & 674 & 0.3189 & 633 & 43.6 \\
+LoRA Adapter & 100 & 9  & 0.3050 & 1.2421 & 0.3364 & 671 & 0.3037 & 616 & 95.7 \\
+LoRA Adapter & 200 & 9  & 0.3052 & 1.2255 & 0.3365 & 668 & 0.2963 & 611 & 194.5 \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+Reference \texttt{RidgeCV} baseline on identical test split: median $r = 0.3186$, 659/1,000 Spearman BH-FDR $q < 0.05$ genes.
+\end{flushleft}
+\end{table}
+
+\clearpage
+
+% =========================================================================
+% S3 TABLE
+% =========================================================================
+\section*{S3 Table. Multi-Tissue Cross-Modality Transfer and 9-Arm 6-Domain Biological Matrix}
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{Part A of S3 Table. Cross-modality transfer (\texttt{Frozen$\rightarrow$FFPE} and \texttt{FFPE$\rightarrow$Frozen}) median Pearson $r$ and Spearman BH-FDR $q < 0.05$ counts (parentheses) in TCGA-LUAD ($N = 199$) and TCGA-BRCA ($N = 200$).}}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{@{}l l l c c c c c c@{}}
+\toprule
+\textbf{Cohort} & \textbf{Backbone} & \textbf{Direction / Norm} & \textbf{RidgeCV} & \textbf{ElasticNet} & \textbf{Gated MIL} & \textbf{LoRA} & \textbf{Patch-GCN} & \textbf{Edge-Aware} \\
+\midrule
+LUAD & ResNet-50 & Frz$\rightarrow$FFPE (ZS) & 0.1166 (2)  & 0.0622 (0) & 0.0954 (5)  & 0.0870 (0)  & 0.1473 (1)  & 0.1149 (11) \\
+LUAD & ResNet-50 & Frz$\rightarrow$FFPE (TN) & 0.1059 (1)  & 0.0643 (1) & 0.0977 (4)  & 0.0986 (0)  & \textbf{0.1777} (0) & 0.1309 (4) \\
+LUAD & ResNet-50 & FFPE$\rightarrow$Frz (ZS) & 0.1305 (14) & 0.0828 (0) & 0.1201 (2)  & 0.1016 (1)  & \textbf{0.1390} (0) & 0.1277 (0) \\
+LUAD & ResNet-50 & FFPE$\rightarrow$Frz (TN) & 0.1277 (15) & 0.0681 (1) & 0.1082 (4)  & 0.1142 (15) & \textbf{0.1532} (30) & 0.1469 (0) \\
+\midrule
+LUAD & Phikon & Frz$\rightarrow$FFPE (ZS) & \textbf{0.2099} (40) & 0.1444 (26) & 0.1599 (26) & 0.1840 (44) & 0.1323 (19) & 0.1808 (56) \\
+LUAD & Phikon & Frz$\rightarrow$FFPE (TN) & \textbf{0.2146} (59) & 0.1516 (26) & 0.1636 (15) & 0.1928 (41) & 0.1639 (37) & 0.1818 (46) \\
+LUAD & Phikon & FFPE$\rightarrow$Frz (ZS) & 0.2157 (104) & 0.1509 (13) & 0.1605 (21) & 0.1554 (30) & 0.2032 (43) & \textbf{0.2307} (100) \\
+LUAD & Phikon & FFPE$\rightarrow$Frz (TN) & 0.2166 (114) & 0.1564 (14) & 0.1714 (41) & 0.1699 (37) & 0.2239 (122) & \textbf{0.2349} (161) \\
+\midrule
+BRCA & ResNet-50 & Frz$\rightarrow$FFPE (ZS) & \textbf{0.0712} (3) & 0.0170 (2) & 0.0653 (5) & 0.0513 (5) & -0.0055 (0) & -0.0196 (0) \\
+BRCA & ResNet-50 & Frz$\rightarrow$FFPE (TN) & 0.0579 (0) & 0.0037 (0) & \textbf{0.0645} (0) & 0.0238 (0) & -0.0120 (0) & -0.0262 (0) \\
+BRCA & ResNet-50 & FFPE$\rightarrow$Frz (ZS) & 0.1016 (8) & 0.0484 (1) & 0.0805 (4) & 0.0756 (7) & \textbf{0.1549} (39) & 0.0685 (4) \\
+BRCA & ResNet-50 & FFPE$\rightarrow$Frz (TN) & 0.1261 (5) & 0.0873 (4) & 0.1163 (14) & 0.1145 (7) & \textbf{0.1792} (42) & 0.1159 (22) \\
+\midrule
+BRCA & Phikon & Frz$\rightarrow$FFPE (ZS) & 0.1806 (58) & 0.1177 (49) & 0.1474 (9)  & 0.1287 (1)  & \textbf{0.2959} (220) & 0.1934 (43) \\
+BRCA & Phikon & Frz$\rightarrow$FFPE (TN) & 0.1788 (67) & 0.1239 (54) & 0.1367 (16) & 0.1342 (25) & \textbf{0.2588} (116) & 0.1896 (40) \\
+BRCA & Phikon & FFPE$\rightarrow$Frz (ZS) & \textbf{0.2480} (178) & 0.1943 (80) & 0.2317 (172) & 0.2270 (122) & 0.2258 (144) & 0.2322 (83) \\
+BRCA & Phikon & FFPE$\rightarrow$Frz (TN) & \textbf{0.2445} (165) & 0.1938 (78) & 0.2257 (132) & 0.2205 (123) & 0.2326 (132) & 0.2007 (57) \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+ZS denotes zero-shot transfer using source-split feature standardization; TN denotes target-block feature re-standardization (\texttt{target\_norm}).
+\end{flushleft}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{Part B of S3 Table. Nine-arm cross-tissue 6-domain biological validation matrix showing composite Pearson $r$ and 6-domain BH-FDR adjusted $q$-values.}}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{@{}X c c c c c c@{}}
+\toprule
+\textbf{Cohort / Arm} & \textbf{C.\ Stroma} & \textbf{Checkpoints} & \textbf{A.\ Immune} & \textbf{D.\ Angio.} & \textbf{B.\ Prolif.} & \textbf{E.\ Apoptosis} \\
+\midrule
+COAD ResNet-50 & \textbf{0.7184} (7.6e-12) & \textbf{0.6559} (1.1e-09) & \textbf{0.6365} (3.2e-09) & \textbf{0.6295} (4.0e-09) & \textbf{0.4308} (1.2e-04) & \textbf{0.2610} (1.5e-02) \\
+LUAD Frz RN50  & 0.3830 (5.2e-02) & 0.3580 (5.2e-02) & 0.2448 (1.2e-01) & 0.3064 (7.5e-02) & \textbf{0.6606} (2.1e-04) & 0.1561 (2.1e-01) \\
+LUAD Frz Phik. & \textbf{0.4395} (1.5e-02) & \textbf{0.5466} (2.7e-03) & \textbf{0.3808} (2.3e-02) & \textbf{0.4200} (1.6e-02) & \textbf{0.7748} (1.5e-06) & 0.1422 (2.3e-01) \\
+LUAD FFPE RN50 & \textbf{0.5813} (1.1e-03) & \textbf{0.3801} (3.6e-02) & \textbf{0.3633} (3.6e-02) & \textbf{0.5913} (1.1e-03) & \textbf{0.3329} (3.6e-02) & \textbf{0.3438} (3.6e-02) \\
+LUAD FFPE Phik.& \textbf{0.6125} (9.6e-04) & \textbf{0.3704} (4.2e-02) & \textbf{0.3521} (4.2e-02) & \textbf{0.3355} (4.2e-02) & \textbf{0.4245} (2.9e-02) & 0.1961 (1.5e-01) \\
+BRCA Frz RN50  & \textbf{0.6087} (5.4e-04) & \textbf{0.6470} (3.4e-04) & \textbf{0.5519} (1.6e-03) & 0.0782 (4.1e-01) & \textbf{0.4566} (8.4e-03) & -0.1201 (7.4e-01) \\
+BRCA Frz Phik. & \textbf{0.6729} (1.4e-04) & \textbf{0.5666} (1.7e-03) & \textbf{0.4741} (8.1e-03) & -0.0003 (5.6e-01) & \textbf{0.4392} (1.1e-02) & -0.0302 (5.6e-01) \\
+BRCA FFPE RN50 & \textbf{0.5109} (1.2e-02) & 0.3664 (6.0e-02) & 0.2916 (8.8e-02) & 0.0301 (5.3e-01) & 0.3475 (6.0e-02) & -0.0545 (6.1e-01) \\
+BRCA FFPE Phik.& \textbf{0.5574} (3.2e-03) & \textbf{0.5388} (3.2e-03) & \textbf{0.4503} (1.3e-02) & -0.0155 (5.3e-01) & 0.1742 (2.1e-01) & 0.2339 (1.6e-01) \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+Bold entries denote 6-domain BH-FDR $q < 0.05$ and positive domain median $r$.
+\end{flushleft}
+\end{table}
+
+\clearpage
+
+% =========================================================================
+% S1 FIG
+% =========================================================================
+\section*{S1 Fig. Global Bag Attention Spatial Composite}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.76\textwidth]{../figures/s1_global_spatial_attention.png}
+\end{figure}
+
+\noindent\textbf{S1 Fig. Global bag attention maps across representative TCGA-COAD archetypes.}
+Native H\&E slides (left), smoothed global bag attention surfaces (\texttt{YlOrRd}, center), and blended H\&E overlays highlighting the top-3 highest-weight $512 \times 512$ patches (right) under \texttt{Edge-Aware}. Across pan-transcriptome pooling, attention weights distribute broadly across tissue compartments: (A) immune-infiltrated \texttt{TCGA-AZ-4615} (1,999 patches, focus ratio $1.46\times$, Shannon entropy $7.59$), (B) proliferative \texttt{TCGA-A6-6648} (1,979 patches, focus ratio $1.69\times$, entropy $7.57$), and (C) desmoplastic \texttt{TCGA-AZ-6607} (1,981 patches, focus ratio $1.73\times$, entropy $7.58$).
+
+\end{document}

@@ -1,0 +1,851 @@
+{
+  "cohort": "brca",
+  "modality": "ffpe",
+  "backbone": "resnet50",
+  "feature_dim": 2048,
+  "n_genes": 1000,
+  "split_counts": {
+    "train": 140,
+    "val": 30,
+    "test": 30
+  },
+  "linear_baselines": {
+    "ridge_cv_tuned": {
+      "mean_pearson_r": 0.17896930648648413,
+      "median_pearson_r": 0.17849820107221603,
+      "mean_spearman_rho": 0.1739226039263698,
+      "median_spearman_rho": 0.17708565072302557,
+      "mean_mse": 3.3031500495141373,
+      "mean_mae": 1.3968692366704345,
+      "significant_genes_fdr05": 28,
+      "significant_genes_pearson_fdr05": 72,
+      "top_correlated_genes": [
+        {
+          "gene": "ENSG00000174348.14",
+          "gene_name": "PODN",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7316264510154724,
+          "spearman_rho": 0.5951056729699666,
+          "spearman_q": 0.03181537345628515
+        },
+        {
+          "gene": "ENSG00000099953.10",
+          "gene_name": "MMP11",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7193487286567688,
+          "spearman_rho": 0.6605116796440489,
+          "spearman_q": 0.03181537345628515
+        },
+        {
+          "gene": "ENSG00000139329.5",
+          "gene_name": "LUM",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7091683149337769,
+          "spearman_rho": 0.5657397107897664,
+          "spearman_q": 0.03741846724624271
+        },
+        {
+          "gene": "ENSG00000170801.10",
+          "gene_name": "HTRA3",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6903142929077148,
+          "spearman_rho": 0.5888765294771968,
+          "spearman_q": 0.03181537345628515
+        },
+        {
+          "gene": "ENSG00000108821.14",
+          "gene_name": "COL1A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6789045333862305,
+          "spearman_rho": 0.6080088987764182,
+          "spearman_q": 0.03181537345628515
+        },
+        {
+          "gene": "ENSG00000087245.13",
+          "gene_name": "MMP2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6728217601776123,
+          "spearman_rho": 0.48654060066740823,
+          "spearman_q": 0.06671010832148756
+        },
+        {
+          "gene": "ENSG00000143196.5",
+          "gene_name": "DPT",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6636891961097717,
+          "spearman_rho": 0.5808676307007786,
+          "spearman_q": 0.03181537345628515
+        },
+        {
+          "gene": "ENSG00000163359.16",
+          "gene_name": "COL6A3",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6500749588012695,
+          "spearman_rho": 0.5159065628476084,
+          "spearman_q": 0.055016751762601505
+        },
+        {
+          "gene": "ENSG00000164692.18",
+          "gene_name": "COL1A2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6495584845542908,
+          "spearman_rho": 0.5733036707452726,
+          "spearman_q": 0.03566688840587892
+        },
+        {
+          "gene": "ENSG00000168542.16",
+          "gene_name": "COL3A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6456941366195679,
+          "spearman_rho": 0.5172413793103449,
+          "spearman_q": 0.055016751762601505
+        }
+      ]
+    },
+    "elastic_net_regression": {
+      "mean_pearson_r": 0.15931493264230084,
+      "median_pearson_r": 0.1525900438427925,
+      "mean_spearman_rho": 0.1525446500125074,
+      "median_spearman_rho": 0.15283648498331479,
+      "mean_mse": 4.534321973175742,
+      "mean_mae": 1.5883175991103053,
+      "significant_genes_fdr05": 35,
+      "significant_genes_pearson_fdr05": 62,
+      "top_correlated_genes": [
+        {
+          "gene": "ENSG00000170801.10",
+          "gene_name": "HTRA3",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7374301552772522,
+          "spearman_rho": 0.6129032258064516,
+          "spearman_q": 0.010578474503746499
+        },
+        {
+          "gene": "ENSG00000108821.14",
+          "gene_name": "COL1A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7267661690711975,
+          "spearman_rho": 0.6854282536151279,
+          "spearman_q": 0.005012367756749731
+        },
+        {
+          "gene": "ENSG00000078098.14",
+          "gene_name": "FAP",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7130046486854553,
+          "spearman_rho": 0.6458286985539488,
+          "spearman_q": 0.007486912511883164
+        },
+        {
+          "gene": "ENSG00000163359.16",
+          "gene_name": "COL6A3",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7107791304588318,
+          "spearman_rho": 0.6689655172413793,
+          "spearman_q": 0.005012367756749731
+        },
+        {
+          "gene": "ENSG00000133110.15",
+          "gene_name": "POSTN",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7085365653038025,
+          "spearman_rho": 0.6404894327030033,
+          "spearman_q": 0.007486912511883164
+        },
+        {
+          "gene": "ENSG00000164692.18",
+          "gene_name": "COL1A2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6964253187179565,
+          "spearman_rho": 0.6378197997775306,
+          "spearman_q": 0.007486912511883164
+        },
+        {
+          "gene": "ENSG00000130635.16",
+          "gene_name": "COL5A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6958532929420471,
+          "spearman_rho": 0.7245828698553948,
+          "spearman_q": 0.0029821681407036756
+        },
+        {
+          "gene": "ENSG00000143196.5",
+          "gene_name": "DPT",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6915624737739563,
+          "spearman_rho": 0.6404894327030033,
+          "spearman_q": 0.007486912511883164
+        },
+        {
+          "gene": "ENSG00000204262.14",
+          "gene_name": "COL5A2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6903407573699951,
+          "spearman_rho": 0.6654060066740823,
+          "spearman_q": 0.005012367756749731
+        },
+        {
+          "gene": "ENSG00000139329.5",
+          "gene_name": "LUM",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6902827620506287,
+          "spearman_rho": 0.5804226918798664,
+          "spearman_q": 0.01704609671856695
+        }
+      ]
+    },
+    "mean_predictor": {
+      "mean_pearson_r": 0.0,
+      "median_pearson_r": 0.0,
+      "mean_spearman_rho": 0.0,
+      "median_spearman_rho": 0.0,
+      "mean_mse": 3.3114191860565914,
+      "mean_mae": 1.4140994048938156,
+      "significant_genes_fdr05": 0,
+      "significant_genes_pearson_fdr05": 0,
+      "top_correlated_genes": [
+        {
+          "gene": "ENSG00000153563.16",
+          "gene_name": "CD8A",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000167286.10",
+          "gene_name": "CD3D",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000198851.10",
+          "gene_name": "CD3E",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000081237.20",
+          "gene_name": "PTPRC",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000129226.14",
+          "gene_name": "CD68",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000177575.13",
+          "gene_name": "CD163",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000211592.8",
+          "gene_name": "IGKC",
+          "gene_type": "IG_C_gene",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000148773.14",
+          "gene_name": "MKI67",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000132646.11",
+          "gene_name": "PCNA",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        },
+        {
+          "gene": "ENSG00000131747.15",
+          "gene_name": "TOP2A",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.0,
+          "spearman_rho": 0.0,
+          "spearman_q": 1.0
+        }
+      ]
+    }
+  },
+  "deep_architectures": {
+    "gated_attention_mil": {
+      "mean_pearson_r": 0.18268819370286657,
+      "median_pearson_r": 0.18001893907785416,
+      "mean_spearman_rho": 0.16931799669248743,
+      "median_spearman_rho": 0.15973303670745273,
+      "mean_mse": 3.518846708074212,
+      "mean_mae": 1.4436517131626605,
+      "significant_genes_fdr05": 53,
+      "significant_genes_pearson_fdr05": 61,
+      "top_correlated_genes": [
+        {
+          "gene": "ENSG00000164692.18",
+          "gene_name": "COL1A2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7550817728042603,
+          "spearman_rho": 0.717908787541713,
+          "spearman_q": 0.0012670200034403743
+        },
+        {
+          "gene": "ENSG00000106624.11",
+          "gene_name": "AEBP1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7440928220748901,
+          "spearman_rho": 0.7268075639599554,
+          "spearman_q": 0.0012670200034403743
+        },
+        {
+          "gene": "ENSG00000168542.16",
+          "gene_name": "COL3A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7404468059539795,
+          "spearman_rho": 0.6471635150166852,
+          "spearman_q": 0.0045904618897051035
+        },
+        {
+          "gene": "ENSG00000078098.14",
+          "gene_name": "FAP",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7348431348800659,
+          "spearman_rho": 0.7067853170189099,
+          "spearman_q": 0.0012670200034403743
+        },
+        {
+          "gene": "ENSG00000087245.13",
+          "gene_name": "MMP2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7301369905471802,
+          "spearman_rho": 0.5973303670745272,
+          "spearman_q": 0.012298418694982124
+        },
+        {
+          "gene": "ENSG00000108821.14",
+          "gene_name": "COL1A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7296383380889893,
+          "spearman_rho": 0.6943270300333704,
+          "spearman_q": 0.0017332850066392846
+        },
+        {
+          "gene": "ENSG00000174348.14",
+          "gene_name": "PODN",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7243891358375549,
+          "spearman_rho": 0.6449388209121245,
+          "spearman_q": 0.0045904618897051035
+        },
+        {
+          "gene": "ENSG00000099953.10",
+          "gene_name": "MMP11",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7055693864822388,
+          "spearman_rho": 0.6582869855394883,
+          "spearman_q": 0.0038390806732496716
+        },
+        {
+          "gene": "ENSG00000170801.10",
+          "gene_name": "HTRA3",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7011921405792236,
+          "spearman_rho": 0.7210233592880979,
+          "spearman_q": 0.0012670200034403743
+        },
+        {
+          "gene": "ENSG00000172061.9",
+          "gene_name": "LRRC15",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6937787532806396,
+          "spearman_rho": 0.5937708565072302,
+          "spearman_q": 0.012469413694454411
+        }
+      ],
+      "best_val_median_r": 0.21172133833169937,
+      "best_val_loss_at_best_r": 1.4846992492675781,
+      "best_epoch": 12,
+      "min_val_loss": 1.4846992492675781,
+      "min_val_loss_epoch": 12,
+      "stopped_epoch": 27,
+      "early_stopped": true,
+      "training_seconds": 10.29
+    },
+    "foundation_lora_adapter": {
+      "mean_pearson_r": 0.18673288316991965,
+      "median_pearson_r": 0.19933907687664032,
+      "mean_spearman_rho": 0.17056295592067472,
+      "median_spearman_rho": 0.1775305895439377,
+      "mean_mse": 3.5072683793604376,
+      "mean_mae": 1.4403235179781915,
+      "significant_genes_fdr05": 46,
+      "significant_genes_pearson_fdr05": 50,
+      "top_correlated_genes": [
+        {
+          "gene": "ENSG00000164692.18",
+          "gene_name": "COL1A2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7433311939239502,
+          "spearman_rho": 0.7050055617352614,
+          "spearman_q": 0.0034051872888327256
+        },
+        {
+          "gene": "ENSG00000108821.14",
+          "gene_name": "COL1A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.7382144331932068,
+          "spearman_rho": 0.7232480533926585,
+          "spearman_q": 0.0031617792783542632
+        },
+        {
+          "gene": "ENSG00000170801.10",
+          "gene_name": "HTRA3",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6968073844909668,
+          "spearman_rho": 0.6436040044493881,
+          "spearman_q": 0.009358640639853956
+        },
+        {
+          "gene": "ENSG00000204262.14",
+          "gene_name": "COL5A2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6932272911071777,
+          "spearman_rho": 0.6462736373748609,
+          "spearman_q": 0.009358640639853956
+        },
+        {
+          "gene": "ENSG00000174348.14",
+          "gene_name": "PODN",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6896839737892151,
+          "spearman_rho": 0.6262513904338153,
+          "spearman_q": 0.011884706976482307
+        },
+        {
+          "gene": "ENSG00000087245.13",
+          "gene_name": "MMP2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6792266964912415,
+          "spearman_rho": 0.607563959955506,
+          "spearman_q": 0.012961934337432838
+        },
+        {
+          "gene": "ENSG00000168542.16",
+          "gene_name": "COL3A1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6783037185668945,
+          "spearman_rho": 0.5946607341490544,
+          "spearman_q": 0.014698352807276441
+        },
+        {
+          "gene": "ENSG00000099953.10",
+          "gene_name": "MMP11",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6775949597358704,
+          "spearman_rho": 0.596440489432703,
+          "spearman_q": 0.014698352807276441
+        },
+        {
+          "gene": "ENSG00000145423.5",
+          "gene_name": "SFRP2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6762304306030273,
+          "spearman_rho": 0.5991101223581757,
+          "spearman_q": 0.014638505929329021
+        },
+        {
+          "gene": "ENSG00000106624.11",
+          "gene_name": "AEBP1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6629717350006104,
+          "spearman_rho": 0.6533926585094549,
+          "spearman_q": 0.009358640639853956
+        }
+      ],
+      "best_val_median_r": 0.21942055970430374,
+      "best_val_loss_at_best_r": 1.4731721878051758,
+      "best_epoch": 8,
+      "min_val_loss": 1.4615631103515625,
+      "min_val_loss_epoch": 6,
+      "stopped_epoch": 23,
+      "early_stopped": true,
+      "training_seconds": 8.35
+    },
+    "patch_gcn_network": {
+      "mean_pearson_r": 0.21266952707394376,
+      "median_pearson_r": 0.2289137840270996,
+      "mean_spearman_rho": 0.20338500749528785,
+      "median_spearman_rho": 0.21423804226918797,
+      "mean_mse": 3.622598617270589,
+      "mean_mae": 1.441800788640976,
+      "significant_genes_fdr05": 7,
+      "significant_genes_pearson_fdr05": 13,
+      "top_correlated_genes": [
+        {
+          "gene": "ENSG00000117115.13",
+          "gene_name": "PADI2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6841886043548584,
+          "spearman_rho": 0.6685205784204672,
+          "spearman_q": 0.016240450450066182
+        },
+        {
+          "gene": "ENSG00000163520.14",
+          "gene_name": "FBLN2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6615994572639465,
+          "spearman_rho": 0.6146829810901,
+          "spearman_q": 0.030140582857188663
+        },
+        {
+          "gene": "ENSG00000121552.4",
+          "gene_name": "CSTA",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6388886570930481,
+          "spearman_rho": 0.6249165739710789,
+          "spearman_q": 0.02783889711191393
+        },
+        {
+          "gene": "ENSG00000116741.8",
+          "gene_name": "RGS2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6354110240936279,
+          "spearman_rho": 0.5870967741935484,
+          "spearman_q": 0.04630935623156641
+        },
+        {
+          "gene": "ENSG00000064205.10",
+          "gene_name": "CCN5",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6330856084823608,
+          "spearman_rho": 0.6480533926585095,
+          "spearman_q": 0.01798025431778423
+        },
+        {
+          "gene": "ENSG00000090382.7",
+          "gene_name": "LYZ",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6319767832756042,
+          "spearman_rho": 0.54972191323693,
+          "spearman_q": 0.05159597909874073
+        },
+        {
+          "gene": "ENSG00000204019.5",
+          "gene_name": "CT83",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6265576481819153,
+          "spearman_rho": 0.49167989015012553,
+          "spearman_q": 0.08270082080750801
+        },
+        {
+          "gene": "ENSG00000164128.7",
+          "gene_name": "NPY1R",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5867308974266052,
+          "spearman_rho": 0.5563959955506118,
+          "spearman_q": 0.05159597909874073
+        },
+        {
+          "gene": "ENSG00000081985.13",
+          "gene_name": "IL12RB2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5782873630523682,
+          "spearman_rho": 0.5443826473859844,
+          "spearman_q": 0.05501763921548229
+        },
+        {
+          "gene": "ENSG00000089199.10",
+          "gene_name": "CHGB",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5671988725662231,
+          "spearman_rho": -0.04496383556527915,
+          "spearman_q": 0.6433407691421246
+        }
+      ],
+      "best_val_median_r": 0.3116031736135483,
+      "best_val_loss_at_best_r": 1.3345640897750854,
+      "best_epoch": 51,
+      "min_val_loss": 1.324587106704712,
+      "min_val_loss_epoch": 23,
+      "stopped_epoch": 60,
+      "early_stopped": false,
+      "training_seconds": 114.58
+    },
+    "edge_aware_transformer": {
+      "mean_pearson_r": 0.2012899897294119,
+      "median_pearson_r": 0.22188808023929596,
+      "mean_spearman_rho": 0.19752633029178582,
+      "median_spearman_rho": 0.20444938820912126,
+      "mean_mse": 3.2909844505414365,
+      "mean_mae": 1.388223434135318,
+      "significant_genes_fdr05": 18,
+      "significant_genes_pearson_fdr05": 16,
+      "top_correlated_genes": [
+        {
+          "gene": "ENSG00000175315.3",
+          "gene_name": "CST6",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6522877216339111,
+          "spearman_rho": 0.5581757508342603,
+          "spearman_q": 0.046401313312313654
+        },
+        {
+          "gene": "ENSG00000135744.8",
+          "gene_name": "AGT",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.637320876121521,
+          "spearman_rho": 0.6489432703003337,
+          "spearman_q": 0.026197469801122246
+        },
+        {
+          "gene": "ENSG00000090382.7",
+          "gene_name": "LYZ",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6334148049354553,
+          "spearman_rho": 0.5862068965517241,
+          "spearman_q": 0.046401313312313654
+        },
+        {
+          "gene": "ENSG00000163040.15",
+          "gene_name": "CCDC74A",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.6287469863891602,
+          "spearman_rho": 0.593325917686318,
+          "spearman_q": 0.046401313312313654
+        },
+        {
+          "gene": "ENSG00000154451.14",
+          "gene_name": "GBP5",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5974436402320862,
+          "spearman_rho": 0.5684093437152391,
+          "spearman_q": 0.046401313312313654
+        },
+        {
+          "gene": "ENSG00000091831.24",
+          "gene_name": "ESR1",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5894538164138794,
+          "spearman_rho": 0.42380422691879865,
+          "spearman_q": 0.10656029653959731
+        },
+        {
+          "gene": "ENSG00000064205.10",
+          "gene_name": "CCN5",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5883188247680664,
+          "spearman_rho": 0.56440489432703,
+          "spearman_q": 0.046401313312313654
+        },
+        {
+          "gene": "ENSG00000227051.7",
+          "gene_name": "C14orf132",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5765594244003296,
+          "spearman_rho": 0.6734149054505005,
+          "spearman_q": 0.02267348086545465
+        },
+        {
+          "gene": "ENSG00000174788.10",
+          "gene_name": "PCP2",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5719444751739502,
+          "spearman_rho": 0.5795328142380423,
+          "spearman_q": 0.046401313312313654
+        },
+        {
+          "gene": "ENSG00000134443.10",
+          "gene_name": "GRP",
+          "gene_type": "protein_coding",
+          "pearson_r": 0.5714731216430664,
+          "spearman_rho": 0.539043381535039,
+          "spearman_q": 0.05035749353613665
+        }
+      ],
+      "best_val_median_r": 0.291347861289978,
+      "best_val_loss_at_best_r": 1.3346121311187744,
+      "best_epoch": 11,
+      "min_val_loss": 1.3346121311187744,
+      "min_val_loss_epoch": 11,
+      "stopped_epoch": 26,
+      "early_stopped": true,
+      "training_seconds": 46.47
+    }
+  },
+  "tss_hospital_audit": {
+    "n_unique_tss_cohort": 25,
+    "cohort_tss_counts": {
+      "BH": 27,
+      "A2": 19,
+      "E2": 17,
+      "A8": 16,
+      "D8": 15,
+      "AR": 13,
+      "E9": 12,
+      "B6": 10,
+      "AC": 9,
+      "AO": 9,
+      "C8": 9,
+      "A7": 8,
+      "EW": 8,
+      "AN": 6,
+      "GM": 4,
+      "LL": 4,
+      "OL": 4,
+      "A1": 2,
+      "S3": 2,
+      "3C": 1,
+      "5L": 1,
+      "AQ": 1,
+      "GI": 1,
+      "LD": 1,
+      "PE": 1
+    },
+    "within_tss_test": {
+      "best_model": "patch_gcn_network",
+      "min_patients_per_tss": 5,
+      "tss_patient_counts": {
+        "BH": 4,
+        "A2": 3,
+        "A8": 3,
+        "D8": 3,
+        "E2": 3,
+        "AO": 2,
+        "AR": 2,
+        "E9": 2,
+        "A7": 1,
+        "AC": 1,
+        "AN": 1,
+        "B6": 1,
+        "C8": 1,
+        "EW": 1,
+        "LL": 1,
+        "S3": 1
+      },
+      "by_tss": {}
+    },
+    "site_disjoint_group_kfold": {
+      "estimator": "RidgeCV(alphas=logspace(-1,5,25), alpha_per_target=True) + StandardScaler",
+      "n_splits": 5,
+      "group_kfold_mean_median_r": 0.1707716502701601,
+      "group_kfold_std_median_r": 0.027660716885728208,
+      "folds": [
+        {
+          "fold": 1,
+          "n_train": 160,
+          "n_test": 40,
+          "n_held_out_tss": 3,
+          "held_out_tss": [
+            "AO",
+            "BH",
+            "LL"
+          ],
+          "median_r": 0.17952394632586993
+        },
+        {
+          "fold": 2,
+          "n_train": 160,
+          "n_test": 40,
+          "n_held_out_tss": 4,
+          "held_out_tss": [
+            "A2",
+            "C8",
+            "EW",
+            "GM"
+          ],
+          "median_r": 0.1385376476117199
+        },
+        {
+          "fold": 3,
+          "n_train": 160,
+          "n_test": 40,
+          "n_held_out_tss": 6,
+          "held_out_tss": [
+            "AC",
+            "AQ",
+            "B6",
+            "E2",
+            "PE",
+            "S3"
+          ],
+          "median_r": 0.20855589745630967
+        },
+        {
+          "fold": 4,
+          "n_train": 160,
+          "n_test": 40,
+          "n_held_out_tss": 6,
+          "held_out_tss": [
+            "5L",
+            "A1",
+            "A7",
+            "A8",
+            "E9",
+            "LD"
+          ],
+          "median_r": 0.18791041919761092
+        },
+        {
+          "fold": 5,
+          "n_train": 160,
+          "n_test": 40,
+          "n_held_out_tss": 6,
+          "held_out_tss": [
+            "3C",
+            "AN",
+            "AR",
+            "D8",
+            "GI",
+            "OL"
+          ],
+          "median_r": 0.13933034075929018
+        }
+      ]
+    }
+  },
+  "slide_modality_audit": {
+    "total_slides": 200,
+    "counts": {
+      "TS": 0,
+      "BS": 0,
+      "DX": 200,
+      "MS": 0,
+      "OTHER": 0
+    },
+    "percentages": {
+      "TS": 0.0,
+      "BS": 0.0,
+      "DX": 100.0,
+      "MS": 0.0,
+      "OTHER": 0.0
+    },
+    "magnification_counts": {
+      "40.0": 172,
+      "20.0": 25,
+      "nan": 3
+    },
+    "mpp_summary": {
+      "n_slides_with_mpp": 197,
+      "median_mpp_x": 0.248,
+      "min_mpp_x": 0.2325,
+      "max_mpp_x": 0.4992
+    }
+  }
+}

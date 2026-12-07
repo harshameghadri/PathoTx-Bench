@@ -1,0 +1,59 @@
+project:
+  name: pathotx-bench
+  root: .
+
+data:
+  wsi_dir: data/wsi
+  tiles_dir: data/tiles
+  features_dir: data/features
+  tile_size: 512
+  step: 256
+  level: 0
+  tile_format: png
+  tissue_threshold: 0.1
+  stain_normalization: true
+
+expression:
+  expr_dir: data/expression
+  expr_file_glob: "*.txt.gz"
+  transform: log2_tpm_plus1
+  filter_top_genes: 1000
+
+features:
+  backbone: resnet50
+  input_size: 224
+  batch_size: 64
+  device: auto
+
+training:
+  model:
+    fdim: 2048
+    hidden: 1024
+    out_dim: 1000
+  sampling:
+    patches_per_slide: 128
+    max_patches_cached: 1000
+  optimization:
+    lr: 1e-4
+    weight_decay: 1e-5
+    batch_size_slides: 8
+    epochs: 50
+  callbacks:
+    early_stopping_patience: 8
+
+evaluation:
+  metrics: [pearson, spearman, mse]
+  permutation_iterations: 1000
+  fdr_alpha: 0.05
+
+logging:
+  wandb: false
+  run_name: pathotx_bench_run
+
+hypotheses:
+  immune:
+    genes: [CD8A, CD3D, CD3E, PTPRC]
+  proliferation:
+    genes: [MKI67]
+  stromal:
+    genes: [COL1A1, ACTA2, FAP]

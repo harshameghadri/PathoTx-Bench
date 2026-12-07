@@ -1,0 +1,91 @@
+project:
+  name: pathotx-bench-full-pipeline
+  root: .
+
+# WSI tiling configuration
+data:
+  wsi_dir: data/wsi
+  tiles_dir: data/tiles
+  features_dir: data/features
+  # Tiling parameters
+  tile_size: 512          # Tile size in pixels
+  step: 256               # Step size (overlap = tile_size - step)
+  level: 0                # Pyramidal level (0 = highest resolution)
+  tile_format: png        # Output format for tiles
+  tissue_threshold: 0.15  # Minimum tissue percentage to keep tile (increased for quality)
+  stain_normalization: true  # Apply stain normalization
+
+# Gene expression configuration  
+expression:
+  expr_dir: data/expression
+  expr_file_glob: "*.txt.gz"
+  transform: log2_tpm_plus1
+  filter_top_genes: 5000  # Full transcriptome analysis
+
+# Feature extraction configuration
+features:
+  backbone: resnet50      # CNN backbone (resnet18, resnet34, resnet50, etc.)
+  input_size: 224         # Input image size for CNN
+  batch_size: 32          # Batch size for feature extraction (reduced for memory)
+  device: auto            # auto, mps, cuda, cpu
+
+# Model training configuration
+training:
+  model:
+    fdim: 2048            # Feature dimension from CNN backbone
+    hidden: 1024          # Hidden layer size
+    out_dim: 5000         # Output dimension (matches filter_top_genes)
+  sampling:
+    patches_per_slide: 128  # Maximum patches per slide for training
+    max_patches_cached: 1000  # Memory management
+  optimization:
+    lr: 1e-4              # Learning rate
+    weight_decay: 1e-5    # Weight decay
+    batch_size_slides: 4  # Slide batch size (reduced for real features)
+    epochs: 100           # Default training epochs
+  callbacks:
+    early_stopping_patience: 15  # Increased patience for complex data
+
+# Evaluation configuration
+evaluation:
+  metrics: [pearson, spearman, mse, mae]
+  permutation_iterations: 1000
+  fdr_alpha: 0.05
+
+# Logging and experiment tracking
+logging:
+  wandb: false            # Disabled for now
+  run_name: pathotx_bench_full_pipeline
+
+# Biological hypotheses for focused analysis
+hypotheses:
+  immune:
+    genes: [CD8A, CD3D, CD3E, PTPRC, CD68, CD163]
+  proliferation:
+    genes: [MKI67, PCNA, TOP2A]
+  stromal:
+    genes: [COL1A1, ACTA2, FAP, VIM]
+  angiogenesis:
+    genes: [VEGFA, CD34, PECAM1]
+  apoptosis:
+    genes: [TP53, BAX, BCL2]
+
+# Full pipeline specific settings
+pipeline:
+  # Data processing
+  max_slides_dev: 10      # Limit for development/testing
+  train_val_split: 0.8    # Training/validation split ratio
+  
+  # Quality control
+  min_tiles_per_slide: 10   # Minimum tiles required per slide
+  max_tiles_per_slide: 500  # Maximum tiles to process per slide
+  blur_threshold: 100       # Minimum blur score (variance of Laplacian)
+  
+  # Memory management
+  tile_batch_size: 1000     # Process tiles in batches
+  feature_cache_size: 100   # Number of slide features to cache
+  
+  # Output control
+  save_tiles: true          # Save extracted tiles to disk
+  save_features: true       # Save extracted features
+  save_intermediate: true   # Save intermediate results

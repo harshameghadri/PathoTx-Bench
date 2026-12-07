@@ -1,0 +1,10 @@
+{
+  "cohort": "brca",
+  "seed": 42,
+  "counts": {
+    "train": 140,
+    "val": 30,
+    "test": 30
+  },
+  "n_unique_tss": 25
+}

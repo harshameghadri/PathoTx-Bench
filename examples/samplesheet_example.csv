@@ -1,0 +1,7 @@
+patient_id,sample_id,slide_id,slide_path,expr_path,cohort_id,tissue_type,specimen_prep,tissue_state,site_id,mpp,split
+CPTAC-C3L-001,C3L-001-S1,C3L-001-FFPE-01,slides/C3L-001-FFPE-01.svs,expr/CPTAC-C3L-001.tsv,cptac_ccrcc,kidney,ffpe,primary_tumor,SITE_A,0.25,
+CPTAC-C3L-001,C3L-001-S1,C3L-001-FRZ-01,slides/C3L-001-FRZ-01.svs,expr/CPTAC-C3L-001.tsv,cptac_ccrcc,kidney,frozen,primary_tumor,SITE_A,0.50,
+CPTAC-C3N-002,C3N-002-S1,C3N-002-FFPE-01,slides/C3N-002-FFPE-01.svs,expr/CPTAC-C3N-002.tsv,cptac_ccrcc,kidney,ffpe,primary_tumor,SITE_B,0.25,
+GTEX-1117F,GTEX-1117F-0226,GTEX-1117F-SL1,slides/GTEX-1117F-SL1.svs,expr/GTEX-1117F.tsv,gtex_normal,lung,frozen,normal_tissue,SITE_GTEX_1,0.50,
+HOSP_0042,SMP_0042_A,SLD_0042_A,slides/SLD_0042_A.ndpi,expr/HOSP_0042.tsv,hospital_brca,breast,ffpe,primary_tumor,SITE_HOSP_C,0.23,
+HOSP_0042,SMP_0042_A,SLD_0042_B,slides/SLD_0042_B.ndpi,expr/HOSP_0042.tsv,hospital_brca,breast,ffpe,primary_tumor,SITE_HOSP_C,0.23,

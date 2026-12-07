@@ -1,0 +1,141 @@
+# Pan-cancer core biological signature domains and organ-specific gene modules
+# for PathoTx-Bench.
+
+core_domains:
+  immune:
+    domain_id: "A"
+    name: "Immune Infiltration"
+    expected_correlation: 0.25
+    description: "Cytotoxic T-cells, pan-leukocyte infiltrate, macrophages, and humoral plasma cells."
+    genes:
+      - CD8A
+      - CD3D
+      - CD3E
+      - PTPRC
+      - CD68
+      - CD163
+      - IGKC
+
+  proliferation:
+    domain_id: "B"
+    name: "Tumor Proliferation"
+    expected_correlation: 0.25
+    description: "Cell-cycle progression, mitotic index, and nuclear proliferation markers."
+    genes:
+      - MKI67
+      - PCNA
+      - TOP2A
+
+  stroma:
+    domain_id: "C"
+    name: "Desmoplastic Stroma"
+    expected_correlation: 0.20
+    description: "Cancer-associated fibroblasts (CAFs) and fibrillar collagen matrix."
+    genes:
+      - COL1A1
+      - ACTA2
+      - FAP
+      - VIM
+
+  angiogenesis:
+    domain_id: "D"
+    name: "Angiogenesis / Vasculature"
+    expected_correlation: 0.20
+    description: "Microvascular density, endothelial lining, and hypoxic vascular signaling."
+    genes:
+      - VEGFA
+      - CD34
+      - PECAM1
+
+  apoptosis:
+    domain_id: "E"
+    name: "Apoptosis / Cell Death"
+    expected_correlation: 0.15
+    description: "Apoptotic regulators, karyorrhexis, and cell survival pathways."
+    genes:
+      - TP53
+      - BAX
+      - BCL2
+
+  checkpoint:
+    domain_id: "Checkpoint"
+    name: "Immune Checkpoint"
+    expected_correlation: 0.20
+    description: "T-cell exhaustion and immune-evasive checkpoint markers."
+    genes:
+      - PDCD1
+      - CTLA4
+      - CD274
+
+organ_modules:
+  colorectal:
+    name: "Colorectal Epithelial & Crypt Lineage"
+    genes: [EPCAM, CDX2, KRT20, MUC2, REG4, LGR5, SMAD4, APC, OLFM4]
+
+  breast:
+    name: "Breast Hormone Receptor & Basal/Luminal Lineage"
+    genes: [ESR1, PGR, ERBB2, FOXA1, GATA3, KRT5, KRT14, MKI67, EPCAM]
+
+  lung:
+    name: "Pulmonary Alveolar & Bronchial Lineage"
+    genes: [NKX2-1, SFTPB, SFTPC, NAPSA, AGER, TP63, KRT5, SCGB1A1, EPCAM]
+
+  kidney:
+    name: "Renal Tubular, Glomerular & ccRCC Lineage"
+    genes: [PAX8, CA9, CDH16, UMOD, AQP2, NPHS1, NPHS2, SLC12A1, KIT]
+
+  liver:
+    name: "Hepatocellular & Cholangiocytic Lineage"
+    genes: [ALB, AFP, HNF4A, GPC3, KRT19, CYP3A4, ARG1, GLUL, ASS1]
+
+  pancreas:
+    name: "Pancreatic Acinar, Ductal & Islet Lineage"
+    genes: [PDX1, PTF1A, INS, GCG, AMY2A, KRT19, SOX9, MUC1, PRSS1]
+
+  prostate:
+    name: "Prostatic Luminal & Androgen Lineage"
+    genes: [KLK3, AR, NKX3-1, FOLH1, PCA3, AMACR, HOXB13, TMPRSS2, KRT8]
+
+  melanoma:
+    name: "Melanocytic & Pigment Biosynthesis Lineage"
+    genes: [SOX10, MITF, MLANA, PMEL, TYR, S100B, DCT, PRAME]
+
+  cns_glioma:
+    name: "Glial, Astrocytic & Neural Progenitor Lineage"
+    genes: [GFAP, OLIG2, SOX2, ATRX, EGFR, IDH1, AQP4, MBP, NES]
+
+  normal_atlas:
+    name: "Normal Histology Multi-Organ Reference Atlas"
+    genes: [ACTB, GAPDH, B2M, RPL13A, EPCAM, PECAM1, COL1A1, PTPRC, VIM]
+
+hallmark_subsets:
+  HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION:
+    domain: "Stroma"
+    genes: [COL1A1, ACTA2, VIM, FAP, FN1, SNAI1, ZEB1, MMP2]
+  HALLMARK_INFLAMMATORY_RESPONSE:
+    domain: "Immune"
+    genes: [CD8A, CD3D, CD3E, PTPRC, IFNG, IL2RA, TNF, CXCL9]
+  HALLMARK_G2M_CHECKPOINT:
+    domain: "Proliferation"
+    genes: [MKI67, TOP2A, PCNA, CDK1, CCNB1, AURKA, PLK1]
+  HALLMARK_E2F_TARGETS:
+    domain: "Proliferation"
+    genes: [MKI67, PCNA, E2F1, MCM2, MCM6, TYMS, CDC6]
+  HALLMARK_ALLOGRAFT_REJECTION:
+    domain: "Immune"
+    genes: [CD8A, CD3D, PTPRC, GZMB, PRF1, STAT1, FASLG]
+  HALLMARK_ANGIOGENESIS:
+    domain: "Vasculature"
+    genes: [VEGFA, CD34, PECAM1, FLT1, KDR, ANGPT2, VWF]
+  HALLMARK_INTERFERON_GAMMA_RESPONSE:
+    domain: "Immune"
+    genes: [IFNG, STAT1, IRF1, CXCL10, SOCS1, CD274]
+  HALLMARK_APOPTOSIS:
+    domain: "Cell Death"
+    genes: [TP53, BAX, BCL2, CASP3, CASP8, FAS, BID]
+  HALLMARK_HYPOXIA:
+    domain: "Microenvironment"
+    genes: [HIF1A, VEGFA, SLC2A1, LDHA, ENO1, CA9]
+  HALLMARK_MYC_TARGETS_V1:
+    domain: "Proliferation"
+    genes: [MYC, NPM1, ODC1, CAD, LDHA, HNRNPD]

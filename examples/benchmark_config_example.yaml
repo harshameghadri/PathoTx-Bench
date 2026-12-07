@@ -1,0 +1,68 @@
+# Example configuration for PathoTx-Bench (Nextflow & CLI workflows)
+project_name: PathoTx-Bench
+seed: 42
+
+split:
+  train_frac: 0.70
+  val_frac: 0.15
+  test_frac: 0.15
+  stratify_cols:
+    - site_id
+    - tissue_type
+
+expression:
+  # Set expr_matrix to a cohort .tsv/.csv/.parquet/.gct/.gct.gz/.h5ad file,
+  # or leave null when providing per-sample expr_path in samplesheet.csv.
+  expr_matrix: null
+  transform: log2_p1           # log2_p1 | cpm_log2_p1 | identity
+  count_col: tpm_unstranded
+  allowed_biotypes:
+    - protein_coding
+  force_include_genes:
+    - IGKC
+
+extract:
+  backbone: resnet50           # resnet50 | phikon | uni | synthetic
+  tile_size: 512
+  step_size: 512
+  tile_um: 256.0
+  target_mpp: 0.5
+  fallback_mpp: 0.5
+  max_patches_per_slide: 1024
+  batch_size: 64
+  num_workers: 4
+  use_amp: true
+
+# Tissue-agnostic QC preset:
+#   standard_he | clear_or_mucinous | aerated_or_papillary | biopsy_small | pigment_safe
+qc: standard_he
+
+panels:
+  # Organ modules added to the 6 pan-cancer core biological domains
+  selected_organs:
+    - kidney
+    - lung
+    - breast
+
+train:
+  n_genes: 1000
+  max_patches: 512
+  epochs: 45
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.001
+  patience: 15
+  cosine_t_max: 100
+  lambda_mse: 0.25
+  lambda_corr: 0.75
+  seed: 42
+  device: auto
+  linear_models:
+    - ridge_cv_tuned
+    - elastic_net_regression
+    - mean_predictor
+  deep_models:
+    - gated_attention_mil
+    - foundation_lora_adapter
+    - patch_gcn_network
+    - edge_aware_transformer

@@ -1,0 +1,224 @@
+{
+  "n_cohort_patients": 458,
+  "n_test_patients": 70,
+  "cohort_cms_counts": {
+    "CMS2": 159,
+    "CMS4": 127,
+    "CMS1": 85,
+    "CMS3": 76,
+    "Unclassified": 11
+  },
+  "split_cms_counts": {
+    "test": {
+      "CMS2": 25,
+      "CMS4": 23,
+      "CMS1": 13,
+      "CMS3": 8,
+      "Unclassified": 1
+    },
+    "train": {
+      "CMS2": 115,
+      "CMS4": 87,
+      "CMS3": 59,
+      "CMS1": 51,
+      "Unclassified": 8
+    },
+    "val": {
+      "CMS1": 21,
+      "CMS2": 19,
+      "CMS4": 17,
+      "CMS3": 9,
+      "Unclassified": 2
+    }
+  },
+  "cms_vs_pancan_subtype": {
+    "CMS1": {
+      "COAD_CIN": 15,
+      "COAD_GS": 1,
+      "COAD_MSI": 44,
+      "COAD_POLE": 3,
+      "NA": 22
+    },
+    "CMS2": {
+      "COAD_CIN": 97,
+      "COAD_GS": 12,
+      "COAD_MSI": 0,
+      "COAD_POLE": 0,
+      "NA": 50
+    },
+    "CMS3": {
+      "COAD_CIN": 25,
+      "COAD_GS": 25,
+      "COAD_MSI": 8,
+      "COAD_POLE": 1,
+      "NA": 17
+    },
+    "CMS4": {
+      "COAD_CIN": 82,
+      "COAD_GS": 10,
+      "COAD_MSI": 8,
+      "COAD_POLE": 2,
+      "NA": 25
+    },
+    "Unclassified": {
+      "COAD_CIN": 7,
+      "COAD_GS": 1,
+      "COAD_MSI": 0,
+      "COAD_POLE": 0,
+      "NA": 3
+    }
+  },
+  "cms_vs_msi_status": {
+    "CMS1": {
+      "MSI-H": 59,
+      "MSS/MSI-L": 21,
+      "NA": 5
+    },
+    "CMS2": {
+      "MSI-H": 1,
+      "MSS/MSI-L": 145,
+      "NA": 13
+    },
+    "CMS3": {
+      "MSI-H": 9,
+      "MSS/MSI-L": 63,
+      "NA": 4
+    },
+    "CMS4": {
+      "MSI-H": 9,
+      "MSS/MSI-L": 113,
+      "NA": 5
+    },
+    "Unclassified": {
+      "MSI-H": 0,
+      "MSS/MSI-L": 10,
+      "NA": 1
+    }
+  },
+  "per_model_test_metrics_by_cms": {
+    "edge_aware_transformer": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.490563735652855,
+        "mae": 1.1450891522271558,
+        "median_gene_pearson_r": 0.3910206804681717
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4837350427794227,
+        "mae": 1.1277491499210148,
+        "median_gene_pearson_r": 0.21291985002183172
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.474178102585357,
+        "mae": 1.132873129079002,
+        "median_gene_pearson_r": 0.2404703246479578
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4402853828488877,
+        "mae": 1.0842663565336768,
+        "median_gene_pearson_r": 0.3080862863344586
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.3238223540374152,
+        "mae": 0.9950662629306316,
+        "median_gene_pearson_r": null
+      }
+    },
+    "ridge_cv_tuned": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.5948994411730584,
+        "mae": 1.2391497043252995,
+        "median_gene_pearson_r": 0.40352275701019874
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4282887558183555,
+        "mae": 1.1009059293517471,
+        "median_gene_pearson_r": 0.21533021814086023
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.4623845914317293,
+        "mae": 1.1301890675228787,
+        "median_gene_pearson_r": 0.2731246742728066
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.441982846544805,
+        "mae": 1.0934888978864916,
+        "median_gene_pearson_r": 0.26710670957083127
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4113674114124377,
+        "mae": 1.0501195301637054,
+        "median_gene_pearson_r": null
+      }
+    }
+  },
+  "cms1_vs_cms4_signatures_test": {
+    "observed_targets": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 1.2497125465826577,
+        "median_b": 0.19704361452088814,
+        "u_stat": 218.0,
+        "p_value_greater": 0.012559687753718926
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.7593797815460979,
+        "median_b": 0.08579782230526146,
+        "u_stat": 228.0,
+        "p_value_greater": 0.005100957898801104
+      }
+    },
+    "edge_aware_transformer": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.9957494628531836,
+        "median_b": -0.015341577008388762,
+        "u_stat": 238.0,
+        "p_value_greater": 0.001876217000699316
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.8009878402115324,
+        "median_b": 0.24828700953019117,
+        "u_stat": 199.0,
+        "p_value_greater": 0.05328519131614564
+      }
+    },
+    "ridge_cv_tuned": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.7430807267853454,
+        "median_b": -0.029496225298731322,
+        "u_stat": 215.0,
+        "p_value_greater": 0.01614678965442046
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.5890591491011077,
+        "median_b": -0.11691806623030385,
+        "u_stat": 212.0,
+        "p_value_greater": 0.02057807009745599
+      }
+    }
+  },
+  "fdr_threshold": 0.05,
+  "n_perm": 1000,
+  "seed": 42,
+  "calls_csv": "results/full_cohort_v3/cms_stratification/coad_patient_molecular_calls.csv"
+}

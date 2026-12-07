@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "train_ratio": 0.7,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "stratify_col": null,
+  "total_patients": 458,
+  "split_counts": {
+    "train": 320,
+    "val": 68,
+    "test": 70
+  },
+  "source_file": "data/mappings/paired_samples_full_cohort.csv"
+}

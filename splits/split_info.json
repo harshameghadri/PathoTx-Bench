@@ -1,0 +1,19 @@
+{
+  "total_patients": 458,
+  "total_samples": 990,
+  "train_samples": 680,
+  "val_samples": 159,
+  "test_samples": 151,
+  "train_patients": 320,
+  "val_patients": 68,
+  "test_patients": 70,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "seed": 42,
+  "source_file": "data/mappings/paired_samples_full_cohort.csv",
+  "tissue_matched_only": true,
+  "no_synthetic_demo_ids": true
+}

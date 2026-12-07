@@ -1,0 +1,6 @@
+id	filename	md5	size	state
+c870e832-73a7-4b5a-b1bd-c7aabb10dbf5	TCGA-AA-3672-01A-01-BS1.a0ceb6c5-20ba-4a0b-a957-2079ee83adb9.svs	dfbd2f208e5559f60e5368fb10314e9c	151392389	released
+885ee2ab-38a2-43a3-b963-8861763c5bd3	TCGA-AA-3527-01A-01-TS1.612d33b3-569d-4ea0-9dd2-f08a1ba61707.svs	abd559f000b2664c150eb0c15105609b	70678199	released
+1a1a480e-e6a5-46fd-ac72-e9e38d792c2f	TCGA-AA-3527-01A-01-BS1.5aa0bd9a-172a-4109-81e2-5293fba47e7c.svs	48889882e3bfc2395d95f2919a2da6c5	102503757	released
+3862a74b-3485-44b6-a67e-1a5d723d18fe	TCGA-AA-3688-01A-01-TS1.90615e6d-6dbf-4d4e-aea5-21ec1bbb67ed.svs	147dda349a152e0fda886e98d0d196e4	86094949	released
+2c73d8ac-84b9-4094-9f5e-fbd6c2e8eabf	c8c7600d-2c13-4df1-b058-2d02432bd49e.rna_seq.augmented_star_gene_counts.tsv	4f9639a7ecab8b0dab8db9b17f145a2c	4216302	released

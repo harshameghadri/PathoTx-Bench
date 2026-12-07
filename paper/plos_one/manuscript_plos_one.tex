@@ -1,0 +1,323 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\doublespacing
+\linenumbers
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+
+\begin{document}
+
+% =========================================================================
+% TITLE PAGE (PLOS ONE)
+% =========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{flushleft}
+{\LARGE\bfseries PathoTx-Bench: Leakage-Free, Multi-Tissue Benchmarking of Whole-Slide Image-to-Transcriptome Prediction Across Linear Baselines, Spatial Transformers, and Foundation Encoders\par}
+\vspace{1.2em}
+\textbf{Short Title:} PathoTx-Bench: Leakage-Free WSI-to-RNA Benchmark
+\vspace{1.5em}
+
+\textbf{Author:}\\
+Sri Harsha Meghadri\textsuperscript{1,*}
+
+\vspace{1.0em}
+\textsuperscript{1}[Department, Institution, City, Country]\\
+\textsuperscript{*}Corresponding author\\
+E-mail: [corresponding-email@institution.edu]\\
+ORCID: [ORCID: 0000-0000-0000-0000]
+\end{flushleft}
+\end{titlepage}
+
+% =========================================================================
+% ABSTRACT
+% =========================================================================
+\section*{Abstract}
+
+Routine hematoxylin and eosin (H\&E) whole-slide images (WSIs) capture tissue morphology at clinical scale, whereas bulk RNA-sequencing (RNA-seq) remains costly for routine deployment. Although deep learning and pathology foundation encoders increasingly target WSI-to-transcriptome prediction, fair cross-study comparisons remain limited by tissue-state pairing mismatches, non-coding transcript contamination, data leakage, untuned linear baselines, and preservation shifts between frozen and formalin-fixed paraffin-embedded (FFPE) blocks. We present PathoTx-Bench, a standardized, patient-disjoint evaluation framework implemented in Nextflow, benchmarking 13 linear, multiple-instance learning (MIL), and spatial transformer architectures across 857 patients (1,657 matched WSI bags) from The Cancer Genome Atlas colon adenocarcinoma (COAD), lung adenocarcinoma (LUAD), and breast invasive carcinoma (BRCA) cohorts. Auditing raw COAD pairings excluded 219 of 1,209 (18.1\%) normal-versus-tumor mismatches and 394 of 1,000 (39.4\%) non-coding variance entries. On held-out COAD primary tumors ($N = 70$), an Edge-Aware spatial transformer achieved median Pearson $r = 0.3824$ (780/1,000 false discovery rate [FDR] $q < 0.05$ genes) versus $r = 0.3186$ (659/1,000) for validation-tuned RidgeCV, leading in 6 of 7 contributing hospitals while 5-fold site-disjoint GroupKFold averaged $r = 0.2873 \pm 0.0251$. Early stopping prevented unstopped 200-epoch deep models from overfitting below RidgeCV. Predictions recapitulated Consensus Molecular Subtype (CMS1 versus CMS4 immune contrast, $p = 0.0019$), validated six biological domains led by desmoplastic stroma ($r = 0.7184$, $q = 7.60 \times 10^{-12}$), and localized gene-specific input-gradient ($\text{Input} \times \text{Grad}$) attribution up to 67.69-fold. Across LUAD and BRCA, paired 50/50 Frozen-plus-FFPE ensembles reached $r = 0.3337$ and $0.3059$, while self-supervised Phikon outperformed ImageNet ResNet-50 on frozen tissue and buffered cross-preservation transfer. These findings clarify when spatial MIL models and foundation encoders provide reproducible gains over regularized linear baselines.
+
+% =========================================================================
+% INTRODUCTION (Zero subsections, zero bullet lists)
+% =========================================================================
+\section*{Introduction}
+
+Predicting continuous bulk RNA-sequencing (RNA-seq) gene expression profiles directly from diagnostic hematoxylin and eosin (H\&E) whole-slide images (WSIs) offers a scalable route toward virtual molecular profiling in precision oncology \cite{schmauch2020he2rna,pizurica2024sequoia}. Whereas bulk transcriptomics captures pathway activation and molecular subtypes across colorectal, lung, and breast carcinomas \cite{tcga2012coad,tcga2014luad,tcga2012brca,guinney2015cms}, routine sequencing remains constrained by tissue consumption, turnaround latency, and assay cost. By contrast, archival H\&E slides preserve cellular morphology and tumor--microenvironment organization at sub-micron resolution across virtually every surgical pathology specimen. Demonstrating that histological morphology encodes quantitative transcriptomic variation—from lymphocytic infiltration and stromal desmoplasia to proliferative tumor fronts—could enable low-cost screening for molecular biomarkers and tumor microenvironment states \cite{schmauch2020he2rna,pizurica2024sequoia}.
+
+Methodological development for WSI-to-transcriptome prediction has progressed rapidly from tile-level convolutional encoders with multi-instance pooling to spatially structured graphs, hierarchical transformers, and self-supervised pathology foundation models. Early bulk-prediction frameworks such as HE2RNA paired ImageNet-pretrained ResNet-50 features with k-means supertile aggregation and multilayer perceptrons \cite{schmauch2020he2rna}, building on gated attention multiple-instance learning (MIL) \cite{ilse2018abmil}. Subsequent architectures incorporated spatial graphs (Patch-GCN) \cite{chen2021patchgcn}, multi-scale hierarchical attention (M2OST) \cite{wang2024m2ost}, linearized attention transformers (SEQUOIA) \cite{pizurica2024sequoia}, and large-scale self-supervised Vision Transformer (ViT) encoders pretrained directly on pan-cancer histopathology tiles, including Phikon \cite{filiot2023phikon} and UNI \cite{chen2024uni}. Multimodal extensions such as Path2Omics have further examined joint learning across frozen and formalin-fixed paraffin-embedded (FFPE) preparations \cite{hoang2025path2omics}.
+
+Despite these architectural advances, three recurring methodological confounders complicate interpretation across published benchmarks. First, recent systematic evaluations in single-cell perturbation modeling \cite{ahlmanneltze2025perturbation} and spatial transcriptomics prediction \cite{wang2025sgebenchmark} demonstrated that complex deep neural networks frequently fail to surpass deliberately simple, properly regularized linear baselines or compact encoders, particularly when evaluated under rigorous validation budgets or inspected for prediction-variance collapse. Second, multi-institutional pathology repositories harbor pervasive pre-analytical and hospital-site confounders: Tissue Source Site (TSS) signatures inflate accuracy under non-site-disjoint cross-validation even after Macenko or Reinhard stain normalization \cite{howard2021sitebias}, TCGA bulk RNA-seq derives from fresh-frozen tissue whereas diagnostic WSIs are predominantly FFPE \cite{schmauch2020he2rna}, and foundation models pretrained on TCGA slides carry unlabeled visual exposure to benchmark cohorts \cite{bareja2026pathbench}. Third, indiscriminate gene-set averaging masks unexpressed or non-coding variance noise \cite{wang2025sgebenchmark}, leaving open whether predicted transcriptomes preserve clinically relevant molecular subtypes and spatially localized histological niches.
+
+To address these gaps without architectural bias, we developed PathoTx-Bench, an open-source, tissue-agnostic benchmarking suite and Nextflow DSL2 workflow \cite{ditommaso2017nextflow} designed to enforce strict patient-disjoint splitting, training-only patch standardization, and one-sided inferential statistics. Evaluating 857 unique patients (1,657 matched WSI bags) across TCGA colon adenocarcinoma (COAD), lung adenocarcinoma (LUAD), and breast invasive carcinoma (BRCA), we investigate four empirical questions: (1) how strongly pre-analytical tissue-state mismatches and non-coding STAR variance entries distort cohort targets; (2) whether spatial MIL and transformer models outperform validation-tuned linear baselines across contributing hospitals and site-disjoint folds, and how strongly early stopping governs that margin; (3) whether predicted expression stratifies COAD Consensus Molecular Subtypes ($\text{CMS1}$--$\text{CMS4}$) \cite{guinney2015cms} and localizes histological compartments via gene-specific $\text{Input} \times \text{Grad}$ attribution; and (4) how self-supervised pathology representations (Phikon) compare against ImageNet ResNet-50 across paired fresh-frozen and FFPE tissues \cite{isztl2026compact,bareja2026pathbench,jabin2026fmbenchmark,wang2026simplep2g}.
+
+% =========================================================================
+% MATERIALS AND METHODS
+% =========================================================================
+\section*{Materials and Methods}
+
+\subsection*{Study design and ethics statement}
+
+All analyses were conducted retrospectively on publicly available, de-identified whole-slide images, RNA-seq quantification files, and clinical metadata from The Cancer Genome Atlas (TCGA-COAD, TCGA-LUAD, and TCGA-BRCA) accessed through the Genomic Data Commons (GDC) \cite{tcga2012coad,tcga2014luad,tcga2012brca}. Because all data are anonymized and open-access without patient re-identification or prospective intervention, institutional review board approval and informed consent were not required, consistent with prior TCGA computational pathology benchmarks \cite{bareja2026pathbench,isztl2026compact}.
+
+To eliminate patient-level data leakage, all slides belonging to a given 12-character TCGA patient submitter identifier (\texttt{TCGA-XX-XXXX}) were assigned exclusively to a single train, validation, or held-out test partition (70\%/15\%/15\%, fixed random seed 42). In TCGA-COAD, where patients frequently contributed multiple tissue sections, all matched slides for a patient were concatenated into a unified multi-slide bag for patient-level evaluation while retaining per-slide identifiers for coordinate isolation. To quantify hospital-site generalization \cite{howard2021sitebias}, we additionally performed 5-fold site-disjoint \texttt{GroupKFold} cross-validation grouped by the two-character TCGA Tissue Source Site (TSS) code extracted from each patient barcode.
+
+\subsection*{Cohorts and pre-analytical quality-control auditing}
+
+Three cancer cohorts totaling 857 aligned patients and 1,657 matched WSI bags (from 1,774 quality-control-passed slides extracted overall) were curated via a strict sample-type matching contract requiring identical biospecimen sample types between WSI and RNA-seq aliquots (\texttt{sample\_type\_wsi == sample\_type\_rna}), with held-out test splits restricted exclusively to Primary Tumor specimens. In TCGA-COAD ($N = 458$ patients, 859 matched bags across 25 contributing hospitals; 320 train / 68 validation / 70 test), audit of 1,209 candidate patient-level WSI--RNA pairings constructed without sample-type verification revealed 219 mismatched pairings (18.1\%) combining Solid Tissue Normal slides with Primary Tumor RNA or vice versa; enforcing strict sample-type matching removed all cross-state contamination. Across the 859 COAD bags, slide preparations comprised 386 frozen tissue sections (TS, 44.94\%), 459 biobank frozen sections (BS, 53.43\%), and 14 metastatic/other sections (1.63\%), scanned predominantly at $40\times$ ($n = 472$) and $20\times$ ($n = 383$) objective magnification (median $0.252\ \mu\text{m}/\text{px}$, range $0.2456\text{--}2.0037\ \mu\text{m}/\text{px}$).
+
+For cross-preservation benchmarking, paired primary-tumor cohorts possessing both fresh-frozen (\texttt{TS}/\texttt{BS}) and diagnostic FFPE (\texttt{DX}) WSIs alongside matched RNA-seq were curated for TCGA-LUAD ($N = 199$ aligned patients of 200 selected from 458 eligible across 28 hospitals; 398 paired bags; 139 train / 30 validation / 30 test) and TCGA-BRCA ($N = 200$ aligned patients selected from 1,053 eligible across 25 hospitals; 400 paired bags; 140 train / 30 validation / 30 test). One LUAD patient was excluded prior to alignment due to severe slide blur failing tissue quality control. In addition, an exact-coordinate backbone parity sub-cohort of 120 TCGA-COAD primary-tumor patients (84 train / 18 validation / 18 test) was constructed to compare ResNet-50 and Phikon on identical patch coordinates.
+
+Bulk RNA-seq profiles were ingested from GENCODE v36 augmented STAR-count tables ($60,660$ gene rows after stripping non-gene summary rows \texttt{N\_unmapped}, \texttt{N\_multimapping}, \texttt{N\_noFeature}, and \texttt{N\_ambiguous}) and transformed via $y = \log_2(\text{TPM}_{\text{unstranded}} + 1)$. Auditing unfiltered training-set variance rankings demonstrated that 394 of the top 1,000 transcripts (39.4\%) were non-protein-coding entries (processed pseudogenes, immunoglobulin variable segments, lncRNAs, miRNAs, and mitochondrial tRNAs) that displaced 17 of 19 core biological validation markers. Restricting candidates to GENCODE v36 \texttt{protein\_coding} genes plus \texttt{IGKC} (\texttt{IG\_C\_gene}) retained 19,963 candidate transcripts. For every cohort and cross-validation split, the top $G = 1,000$ highest-variance transcripts were selected strictly using training-split patients, ensuring zero test-set target selection leakage, and supplemented only with missing markers from our pre-specified biological validation panel (65 matched panel genes in COAD) when absent from the variance top 1,000.
+
+\subsection*{Tile extraction and feature standardization}
+
+Whole-slide images were decoded at native pyramid resolution via OpenSlide \cite{goode2013openslide} and tiled into $512 \times 512$ pixel patches standardized to a physical resolution of $0.50\ \mu\text{m}/\text{px}$ ($20\times$ equivalent) using tissue-tailored quality-control YAML presets detailed in S1 Text. Briefly, foreground tissue segmentation combined Otsu/saturation thresholding (minimum tissue fraction 0.06--0.15 across presets), morphological closing/opening, HSV artificial pen-ink masking, and Laplacian variance blur rejection ($\text{Var}(\nabla^2 I) \ge 60.0$ for standard solid H\&E; $\ge 35.0$ with optical-density and dark-nuclei preservation for aerated lung parenchyma). Patches were resized to $224 \times 224$ pixels, normalized with ImageNet channel statistics, and encoded using frozen weights from either ImageNet-1k ResNet-50 (2,048-dimensional embeddings via \texttt{timm}) or self-supervised Owkin Phikon (\texttt{owkin/phikon}, ViT-Base/16, 768-dimensional embeddings pretrained via iBOT masked image modeling on $>40$ million pan-cancer TCGA tiles) \cite{filiot2023phikon}. As emphasized in recent foundation-model audits \cite{bareja2026pathbench}, Phikon had unlabeled visual exposure to TCGA histology slides during self-supervised pretraining, although RNA-seq expression targets were never observed.
+
+To prevent cross-split feature leakage and slide-mean distribution distortion, feature standardization was computed strictly at the patch level on training-split bags in double precision (\texttt{float64}) and applied identically to validation and test bags. During training, bags were capped at $N_{\max} = 512$ patches via stochastic sampling without replacement (192 patches per slide in the 120-patient parity cohort, totaling 23,037 identical coordinates); validation and test inference used deterministic evenly spaced coordinate sampling.
+
+\subsection*{Model benchmarking protocol}
+
+Thirteen models spanning three inductive regimes were benchmarked under matched data splits (full architectural equations and parameter counts are provided in S1 Text and S1 Table). First, linear and tree baselines operated on mean-pooled slide feature vectors: an empirical training-mean baseline (\texttt{MeanPredictor}), fixed L2-regularized ridge regression ($\alpha = 1.0$ and $\alpha = 10.0$), validation-tuned generalized cross-validation ridge regression (\texttt{RidgeCV} over a 25-point logarithmic grid $\alpha \in [10^{-1}, 10^{5}]$ with \texttt{alpha\_per\_target=True}), ElasticNet ($\alpha = 0.1$, $\ell_1\text{-ratio} = 0.5$), validation-grid-tuned ElasticNet ($\alpha \in \{0.05, 0.1, 0.25, 0.5\}$, $\ell_1\text{-ratio} \in \{0.2, 0.5, 0.8\}$; selected $\alpha=0.5, \ell_1\text{-ratio}=0.2$), and Random Forest (100 trees). Second, non-spatial and graph MIL baselines comprised Gated Attention MIL (\texttt{MILRegressor}, 7.95M parameters at 2,048D) \cite{ilse2018abmil}, a 3-layer spatial $k$-nearest-neighbor ($k=8$) Patch-GCN network (\texttt{PatchGCNRegressor}, 2.10M parameters) \cite{chen2021patchgcn}, and a rank-32 residual LoRA bottleneck foundation adapter with 3D spatial attention (\texttt{FoundationModelAdapter}, 9.78M parameters at 2,048D and 2.19M at 768D). Third, transformer architectures comprised M2OST (\texttt{M2OSTRegressor}, 6.57M parameters) \cite{wang2024m2ost}, Cross-Modal PathGen (\texttt{CrossModalTransformer}, 3.70M parameters), and an Edge-Aware Spatial Transformer (\texttt{EdgeAwareSpatialTransformer}, 3.54M parameters at 2,048D and 3.21M at 768D) incorporating relative 2D Euclidean coordinate biases and intra-slide coordinate isolation across multi-slide patient bags (separating disjoint tissue blocks by an 80,000-pixel spatial boundary threshold).
+
+Deep models were trained using AdamW (learning rate $3 \times 10^{-4}$, weight decay $10^{-3}$, batch size 32) with output bias initialized to training-split gene means and optimized under a hybrid MSE-plus-Pearson correlation objective ($\lambda_{\text{MSE}} = 0.25$, $\lambda_{\text{corr}} = 0.75$; S1 Text). Primary COAD models ran for 45 epochs, multi-tissue LUAD/BRCA models ran for up to 60 epochs with early stopping (patience 15 epochs on validation loss/correlation), and the six deep models in COAD were additionally audited across 45-, 100-, and 200-epoch budgets to quantify overfitting between validation-selected CPU checkpoints and unstopped final epochs.
+
+\subsection*{Statistical, molecular subtype, and spatial validation}
+
+Predictive performance was evaluated per gene on held-out test patients using Pearson correlation $r$, Spearman rank correlation $\rho$, mean squared error (MSE), and mean absolute error (MAE). Hypothesis tests for gene-level predictability were strictly one-sided (\texttt{alternative="greater"}), assigning $r = 0.0$ ($p = 1.0$) to any collapsed constant prediction rather than omitting zero-variance targets, and controlling multiplicity across all $G = 1,000$ genes via Benjamini--Hochberg false discovery rate (BH-FDR, $q < 0.05$) \cite{benjamini1995fdr}. Paired comparisons between models, backbones (Phikon versus ResNet-50), and preparations (Frozen versus FFPE) across the 1,000 test genes used two-sided paired Wilcoxon signed-rank tests.
+
+To evaluate biological coherence without assuming independence across co-expressed genes, we constructed patient-level standardized composite scores across six pre-specified histological domains: A.\ Immune Infiltration (\textit{CD8A, CD3D, CD3E, PTPRC, CD68, CD163, IGKC}), B.\ Tumor Proliferation (\textit{MKI67, PCNA, TOP2A}), C.\ Desmoplastic Stroma (\textit{COL1A1, ACTA2, FAP, VIM}), D.\ Angiogenesis/Vasculature (\textit{VEGFA, CD34, PECAM1}), E.\ Apoptosis/Cell Death (\textit{TP53, BAX, BCL2}), and Immune Checkpoints (\textit{PDCD1, CTLA4, CD274}), applying 6-domain BH-FDR correction ($q < 0.05$) across composite $p$-values. Curated 6--8 gene MSigDB Hallmark marker subsets \cite{liberzon2015hallmarks} (distinct from whole-transcriptome GSEA) were tested via one-sided Mann--Whitney U enrichment against the remaining evaluated panel. Consensus Molecular Subtypes ($\text{CMS1}$--$\text{CMS4}$) in TCGA-COAD were called using Nearest Template Prediction (NTP) \cite{hoshida2010ntp,eide2017cmscaller} across 481 matched template genes (1,000 permutations, BH-FDR $< 0.05$) and verified against TCGA PanCanAtlas and MSI-H annotations; held-out $\text{CMS1}$ versus $\text{CMS4}$ immune and stromal contrasts were evaluated with one-sided Mann--Whitney U tests. Gene-specific spatial attribution was computed via $|\nabla_{h_k}\hat{y}_g \odot h_k|$ ($\text{Input} \times \text{Grad}$) normalized across patches, quantified by focus ratio ($\max a_k / \bar{a}$) and Shannon entropy, and rendered over native H\&E thumbnails using adaptive Gaussian kernel smoothing (S1 Text).
+
+\subsection*{Software and workflow implementation}
+
+PathoTx-Bench is implemented in Python (PyTorch, scikit-learn, SciPy, OpenSlide, h5py) as a 13-subcommand CLI (\texttt{pathotx}) coupled to a modular Nextflow DSL2 pipeline (\texttt{main.nf}, Nextflow $\ge 23.10.0$) supporting local, synthetic test, Docker, Singularity/Apptainer, and SLURM execution profiles. Complete CLI specifications, YAML quality-control presets, and container directives are documented in S1 Text and the public repository (\url{https://github.com/harshameghadri/PathoTx-Bench}).
+
+% =========================================================================
+% RESULTS
+% =========================================================================
+\section*{Results}
+
+\subsection*{Pre-analytical quality-control auditing prevents tissue and biotype contamination}
+
+Systematic auditing of raw TCGA downloads uncovered two major sources of target contamination that distort downstream transcriptomic benchmarks if left unchecked (Fig 1A--1B). First, pairing WSI and RNA-seq files solely by patient submitter barcode in TCGA-COAD yielded 1,209 candidate pairs, of which 219 (18.1\%) mismatched histological and molecular tissue states (128 Solid Tissue Normal slides paired to Primary Tumor RNA, 86 Primary Tumor slides paired to Normal RNA, and 5 mixed pairings), leaving 990 strictly matched pairs (946 Primary Tumor, 41 Solid Tissue Normal, 2 Recurrent Tumor, 1 Metastatic) before test-split restriction to Primary Tumor bags ($N = 458$ patients, 859 matched bags). Second, ranking GENCODE v36 STAR counts by training-set variance without biotype filtering filled 394 of the top 1,000 targets (39.4\%) with non-protein-coding entries—including 113 processed pseudogenes, 108 immunoglobulin variable (\texttt{IG\_V\_gene}) segments, 52 lncRNAs, 17 miRNAs, and 104 other pseudogenes or small RNAs—displacing 17 of 19 core biological validation genes (leaving only \textit{CD163} and \textit{COL1A1}). Enforcing GENCODE \texttt{protein\_coding} (+ \texttt{IGKC}) filtering retained 19,963 candidate transcripts and aligned all downstream evaluations across COAD, LUAD, and BRCA (Fig 1B--1C).
+
+\vspace{0.6em}
+\noindent\textbf{Fig 1. Overview of the PathoTx-Bench cohort audit, leakage-free workflow, and principal benchmark outcomes.}
+(A) Multi-cancer pre-analytical quality-control audit across TCGA-COAD ($N = 458$, 859 matched bags across 25 hospitals), TCGA-LUAD ($N = 199$, 398 paired bags across 28 hospitals), and TCGA-BRCA ($N = 200$, 400 paired bags across 25 hospitals), showing removal of 18.1\% (219/1,209) normal-versus-tumor tissue mismatches and 39.4\% (394/1,000) non-protein-coding STAR variance entries. (B) Patient-disjoint Nextflow DSL2 workflow enforcing $0.50\ \mu\text{m}/\text{px}$ tiling across 5 tissue-tailored presets, training-only \texttt{float64} patch standardization, 80,000-pixel multi-slide graph isolation, and 13 benchmarked architectures. (C) Headline held-out test median Pearson $r$ outcomes across COAD (\texttt{Edge-Aware} $r = 0.3824$ vs.\ \texttt{RidgeCV} $r = 0.3186$), LUAD and BRCA 50/50 Frozen-plus-FFPE ensembles ($r = 0.3337$ and $0.3059$), temporal early-stopping calibration, and biological/spatial validation.
+\vspace{0.6em}
+
+\subsection*{Spatial MIL modeling outperforms tuned linear baselines across contributing hospitals}
+
+On held-out TCGA-COAD primary tumors ($N = 70$ patients, ResNet-50 2,048D, 1,000 genes), validation-tuned \texttt{RidgeCV} established a rigorous linear anchor that substantially outperformed untuned fixed-penalty linear models (Table 1; Fig 2A). Whereas ridge regression at $\alpha = 1.0$ reached median Pearson $r = 0.2449$ (522/1,000 Spearman BH-FDR $q < 0.05$ genes; MSE $= 3.7688$) and $\alpha = 10.0$ reached $r = 0.2576$ (545 FDR genes), per-gene generalized cross-validation (\texttt{RidgeCV}, selected median $\alpha = 3{,}162.28$) jumped to $r = 0.3186$ ($\rho = 0.3221$, 659/1,000 Spearman FDR genes, MSE $= 2.1570$) in $1.23\text{ s}$—surpassing ElasticNet ($r = 0.2982$), validation-tuned ElasticNet ($r = 0.2941$), and Random Forest ($r = 0.2826$, $450.54\text{ s}$).
+
+Among the six early-stopped deep architectures trained for 45 epochs under hybrid Pearson-MSE loss, all six exceeded the \texttt{RidgeCV} anchor on held-out median Pearson correlation (Table 1; Fig 2A; full 13-model statistics in S1 Table). The \texttt{Edge-Aware Spatial Transformer} ranked first overall at median $r = 0.3824$ (mean $r = 0.3788$, median $\rho = 0.3844$, 780/1,000 Spearman and 785/1,000 Pearson FDR $q < 0.05$ genes, MSE $= 2.1539$), gaining $+0.0638$ $r$ units ($+20.0\%$ relative) over \texttt{RidgeCV}. \texttt{Cross-Modal PathGen} ($r = 0.3664$, 762 FDR genes) and \texttt{M2OST} ($r = 0.3532$, 769 FDR genes) followed, while non-spatial \texttt{Gated Attention MIL} ($r = 0.3434$, 680 FDR), \texttt{LoRA Foundation Adapter} ($r = 0.3369$, 674 FDR), and \texttt{Patch-GCN} ($r = 0.3328$, 752 FDR) yielded smaller gains. Top individual transcripts reached $r = 0.7586$ (\textit{AOC3}, $\rho = 0.7433$), $0.7547$ (\textit{TNS1}, $\rho = 0.7918$), and $0.7514$ (\textit{FNDC1}) for \texttt{Edge-Aware}, alongside stromal markers \textit{MFAP5} ($r = 0.7737$) and \textit{TAGLN} ($r = 0.7544$) for \texttt{RidgeCV}.
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Held-out TCGA-COAD test performance across all 13 benchmarked architectures ($N = 70$ test patients, ResNet-50 2,048D, 1,000 genes, 45-epoch schedule for deep models).}}
+\label{tab:coad_leaderboard}
+\small
+\begin{tabularx}{\textwidth}{@{}X l c c c c c@{}}
+\toprule
+\textbf{Model} & \textbf{Regime} & \textbf{Med.\ $r$} & \textbf{Med.\ $\rho$} & \textbf{Mean MSE} & \textbf{FDR ($q<0.05$)} & \textbf{Time (s)} \\
+\midrule
+Edge-Aware Spatial Transformer & Spatial Transf. & \textbf{0.3824} & \textbf{0.3844} & \textbf{2.1539} & \textbf{780} & 215.1 \\
+Cross-Modal PathGen Transformer & Cross-Attn. & 0.3664 & 0.3606 & 2.3362 & 762 & 30.9 \\
+M2OST Spatial Transformer & Hier.\ Transf. & 0.3532 & 0.3615 & 2.2024 & 769 & 92.1 \\
+Gated Attention MIL & Deep MIL & 0.3434 & 0.3227 & 2.2269 & 680 & 42.1 \\
+LoRA Foundation Adapter & Bottleneck & 0.3369 & 0.3190 & 2.2553 & 674 & 40.8 \\
+Patch-GCN Microenv.\ Graph & Spatial Graph & 0.3328 & 0.3379 & 2.2502 & 752 & 217.9 \\
+\midrule
+Tuned RidgeCV (25-Alpha GCV) & Linear & 0.3186 & 0.3221 & 2.1570 & 659 & 1.2 \\
+ElasticNet ($\alpha=0.1, \ell_1=0.5$) & Linear & 0.2982 & 0.3051 & 2.3108 & 654 & 6.8 \\
+Tuned ElasticNet (Val Grid) & Linear & 0.2941 & 0.2957 & 2.1867 & 644 & 78.1 \\
+Random Forest (100 trees) & Tree Ensemble & 0.2826 & 0.2660 & 2.2731 & 563 & 450.5 \\
+Strong Ridge ($\alpha=10.0$) & Linear & 0.2576 & 0.2536 & 3.4607 & 545 & 0.7 \\
+Ridge Regression ($\alpha=1.0$) & Linear & 0.2449 & 0.2429 & 3.7688 & 522 & 0.7 \\
+Mean Predictor Baseline & Empirical & 0.0000 & 0.0000 & 2.4806 & 0 & 0.1 \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+FDR counts denote genes with one-sided Spearman rank correlation BH-FDR $q < 0.05$ across 1,000 protein-coding targets. Full mean metrics, Pearson FDR counts, and parameter counts are listed in S1 Table.
+\end{flushleft}
+\end{table}
+
+Stratifying the held-out test set across the 25 contributing TCGA-COAD Tissue Source Sites confirmed that predictive accuracy was not driven by hospital-specific stain or scanner signatures (Fig 2B). Across the seven individual hospitals contributing $n \ge 5$ held-out test patients (\texttt{AA} $n=22$, \texttt{A6} $n=9$, \texttt{CM} $n=8$, \texttt{G4} $n=7$, \texttt{AZ} $n=5$, \texttt{D5} $n=5$, \texttt{F4} $n=5$), \texttt{Edge-Aware} outperformed \texttt{RidgeCV} within 6 of 7 centers (0.4381 vs.\ 0.3992 at \texttt{AA}; 0.3237 vs.\ 0.2223 at \texttt{A6}; 0.5132 vs.\ 0.4830 at \texttt{CM}; 0.4158 vs.\ 0.3463 at \texttt{G4}; 0.4700 vs.\ 0.2182 at \texttt{D5}; 0.2905 vs.\ 0.2451 at \texttt{F4}), trailing only at \texttt{AZ} ($n=5$, 0.2627 vs.\ 0.2889). Moreover, under strict 5-fold site-disjoint \texttt{GroupKFold} across all 458 patients and 25 hospitals, \texttt{RidgeCV} maintained a mean unseen-hospital median $r = 0.2873 \pm 0.0251$ (fold range $0.2541\text{--}0.3277$), bounding the cross-center domain shift at roughly $0.031$ $r$ units relative to patient-disjoint splitting.
+
+\vspace{0.6em}
+\noindent\textbf{Fig 2. TCGA-COAD 13-model leaderboard and 25-hospital Tissue Source Site generalization.}
+(A) Held-out test median Pearson $r$ (bars), median Spearman $\rho$ (orange diamonds), and one-sided Spearman BH-FDR $q < 0.05$ gene counts (parentheses) across all 13 models ($N = 70$ test patients, 1,000 genes). Dashed red line marks the $r = 0.25$ reference threshold; dotted green line marks the validation-tuned \texttt{RidgeCV} anchor ($r = 0.3186$). (B) Within-hospital test median Pearson $r$ across all 7 contributing sites with $n \ge 5$ test patients (\texttt{Edge-Aware} wins 6/7 centers) overlaid against the 5-fold site-disjoint \texttt{GroupKFold} \texttt{RidgeCV} mean and SD band ($r = 0.2873 \pm 0.0251$ across 25 sites; unseen-hospital fold range $0.2541\text{--}0.3277$).
+\vspace{0.6em}
+
+\subsection*{Early stopping prevents deep-model overfitting relative to regularized linear baselines}
+
+A controlled 45-, 100-, and 200-epoch ablation across all six deep architectures in TCGA-COAD revealed why unregularized training schedules can obscure deep-model capacity or cause severe overfitting relative to \texttt{RidgeCV} (Fig 3A and 3C; S2 Table). Under the 200-epoch schedule, training \texttt{HybridMSEPearsonLoss} collapsed monotonically down to $0.0228\text{--}0.4914$, whereas validation median $r$ peaked early between epochs 9 and 48 (\texttt{LoRA} epoch 9 at 0.3052; \texttt{Gated MIL} epoch 10 at 0.3035; \texttt{M2OST} epoch 20 at 0.3212; \texttt{Edge-Aware} epoch 35 at 0.3492; \texttt{Cross-Modal} epoch 35 at 0.3435; \texttt{Patch-GCN} epoch 48 at 0.3347) before steadily declining through epoch 200 (Fig 3A). Evaluating final-epoch checkpoints without early stopping degraded held-out test accuracy across every architecture: by epoch 200, unstopped \texttt{Gated MIL} (0.2914), \texttt{LoRA} (0.2963), \texttt{M2OST} (0.3015), and \texttt{Cross-Modal} (0.3187) all fell to or below the \texttt{RidgeCV} anchor (0.3186), whereas validation-restored checkpoints remained consistently strong (\texttt{Edge-Aware} 0.3874, \texttt{M2OST} 0.3812, \texttt{Patch-GCN} 0.3726; Fig 3C).
+
+\subsection*{Predicted transcriptomes stratify colorectal consensus molecular subtypes}
+
+Stratifying all 458 TCGA-COAD patients into Consensus Molecular Subtypes ($\text{CMS1}$--$\text{CMS4}$) via Nearest Template Prediction (481/547 matched classifier genes, 1,000 permutations, BH-FDR $< 0.05$) assigned 85 $\text{CMS1}$ (18.6\%, 73.8\% MSI-H among called cases), 159 $\text{CMS2}$ (34.7\%, 89.0\% PanCanAtlas CIN), 76 $\text{CMS3}$ (16.6\%), 127 $\text{CMS4}$ (27.7\%), and 11 Unclassified (2.4\%) patients (test split: 13 $\text{CMS1}$, 25 $\text{CMS2}$, 8 $\text{CMS3}$, 23 $\text{CMS4}$, 1 Unclassified). Within-subtype evaluation showed stronger transcriptomic predictability in morphologically inflamed $\text{CMS1}$ (\texttt{Edge-Aware} $r = 0.3910$; \texttt{RidgeCV} $r = 0.4035$) and mesenchymal $\text{CMS4}$ (\texttt{Edge-Aware} $r = 0.3081$ vs.\ \texttt{RidgeCV} $r = 0.2671$) tumors than in canonical epithelial $\text{CMS2}$ ($r = 0.2129$) or metabolic $\text{CMS3}$ ($r = 0.2405$) tumors (Fig 3B). On held-out test patients, predicted immune composite scores cleanly separated $\text{CMS1}$ ($n = 13$) from $\text{CMS4}$ ($n = 23$) for both \texttt{Edge-Aware} (median $0.9957$ vs.\ $-0.0153$, one-sided Mann--Whitney $p = 0.0019$) and \texttt{RidgeCV} ($p = 0.0161$), mirroring observed RNA-seq ($p = 0.0126$), while predicted stromal scores trended higher in $\text{CMS4}$ than $\text{CMS1}$ (\texttt{RidgeCV} $p = 0.0206$; \texttt{Edge-Aware} borderline $p = 0.0533$; observed RNA $p = 0.0051$; Fig 3D).
+
+\vspace{0.6em}
+\noindent\textbf{Fig 3. Temporal early-stopping ablation and TCGA-COAD Consensus Molecular Subtype ($\text{CMS1}$--$\text{CMS4}$) stratification.}
+(A) Training trajectories over a 200-epoch budget showing monotonic training loss collapse (dashed lines, right axis) alongside early validation median Pearson $r$ peaks between epochs 9 and 48 (solid lines and stars, left axis). (B) Within-subtype held-out test median Pearson $r$ across $\text{CMS1}$ ($n=13$), $\text{CMS2}$ ($n=25$), $\text{CMS3}$ ($n=8$), and $\text{CMS4}$ ($n=23$) tumors ($N = 458$ cohort, 11 Unclassified). (C) Comparison of validation-restored best checkpoints versus unstopped final-epoch test median $r$ across 45-, 100-, and 200-epoch budgets relative to \texttt{RidgeCV} ($r = 0.3186$, dashed green line). (D) Held-out $\text{CMS1}$ ($n = 13$) versus $\text{CMS4}$ ($n = 23$) mean z-scored immune and stromal signature contrasts for observed RNA-seq, \texttt{Edge-Aware}, and \texttt{RidgeCV} (one-sided Mann--Whitney U test; $^* p < 0.05$, $^{**} p < 0.01$, ns not significant).
+\vspace{0.6em}
+
+\subsection*{Six biological domains and spatial $\text{Input} \times \text{Grad}$ attribution anchor model predictions}
+
+Patient-level composite signature testing validated all six pre-specified biological domains in TCGA-COAD under \texttt{Edge-Aware} predictions after 6-domain BH-FDR correction (Fig 4A). Desmoplastic Stroma ranked highest (composite $r = 0.7184$, $\rho = 0.7126$, $q = 7.60 \times 10^{-12}$, 4/4 genes significant: \textit{VIM} $0.6943$, \textit{ACTA2} $0.6935$, \textit{COL1A1} $0.6486$, \textit{FAP} $0.6291$), followed by Immune Checkpoints ($r = 0.6559$, $q = 1.08 \times 10^{-9}$, 3/3 genes: \textit{PDCD1} $0.5884$, \textit{CD274} $0.5611$, \textit{CTLA4} $0.5439$), Immune Infiltration ($r = 0.6365$, $q = 3.17 \times 10^{-9}$, 6/7 genes: \textit{CD163} $0.6602$, \textit{PTPRC} $0.6133$, \textit{CD3E} $0.6073$, \textit{CD3D} $0.6020$, \textit{IGKC} $0.5767$, \textit{CD8A} $0.5137$), Angiogenesis/Vasculature ($r = 0.6295$, $q = 3.97 \times 10^{-9}$, 3/3 genes: \textit{PECAM1} $0.6918$, \textit{CD34} $0.6588$, \textit{VEGFA} $0.3891$), and Tumor Proliferation ($r = 0.4308$, $q = 1.18 \times 10^{-4}$, 3/3 genes: \textit{MKI67} $0.5086$, \textit{TOP2A} $0.4021$, \textit{PCNA} $0.2396$). Apoptosis/Cell Death reached weak significance ($r = 0.2610$, $q = 1.45 \times 10^{-2}$), driven exclusively by \textit{BCL2} ($r = 0.4308$) while post-translationally regulated \textit{TP53} ($r = 0.1523$) and \textit{BAX} ($r = 0.0058$) remained null. Notably, the sole null marker in Immune Infiltration was \textit{CD68} ($r = -0.0112$, $q = 0.5492$), whereas the macrophage scavenger marker \textit{CD163} achieved $r = 0.6602$; genomic locus inspection traces \textit{CD68} nullity to sense/antisense overlap with \textit{MPDU1} at \texttt{chr17p13.1} in unstranded TCGA STAR counts. Across curated 6--8 gene MSigDB Hallmark marker subsets (distinct from whole-transcriptome GSEA; Fig 4B), Epithelial--Mesenchymal Transition ($Z = 4.02$, median $r = 0.6625$, $q = 1.7 \times 10^{-5}$), Angiogenesis ($Z = 2.96$, $r = 0.6532$, $q = 4.5 \times 10^{-3}$), and Inflammatory Response ($Z = 2.47$, $r = 0.5725$, $q = 0.019$) were significantly enriched above the remaining evaluated panel.
+
+\vspace{0.6em}
+\noindent\textbf{Fig 4. TCGA-COAD 6-domain biological validation and curated Hallmark enrichment.}
+(A) Patient-level composite Pearson $r$ (bars), Spearman $\rho$ (orange diamonds), 6-domain BH-FDR adjusted $q$-values, and individual significant gene counts across all six pre-specified biological domains for \texttt{Edge-Aware} ($N = 70$ test patients). Callout notes \textit{CD68}/\textit{MPDU1} overlap at \texttt{chr17p13.1} in unstranded STAR counts. (B) One-sided Mann--Whitney U enrichment $Z$-scores comparing curated 6--8 gene MSigDB Hallmark marker subsets against the remaining 1,000-gene background panel (distinct from whole-transcriptome GSEA; green bars indicate BH-FDR $q < 0.05$; gray bars indicate $q \ge 0.05$).
+\vspace{0.6em}
+
+Spatial interpretability analysis confirmed that gene-specific $\text{Input} \times \text{Grad}$ attribution resolves localized histological niches that global pan-transcriptome bag pooling blurs (Fig 5; S1 Fig). Whereas global bag attention distributed weight broadly across tissue ($1.46\times$--$1.75\times$ focus ratio, entropy 7.46--7.59 across 1,763--1,999 patches per slide; S1 Fig), gene-specific $\text{Input} \times \text{Grad}$ sharpened focus ratios up to 39-fold ($9.45\times$--$67.69\times$). Specifically, \textit{COL1A1} attribution concentrated cleanly onto dense desmoplastic collagen bands (\texttt{TCGA-AZ-6607}, focus ratio $67.69\times$, entropy $6.31$, true $13.29$ vs.\ predicted $11.07$), \textit{CD8A} attribution localized onto tumor-infiltrating lymphocytic aggregates (\texttt{TCGA-AZ-4615}, focus ratio $11.98\times$, entropy $6.62$, vs.\ $9.45\times$ in immune-excluded \texttt{TCGA-DM-A28E}), and \textit{MKI67} highlighted hypercellular invasive epithelial nests (\texttt{TCGA-A6-6648}, focus ratio $13.36\times$, entropy $6.48$, true $6.87$ vs.\ predicted $6.47$; Fig 5A--5C).
+
+\vspace{0.6em}
+\noindent\textbf{Fig 5. Gene-specific $\text{Input} \times \text{Grad}$ spatial attribution across immune, stromal, and proliferative TCGA-COAD archetypes.}
+Each row displays the raw H\&E slide (left), normalized adaptive Gaussian $\text{Input} \times \text{Grad}$ attribution surface (\texttt{YlOrRd}, center), and blended H\&E overlay highlighting the top-3 highest-attribution $512 \times 512$ patches (right) under \texttt{Edge-Aware}. (A) \textit{CD8A} attribution on immune-infiltrated \texttt{TCGA-AZ-4615} (1,999 patches, focus ratio $11.98\times$, true $= 5.62$, slide predicted $= 2.47$). (B) \textit{COL1A1} attribution on desmoplastic \texttt{TCGA-AZ-6607} (1,981 patches, focus ratio $67.69\times$, true $= 13.29$, slide predicted $= 11.07$). (C) \textit{MKI67} attribution on proliferative \texttt{TCGA-A6-6648} (1,979 patches, focus ratio $13.36\times$, true $= 6.87$, slide predicted $= 6.47$).
+\vspace{0.6em}
+
+\subsection*{Paired Frozen-plus-FFPE ensembles and Phikon representations improve multi-tissue transfer}
+
+We next isolated backbone representation effects from patch-sampling variation and evaluated preservation modality shifts across TCGA-COAD ($N = 120$ exact-coordinate parity cohort, 23,037 identical patches), TCGA-LUAD ($N = 199$ paired Frozen/FFPE), and TCGA-BRCA ($N = 200$ paired Frozen/FFPE) (Tables 2 and 3; Figs 6 and 7). In the 120-patient COAD parity cohort ($N = 18$ test), replacing ImageNet ResNet-50 (2,048D) with self-supervised Phikon (768D) significantly improved test Pearson correlation across \texttt{RidgeCV} (0.2328 vs.\ 0.1870, paired Wilcoxon $p = 2.48 \times 10^{-24}$, 63.0\% of genes improved), \texttt{ElasticNet} ($+0.0534$, $p = 5.13 \times 10^{-8}$), \texttt{Gated MIL} (0.2319 vs.\ 0.1520, $+0.0799$, $p = 2.01 \times 10^{-18}$), and \texttt{LoRA Adapter} (0.2187 vs.\ 0.1577, $+0.0610$, $p = 1.45 \times 10^{-16}$), whereas fixed untuned ridge ($\alpha=10.0$) showed no significant difference ($p = 0.247$; Table 2, Fig 7A).
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Exact-coordinate representation parity ablation comparing Owkin Phikon (768D) versus ImageNet ResNet-50 (2,048D) in TCGA-COAD ($N = 120$ patients; 23,037 identical patch coordinates; $N = 18$ held-out test patients).}}
+\label{tab:phikon_parity}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}X c c c c c@{}}
+\toprule
+\textbf{Model} & \textbf{ResNet-50 $r$} & \textbf{Phikon $r$} & \textbf{$\Delta_{\text{med}}\ r$} & \textbf{\% Phikon $>$ RN50} & \textbf{Wilcoxon $p$} \\
+\midrule
+Tuned RidgeCV & 0.1870 (18) & \textbf{0.2328} (53) & $+0.0458$ & 63.0\% & $2.48 \times 10^{-24}$ \\
+Gated Attention MIL & 0.1520 (18) & \textbf{0.2319} (19) & $+0.0799$ & 61.6\% & $2.01 \times 10^{-18}$ \\
+LoRA Foundation Adapter & 0.1577 (23) & \textbf{0.2187} (46) & $+0.0610$ & 60.4\% & $1.45 \times 10^{-16}$ \\
+ElasticNet ($\alpha=0.1$) & 0.1378 (14) & \textbf{0.1912} (30) & $+0.0534$ & 58.6\% & $5.13 \times 10^{-8}$ \\
+Strong Ridge ($\alpha=10.0$) & 0.1644 (21) & 0.1440 (34) & $-0.0204$ & 47.9\% & $0.247$ \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+Parentheses list one-sided Spearman BH-FDR $q < 0.05$ gene counts. All differences were evaluated with two-sided paired Wilcoxon signed-rank tests across 1,000 genes.
+\end{flushleft}
+\end{table}
+
+Across the full $2 \times 2$ preservation-by-backbone factorial in TCGA-LUAD and TCGA-BRCA (Table 3; Fig 6A--6B), three systematic patterns emerged. First, Phikon significantly outperformed ResNet-50 on all frozen-section models in both LUAD ($\Delta_{\text{med}}\ r = +0.0400$ to $+0.0834$, $p \le 6.60 \times 10^{-17}$) and BRCA ($\Delta_{\text{med}}\ r = +0.0409$ to $+0.1045$, $p \le 3.63 \times 10^{-17}$), as well as across all six LUAD FFPE models ($p \le 7.83 \times 10^{-4}$); on BRCA FFPE slides, however, Phikon gains narrowed substantially (\texttt{Edge-Aware} $+0.0232$, $p = 3.72 \times 10^{-6}$; \texttt{RidgeCV} $+0.0137$, $p = 1.82 \times 10^{-3}$; \texttt{Patch-GCN} $-0.0072$, $p = 0.0539$; Fig 7A). Second, frozen sections outperformed paired archival FFPE blocks across Phikon (\texttt{LUAD Edge-Aware}: $0.3202$ vs.\ $0.2537$, $p = 3.53 \times 10^{-20}$; \texttt{BRCA RidgeCV}: $0.2609$ vs.\ $0.2109$, $p = 4.15 \times 10^{-12}$), reflecting closer anatomical co-localization to the fresh-frozen tissue aliquot used for bulk RNA-seq. Third, averaging paired Frozen and FFPE predictions (\texttt{50/50} ensemble) produced the single highest accuracy in both cohorts—reaching $r = 0.3337$ ($\rho = 0.3330$, 425/1,000 FDR genes) in LUAD and $r = 0.3059$ ($\rho = 0.2940$, 296/1,000 FDR genes) in BRCA—surpassing every standalone modality (Fig 6A--6B).
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Multi-tissue $2 \times 2$ factorial (Frozen vs.\ FFPE $\times$ ResNet-50 vs.\ Phikon) and paired 50/50 ensemble test median Pearson $r$ in TCGA-LUAD ($N = 199$, $N_{\text{test}} = 30$) and TCGA-BRCA ($N = 200$, $N_{\text{test}} = 30$).}}
+\label{tab:multitissue_factorial}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{@{}l l c c c c c c X@{}}
+\toprule
+\textbf{Arm} & \textbf{Backbone} & \textbf{RidgeCV} & \textbf{ElastNet} & \textbf{Gated MIL} & \textbf{LoRA} & \textbf{Patch-GCN} & \textbf{Edge-Aw.} & \textbf{50/50 Ens.} \\
+\midrule
+LUAD Frz & RN50   & 0.1997 (157) & 0.1670 & 0.2149 & 0.2161 & 0.2305 (138) & \textbf{0.2668} (281) & 0.3040 (286) \\
+LUAD FFPE & RN50  & 0.1650 (28)  & 0.1607 & 0.2133 & 0.2170 & \textbf{0.2485} (84) & 0.2355 (31)  & — \\
+LUAD Frz & Phikon & 0.2671 (299) & 0.2699 & 0.2872 & 0.2924 & 0.2913 (324) & \textbf{0.3202} (383) & \textbf{0.3337} (425) \\
+LUAD FFPE & Phik. & 0.2473 (172) & 0.2290 & 0.2635 & 0.2762 & \textbf{0.2952} (288) & 0.2537 (175) & — \\
+\midrule
+BRCA Frz & RN50   & 0.1730 (138) & 0.1369 & 0.1208 & 0.1379 & \textbf{0.1981} (136) & 0.1252 (114) & 0.2702 (172) \\
+BRCA FFPE & RN50  & 0.1785 (28)  & 0.1526 & 0.1800 & 0.1993 & \textbf{0.2289} (7)   & 0.2219 (18)  & — \\
+BRCA Frz & Phikon & 0.2609 (264) & 0.2489 & 0.2288 & 0.2315 & 0.2583 (127) & \textbf{0.2732} (239) & \textbf{0.3059} (296) \\
+BRCA FFPE & Phik. & 0.2109 (33)  & 0.1786 & 0.2091 & 0.2276 & 0.2221 (15)  & \textbf{0.2379} (70)  & — \\
+\bottomrule
+\end{tabularx}
+\begin{flushleft}\footnotesize
+Parentheses show Spearman BH-FDR $q < 0.05$ gene counts out of 1,000 targets; 50/50 ensemble column shows the best-performing paired Frozen-plus-FFPE ensemble (\texttt{Edge-Aware}, except BRCA ResNet-50 \texttt{Patch-GCN}). In BRCA Frozen ResNet-50, deep non-graph models (\texttt{Gated MIL}, \texttt{Edge-Aware}) trailed \texttt{RidgeCV} due to cryosection variance at $N_{\text{test}}=30$, whereas \texttt{Phikon} stabilized all architectures. Full cross-modality transfer tables appear in S3 Table.
+\end{flushleft}
+\end{table}
+
+Cross-modality transfer experiments exposed sharp backbone divergence under preparation shifts (Fig 6C--6D; S3 Table). When trained on BRCA Frozen slides using ImageNet ResNet-50 and evaluated zero-shot on FFPE slides, every model collapsed near zero (\texttt{Edge-Aware} $r = -0.0196$, \texttt{Patch-GCN} $r = -0.0055$, \texttt{ElasticNet} $r = 0.0170$ with MSE $= 18.31$, \texttt{RidgeCV} $r = 0.0712$), and target-block feature re-standardization (\texttt{target\_norm}) failed to rescue performance (\texttt{Edge-Aware} $r = -0.0262$, 0 FDR genes). By contrast, Phikon preserved morphological signal across preparation shifts: \texttt{LUAD FFPE$\rightarrow$Frozen} transferred at $r = 0.2307$ zero-shot (100 FDR genes) and $0.2349$ with \texttt{target\_norm} (161 FDR genes) for \texttt{Edge-Aware}, while \texttt{BRCA FFPE$\rightarrow$Frozen RidgeCV} reached $0.2480$ zero-shot (178 FDR genes), closely approaching in-domain frozen \texttt{RidgeCV} ($0.2609$). Notably, \texttt{BRCA Frozen Phikon Patch-GCN} transferred zero-shot to FFPE at $r = 0.2959$ (220 FDR genes), exceeding in-domain \texttt{BRCA FFPE Patch-GCN} ($0.2221$, where validation selection at $N_{\text{val}}=30$ picked epoch 32 at validation $r = 0.3901$); because \texttt{LUAD Frozen$\rightarrow$FFPE Patch-GCN} reached only $0.1323$ zero-shot ($0.1639$ \texttt{target\_norm}), this outlier reflects finite-sample validation variance alongside uniform $40\times$ BRCA frozen imaging and $k=8$ spatial smoothing rather than a universal transfer rule.
+
+Across all nine cohort $\times$ modality $\times$ backbone arms evaluated under 6-domain BH-FDR ($q < 0.05$), Desmoplastic Stroma achieved significance in 8 of 9 arms (up to $r = 0.7184$ in COAD, $0.6125$ in LUAD FFPE Phikon, and $0.6729$ in BRCA Frozen Phikon), followed by Immune Checkpoints (7/9 arms) and Immune Infiltration (6/9 arms), whereas BRCA Angiogenesis ($r = -0.0155$ to $0.0782$, $q \ge 0.409$) and Apoptosis across most LUAD/BRCA arms remained null (Fig 7B; S3 Table).
+
+\vspace{0.6em}
+\noindent\textbf{Fig 6. Multi-tissue Frozen versus FFPE $2 \times 2$ factorial, paired ensembles, and cross-modality transfer.}
+(A, B) Test median Pearson $r$ across six architectures in TCGA-LUAD ($N = 199$, 28 hospitals; 1 blur-excluded patient) and TCGA-BRCA ($N = 200$, 25 hospitals), comparing Frozen, FFPE, and 50/50 paired Frozen-plus-FFPE ensembles across ResNet-50 and Phikon. (C, D) Cross-modality transfer (\texttt{Frozen$\rightarrow$FFPE} and \texttt{FFPE$\rightarrow$Frozen}) showing target-block feature normalization (\texttt{target\_norm}, bars) and zero-shot transfer (open circles). ImageNet ResNet-50 collapses under BRCA \texttt{Frozen$\rightarrow$FFPE} shift ($r = -0.0262$ to $0.0712$), whereas Phikon preserves predictive morphology across preparations.
+\vspace{0.6em}
+
+\vspace{0.6em}
+\noindent\textbf{Fig 7. Paired Phikon minus ResNet-50 Wilcoxon deltas and 9-arm cross-tissue 6-domain biological heatmap.}
+(A) Paired gene-level differences ($\Delta_{\text{med}}\ r = r_{\text{Phikon}} - r_{\text{ResNet-50}}$) and percentage of 1,000 genes improved across COAD 120-patient exact-coordinate parity ($N = 120$), LUAD Frozen/FFPE ($N = 199$), and BRCA Frozen/FFPE ($N = 200$); stars denote two-sided paired Wilcoxon signed-rank significance ($^{***} p < 0.001$, $^{**} p < 0.01$, $^* p < 0.05$, ns not significant). Explicit self-supervised pretraining exposure caveat is noted for Phikon on TCGA slides. (B) Composite Pearson $r$ across all six biological domains and all nine cohort $\times$ modality $\times$ backbone arms, annotated with 6-domain BH-FDR significance (\texttt{composite\_q\_value < 0.05} and positive domain median $r$).
+\vspace{0.6em}
+
+% =========================================================================
+% DISCUSSION
+% =========================================================================
+\section*{Discussion}
+
+Benchmarking 13 linear, MIL, graph, and transformer models across 857 patients and three TCGA malignancies establishes three actionable principles for computational pathology transcriptomics. First, pre-analytical hygiene and properly tuned linear baselines set the essential empirical floor: removing 18.1\% sample-type pairing mismatches and 39.4\% non-coding variance entries prevented spurious tissue-state inflation, while per-gene generalized cross-validation (\texttt{RidgeCV}) lifted linear test accuracy from $r = 0.2449$ ($\alpha = 1.0$) to $r = 0.3186$ in under two seconds. Second, spatial deep MIL architectures (\texttt{Edge-Aware}, \texttt{Cross-Modal}, \texttt{M2OST}) consistently outperformed \texttt{RidgeCV} on well-powered TCGA-COAD ($r = 0.3824$, winning 6/7 hospitals) and LUAD, but only when protected by validation early stopping and patch-level training-only normalization; unstopped 200-epoch training caused non-spatial and adapter models to overfit below \texttt{RidgeCV}. Third, multi-tissue Frozen-versus-FFPE auditing confirmed that self-supervised Phikon representations substantially outperform ImageNet ResNet-50 on frozen tissue and stabilize cross-preservation transfer, while 50/50 Frozen-plus-FFPE ensembles consistently yield the highest overall correlation.
+
+Our empirical correlations align closely with prior bulk and pseudobulk transcriptomics studies while explaining apparent discrepancies across spatial resolutions. In TCGA-COAD, our \texttt{Edge-Aware} correlations for T-cell markers (\textit{CD3D} $r = 0.6020$, \textit{CD3E} $r = 0.6073$) and pan-gene test medians ($r = 0.3824$, 780/1,000 FDR genes at $N = 458$) match or exceed the COAD performance reported by HE2RNA ($N = 463$, \textit{CD3D} $R = 0.43$, 324 Holm--Šidák genes) \cite{schmauch2020he2rna} and approach CPTAC-COAD cross-cohort correlations reported by SEQUOIA ($r = 0.498$ across overlapping genes under UNI + Linearized Attention) \cite{pizurica2024sequoia}. Conversely, Wang et al.\ showed that spot-level spatial transcriptomics predictors average below $\text{PCC} = 0.25$ due to spot sparsity and zero-inflation, whereas patient-level pseudobulk aggregation in TCGA-BRCA rises to $r = 0.33\text{--}0.53$ \cite{wang2025sgebenchmark}. Similarly, our finding that unstopped deep networks fall behind \texttt{RidgeCV} and that compact 3.54M-parameter \texttt{Edge-Aware} models match or surpass larger 6.57M--9.78M architectures echoes both Ahlmann-Eltze et al.\ on perturbation baselines \cite{ahlmanneltze2025perturbation} and Isztl et al.\ and Bareja et al.\ on the diminishing returns of parameter scaling relative to inductive bias and validation discipline \cite{isztl2026compact,bareja2026pathbench}.
+
+Our site-stratified and cross-modality audits directly extend Howard et al.\ \cite{howard2021sitebias} and Hoang et al.\ \cite{hoang2025path2omics}. Under 5-fold site-disjoint \texttt{GroupKFold} across 25 COAD hospitals, \texttt{RidgeCV} retained $r = 0.2873 \pm 0.0251$—a modest $0.031$ reduction from patient-disjoint splitting—demonstrating that transcriptomic regression captures genuine shared tissue morphology alongside mild hospital-site variance. Across LUAD and BRCA, the superiority of 50/50 Frozen-plus-FFPE ensembles ($r = 0.3337$ and $0.3059$) corroborates Path2Omics \cite{hoang2025path2omics} by showing that archival FFPE cytomorphology and frozen-section RNA co-localization carry complementary signals. Meanwhile, the collapse of ImageNet ResNet-50 under BRCA \texttt{Frozen$\rightarrow$FFPE} transfer ($r = -0.0196$), contrasted with Phikon's cross-preparation stability ($r = 0.1934\text{--}0.2959$) and aligned with recent pathology encoder benchmarks \cite{jabin2026fmbenchmark,wang2026simplep2g}, indicates that ImageNet convolutional textures overfit cryosection artifacts whereas domain-pretrained ViT tokens preserve preparation-invariant architecture.
+
+Biologically, our six-domain and $\text{Input} \times \text{Grad}$ results reveal a clear hierarchy of morphological identifiability. Extracellular matrix and stromal remodeling (\textit{COL1A1}, \textit{ACTA2}, \textit{FAP}, \textit{VIM}; Stroma composite $r = 0.7184$), immune infiltration and checkpoints (\textit{CD163}, \textit{PTPRC}, \textit{PDCD1}), and endothelial vascularization (\textit{PECAM1}, \textit{CD34}) produce overt histological structures—desmoplastic collagen bands, lymphocytic aggregates, and capillary lumens—that translate directly into sharp $\text{Input} \times \text{Grad}$ localization (up to $67.69\times$ for \textit{COL1A1}) and $\text{CMS1}$ versus $\text{CMS4}$ separation. By contrast, intracellular post-transcriptional regulators (\textit{TP53}, \textit{BAX}) and unstranded locus overlaps such as \textit{CD68}/\textit{MPDU1} at \texttt{chr17p13.1} represent fundamental measurement and biological ceilings that image encoders cannot resolve without stranded RNA-seq or spatial proteomic assays.
+
+Several limitations bound these conclusions and motivate future validation. First, all models were trained and evaluated within TCGA cohorts; although 5-fold site-disjoint \texttt{GroupKFold} across 25 hospitals guards against single-center leakage, independent external cohorts such as CPTAC or clinical hospital archives \cite{pizurica2024sequoia,bareja2026pathbench} were not evaluated. Second, as noted in PathBench \cite{bareja2026pathbench}, Phikon was pretrained via self-supervised learning on $>40$ million TCGA tiles \cite{filiot2023phikon}; although RNA-seq targets were strictly unseen during pretraining, unlabeled TCGA visual exposure distinguishes Phikon from ImageNet ResNet-50 and warrants future verification on non-TCGA encoders and cohorts. Third, TCGA bulk RNA-seq derives from frozen tissue aliquots that are physically distinct from diagnostic FFPE blocks \cite{schmauch2020he2rna}, creating unavoidable spatial sampling noise in FFPE arms. Fourth, the 120-patient COAD parity split ($N_{\text{test}} = 18$) and LUAD/BRCA arms ($N_{\text{test}} = 30$) exhibit finite-sample validation variance (illustrated by \texttt{BRCA FFPE Phikon Patch-GCN} dropping from validation $r = 0.3901$ to test $r = 0.2221$) and limit statistical power for low-prevalence biological domains such as BRCA angiogenesis. Fifth, unstranded STAR counts conflate overlapping transcripts (\textit{CD68}/\textit{MPDU1}), and our benchmark did not profile predictive uncertainty calibration or whole-slide deployment latency \cite{isztl2026compact}.
+
+\section*{Conclusions}
+
+PathoTx-Bench provides a leakage-free, reproducible standard for evaluating WSI-to-transcriptome prediction across cohorts, tissue preparations, and model families. Across 857 TCGA patients, strict sample-type pairing and protein-coding biotype filtering prevent pervasive dataset artifacts, while validation-tuned \texttt{RidgeCV} establishes a fast, competitive linear baseline that unstopped deep models fail to beat. When paired with early stopping, patch-level training-only normalization, and self-supervised pathology encoders, spatial MIL transformers yield statistically significant gains across hospitals, preserve $\text{CMS1}$--$\text{CMS4}$ molecular biology, localize tissue niches via $\text{Input} \times \text{Grad}$, and transfer robustly across frozen and FFPE preparations.
+
+% =========================================================================
+% BACK MATTER (PLOS ONE MANDATORY SECTIONS)
+% =========================================================================
+\section*{Acknowledgments}
+
+The results published here are based upon publicly available data generated by The Cancer Genome Atlas (TCGA) Research Network (\url{https://www.cancer.gov/tcga}) and distributed through the NCI Genomic Data Commons.
+
+\section*{Author Contributions}
+
+\textbf{Conceptualization:} Sri Harsha Meghadri. \textbf{Data curation:} Sri Harsha Meghadri. \textbf{Formal analysis:} Sri Harsha Meghadri. \textbf{Investigation:} Sri Harsha Meghadri. \textbf{Methodology:} Sri Harsha Meghadri. \textbf{Software:} Sri Harsha Meghadri. \textbf{Validation:} Sri Harsha Meghadri. \textbf{Visualization:} Sri Harsha Meghadri. \textbf{Writing -- original draft:} Sri Harsha Meghadri. \textbf{Writing -- review \& editing:} Sri Harsha Meghadri.
+
+\section*{Competing Interests}
+
+The author has declared that no competing interests exist.
+
+\section*{Funding}
+
+The author received no specific funding for this work.
+
+\section*{Data and Code Availability}
+
+All whole-slide images, GENCODE v36 augmented STAR RNA-seq count files, and clinical metadata analyzed in this study are publicly available through the NCI Genomic Data Commons (\url{https://portal.gdc.cancer.gov/}) under projects TCGA-COAD, TCGA-LUAD, and TCGA-BRCA. Complete source code, the \texttt{pathotx} CLI, Nextflow DSL2 workflow definitions, YAML quality-control presets, unit test suite, and figure-reproduction scripts are openly available under an open-source license at \url{https://github.com/harshameghadri/PathoTx-Bench}.
+
+\section*{Supporting Information}
+
+\noindent\textbf{S1 Text. Supporting Methods, Quality-Control Presets, Mathematical Formulations, and Reproducibility Guide.} Detailed specifications of the 5 tissue-tailored YAML quality-control presets, loss and spatial attention/graph mathematical equations, and the 13-command \texttt{pathotx} CLI and Nextflow DSL2 execution profiles (PDF).
+
+\noindent\textbf{S1 Table. Full 13-Model TCGA-COAD Leaderboard and Model Specifications.} Complete held-out test metrics (mean and median Pearson $r$ and Spearman $\rho$, MSE, MAE, Pearson and Spearman BH-FDR counts, training time) and parameter counts at 2,048D and 768D input dimensions (PDF).
+
+\noindent\textbf{S2 Table. Full 45-, 100-, and 200-Epoch Overfitting Ablation Across Six Deep Architectures.} Validation peak epoch, validation median $r$, validation-restored best-checkpoint test metrics, unstopped final-epoch test metrics, and runtime across all three training budgets (PDF).
+
+\noindent\textbf{S3 Table. Complete Multi-Tissue Cross-Modality Transfer and 9-Arm 6-Domain Biological Matrix.} Zero-shot and target-normalized (\texttt{Frozen$\rightarrow$FFPE} and \texttt{FFPE$\rightarrow$Frozen}) transfer correlations in LUAD and BRCA alongside 6-domain composite Pearson $r$ and BH-FDR $q$-values across all nine cohort $\times$ modality $\times$ backbone arms (PDF).
+
+\noindent\textbf{S1 Fig. Global bag attention maps across representative TCGA-COAD archetypes.} Native H\&E slides, smoothed global bag attention surfaces (\texttt{YlOrRd}), and blended top-3 patch overlays under \texttt{Edge-Aware} for immune-infiltrated (\texttt{TCGA-AZ-4615}, 1,999 patches, focus $1.46\times$), proliferative (\texttt{TCGA-A6-6648}, 1,979 patches, focus $1.69\times$), and desmoplastic (\texttt{TCGA-AZ-6607}, 1,981 patches, focus $1.73\times$) tumors (PDF/TIF).
+
+% =========================================================================
+% REFERENCES
+% =========================================================================
+\bibliographystyle{unsrt}
+\bibliography{../references}
+
+\end{document}

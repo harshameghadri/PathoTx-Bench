@@ -1,0 +1,124 @@
+# Tissue-agnostic Whole-Slide Image (WSI) quality control presets for PathoTx-Bench.
+# Each preset tunes foreground segmentation, morphological cleanup, Laplacian blur
+# filtering, optical density / dark-nuclei checks, and pen-ink filtering.
+
+presets:
+  standard_he:
+    description: "Standard solid H&E resection tissue (colorectal, breast, liver, prostate)."
+    tissue_threshold: 0.15
+    blur_laplacian_min: 60.0
+    min_object_size: 500
+    closing_radius: 5
+    opening_radius: 3
+    fill_holes: false
+    adaptive_thumbnail: false
+    thumbnail_max_dim: 1024
+    min_patches: 4
+    stain_norm: false
+    use_optical_density: false
+    od_threshold: 0.12
+    dark_nuclei_check: false
+    dark_nuclei_max_gray: 155
+    dark_nuclei_min_fraction: 0.005
+    preserve_pigment: false
+    ink_filter: true
+    ink_saturation_min: 170
+    ink_value_max: 180
+    ink_hue_ranges:
+      - [85, 145]
+
+  clear_or_mucinous:
+    description: "Clear-cell (renal ccRCC), mucinous adenocarcinoma, or adipocyte-rich tissues with optically pale cytoplasm."
+    tissue_threshold: 0.08
+    blur_laplacian_min: 25.0
+    min_object_size: 300
+    closing_radius: 7
+    opening_radius: 2
+    fill_holes: true
+    adaptive_thumbnail: false
+    thumbnail_max_dim: 1024
+    min_patches: 4
+    stain_norm: false
+    use_optical_density: true
+    od_threshold: 0.05
+    dark_nuclei_check: true
+    dark_nuclei_max_gray: 170
+    dark_nuclei_min_fraction: 0.004
+    preserve_pigment: false
+    ink_filter: true
+    ink_saturation_min: 170
+    ink_value_max: 180
+    ink_hue_ranges:
+      - [85, 145]
+
+  aerated_or_papillary:
+    description: "Aerated lung alveolar parenchyma or papillary fronds with large luminal airspaces."
+    tissue_threshold: 0.06
+    blur_laplacian_min: 35.0
+    min_object_size: 250
+    closing_radius: 11
+    opening_radius: 1
+    fill_holes: true
+    adaptive_thumbnail: false
+    thumbnail_max_dim: 1536
+    min_patches: 4
+    stain_norm: false
+    use_optical_density: true
+    od_threshold: 0.05
+    dark_nuclei_check: true
+    dark_nuclei_max_gray: 165
+    dark_nuclei_min_fraction: 0.003
+    preserve_pigment: true
+    ink_filter: true
+    ink_saturation_min: 190
+    ink_value_max: 160
+    ink_hue_ranges:
+      - [90, 140]
+
+  biopsy_small:
+    description: "Needle core biopsies, TMA spots, and small fragmented tissue specimens."
+    tissue_threshold: 0.08
+    blur_laplacian_min: 30.0
+    min_object_size: 50
+    closing_radius: 3
+    opening_radius: 1
+    fill_holes: true
+    adaptive_thumbnail: true
+    thumbnail_max_dim: 2048
+    min_patches: 1
+    stain_norm: false
+    use_optical_density: true
+    od_threshold: 0.06
+    dark_nuclei_check: true
+    dark_nuclei_max_gray: 165
+    dark_nuclei_min_fraction: 0.003
+    preserve_pigment: false
+    ink_filter: true
+    ink_saturation_min: 170
+    ink_value_max: 180
+    ink_hue_ranges:
+      - [85, 145]
+
+  pigment_safe:
+    description: "Melanoma and pigment-rich tissues (melanin/hemosiderin/lipofuscin); disables stain normalization and restricts ink masking to narrow hyper-saturated artificial hues."
+    tissue_threshold: 0.10
+    blur_laplacian_min: 40.0
+    min_object_size: 300
+    closing_radius: 5
+    opening_radius: 2
+    fill_holes: true
+    adaptive_thumbnail: false
+    thumbnail_max_dim: 1024
+    min_patches: 2
+    stain_norm: false
+    use_optical_density: true
+    od_threshold: 0.06
+    dark_nuclei_check: true
+    dark_nuclei_max_gray: 155
+    dark_nuclei_min_fraction: 0.003
+    preserve_pigment: true
+    ink_filter: true
+    ink_saturation_min: 200
+    ink_value_max: 220
+    ink_hue_ranges:
+      - [95, 130]

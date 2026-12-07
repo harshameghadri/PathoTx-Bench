@@ -1,0 +1,3027 @@
+{
+  "benchmark_name": "Phikon ViT-B/16 (768D) vs. ImageNet ResNet-50 (2048D)",
+  "cohort": {
+    "dataset": "TCGA-COAD Primary Tumor (sample_type_wsi == sample_type_rna)",
+    "seed": 42,
+    "n_patients_total": 120,
+    "n_train": 84,
+    "n_val": 18,
+    "n_test": 18,
+    "patches_per_slide_target": 192,
+    "total_patches_evaluated": 23037,
+    "exact_coordinate_parity": true
+  },
+  "genes": {
+    "n_genes": 1000,
+    "selection_rule": "Top protein_coding (+ IGKC) by variance strictly on 84 train patients + Hypothesis A-E core panel",
+    "expression_transform": "log2(tpm_unstranded + 1)",
+    "hypothesis_genes_included": [
+      "ACTA2",
+      "BAX",
+      "BCL2",
+      "CD163",
+      "CD274",
+      "CD34",
+      "CD3D",
+      "CD3E",
+      "CD68",
+      "CD8A",
+      "COL1A1",
+      "CTLA4",
+      "FAP",
+      "IGKC",
+      "MKI67",
+      "PCNA",
+      "PDCD1",
+      "PECAM1",
+      "PTPRC",
+      "TOP2A",
+      "TP53",
+      "VEGFA",
+      "VIM"
+    ]
+  },
+  "backbones": {
+    "phikon": {
+      "model_id": "owkin/phikon",
+      "architecture": "ViT-Base/16 (40M+ TCGA tiles)",
+      "feature_dim": 768,
+      "models": {
+        "elastic_net": {
+          "mean_pearson_r": 0.18290665100670686,
+          "median_pearson_r": 0.19117524358304142,
+          "mean_spearman_rho": 0.18615861548036938,
+          "median_spearman_rho": 0.19607843137254904,
+          "mean_mse": 2.8528080271382406,
+          "mean_mae": 1.2798890492836945,
+          "significant_genes_spearman_fdr05": 30,
+          "significant_genes_pearson_fdr05": 37,
+          "genes_pearson_gt_025": 413,
+          "genes_pearson_gt_040": 229,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.6201873613788419,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.6201873613788419,
+                  "spearman_rho": 0.6388028895768835,
+                  "pearson_q": 0.060361674759052075,
+                  "spearman_q": 0.052708839060366
+                },
+                "CD3D": {
+                  "pearson_r": 0.5380249182981293,
+                  "spearman_rho": 0.45510835913312697,
+                  "pearson_q": 0.11666616696731685,
+                  "spearman_q": 0.15947119226428608
+                },
+                "CD3E": {
+                  "pearson_r": 0.6303741802862423,
+                  "spearman_rho": 0.564499484004128,
+                  "pearson_q": 0.05479121339188096,
+                  "spearman_q": 0.09164758158631817
+                },
+                "PTPRC": {
+                  "pearson_r": 0.7021417992013019,
+                  "spearman_rho": 0.6429308565531475,
+                  "pearson_q": 0.03001894777488816,
+                  "spearman_q": 0.051994387429894
+                },
+                "CD68": {
+                  "pearson_r": 0.24583646444747226,
+                  "spearman_rho": 0.20306547435062874,
+                  "pearson_q": 0.39116655691078045,
+                  "spearman_q": 0.42495016752109427
+                },
+                "CD163": {
+                  "pearson_r": 0.6603252106193123,
+                  "spearman_rho": 0.6408668730650156,
+                  "pearson_q": 0.042032053175992144,
+                  "spearman_q": 0.051994387429894
+                },
+                "IGKC": {
+                  "pearson_r": 0.3451465976100099,
+                  "spearman_rho": 0.45510835913312697,
+                  "pearson_q": 0.269613705944008,
+                  "spearman_q": 0.15947119226428608
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.10198111111145909,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.10198111111145909,
+                  "spearman_rho": 0.20743034055727552,
+                  "pearson_q": 0.5657338093583468,
+                  "spearman_q": 0.42063140530763526
+                },
+                "PCNA": {
+                  "pearson_r": 0.20020651302581322,
+                  "spearman_rho": 0.28998968008255926,
+                  "pearson_q": 0.43901050773321537,
+                  "spearman_q": 0.320702224325917
+                },
+                "TOP2A": {
+                  "pearson_r": -0.23189304129874325,
+                  "spearman_rho": -0.1826625386996904,
+                  "pearson_q": 0.8771927061743514,
+                  "spearman_q": 0.8416695945641126
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.13252809117309977,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": -0.07368600270029116,
+                  "spearman_rho": 0.11661506707946334,
+                  "pearson_q": 0.7414503855608202,
+                  "spearman_q": 0.5295005871904002
+                },
+                "ACTA2": {
+                  "pearson_r": -0.10640359365013725,
+                  "spearman_rho": -0.07120743034055728,
+                  "pearson_q": 0.7713208195331105,
+                  "spearman_q": 0.7418694120995662
+                },
+                "FAP": {
+                  "pearson_r": 0.4697033967075718,
+                  "spearman_rho": 0.4716202270381837,
+                  "pearson_q": 0.1618834239680031,
+                  "spearman_q": 0.15438774612036302
+                },
+                "VIM": {
+                  "pearson_r": 0.3387421850464907,
+                  "spearman_rho": 0.44272445820433437,
+                  "pearson_q": 0.2762823646617653,
+                  "spearman_q": 0.1722051414670012
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.5413875339653594,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.5703368135926244,
+                  "spearman_rho": 0.49226006191950467,
+                  "pearson_q": 0.09378080458512919,
+                  "spearman_q": 0.13855847183632342
+                },
+                "CD34": {
+                  "pearson_r": 0.5413875339653594,
+                  "spearman_rho": 0.5149638802889577,
+                  "pearson_q": 0.11288720454807613,
+                  "spearman_q": 0.13309608741958492
+                },
+                "PECAM1": {
+                  "pearson_r": 0.4540137354474699,
+                  "spearman_rho": 0.5686274509803922,
+                  "pearson_q": 0.17308364662805717,
+                  "spearman_q": 0.09164758158631817
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.03006152094674426,
+              "genes": {
+                "TP53": {
+                  "pearson_r": 0.03006152094674426,
+                  "spearman_rho": 0.05882352941176471,
+                  "pearson_q": 0.6335116092093743,
+                  "spearman_q": 0.5978434872390109
+                },
+                "BAX": {
+                  "pearson_r": -0.09773997318832692,
+                  "spearman_rho": -0.15376676986584106,
+                  "pearson_q": 0.7649285614185525,
+                  "spearman_q": 0.8225715774508697
+                },
+                "BCL2": {
+                  "pearson_r": 0.3968730983878207,
+                  "spearman_rho": 0.33746130030959753,
+                  "pearson_q": 0.2228455938844661,
+                  "spearman_q": 0.2661022438098864
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.3482198872820403,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.4662283092012524,
+                  "spearman_rho": 0.35810113519091846,
+                  "pearson_q": 0.16317154718067933,
+                  "spearman_q": 0.24663701307431793
+                },
+                "CTLA4": {
+                  "pearson_r": 0.26457838402345407,
+                  "spearman_rho": 0.2053663570691434,
+                  "pearson_q": 0.36268750877521944,
+                  "spearman_q": 0.4229400525583787
+                },
+                "CD274": {
+                  "pearson_r": 0.3482198872820403,
+                  "spearman_rho": 0.23839009287925697,
+                  "pearson_q": 0.26920872208699714,
+                  "spearman_q": 0.38637156967582426
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000180447.7",
+              "gene_name": "GAS1",
+              "pearson_r": 0.7862314316314603,
+              "spearman_rho": 0.7688338493292053,
+              "spearman_q": 0.014815345314275086
+            },
+            {
+              "gene": "ENSG00000160181.9",
+              "gene_name": "TFF2",
+              "pearson_r": 0.7742335747670634,
+              "spearman_rho": 0.45098039215686275,
+              "spearman_q": 0.1657314169936395
+            },
+            {
+              "gene": "ENSG00000143546.10",
+              "gene_name": "S100A8",
+              "pearson_r": 0.7709380615929982,
+              "spearman_rho": 0.5748194014447885,
+              "spearman_q": 0.09012624190629087
+            },
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.7687111699232874,
+              "spearman_rho": 0.7564499484004128,
+              "spearman_q": 0.014815345314275086
+            },
+            {
+              "gene": "ENSG00000149925.22",
+              "gene_name": "ALDOA",
+              "pearson_r": 0.7589199779934556,
+              "spearman_rho": 0.8039215686274509,
+              "spearman_q": 0.009693939773879268
+            },
+            {
+              "gene": "ENSG00000253506.3",
+              "gene_name": "NACA2",
+              "pearson_r": 0.752627229924688,
+              "spearman_rho": 0.7481940144478844,
+              "spearman_q": 0.014815345314275086
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.7519550823559669,
+              "spearman_rho": 0.7502579979360166,
+              "spearman_q": 0.014815345314275086
+            },
+            {
+              "gene": "ENSG00000105374.10",
+              "gene_name": "NKG7",
+              "pearson_r": 0.7489230124506225,
+              "spearman_rho": 0.8059855521155831,
+              "spearman_q": 0.009693939773879268
+            },
+            {
+              "gene": "ENSG00000122862.5",
+              "gene_name": "SRGN",
+              "pearson_r": 0.7452444059007124,
+              "spearman_rho": 0.5665634674922602,
+              "spearman_q": 0.09164758158631817
+            },
+            {
+              "gene": "ENSG00000019169.10",
+              "gene_name": "MARCO",
+              "pearson_r": 0.738079529214147,
+              "spearman_rho": 0.7358101135190918,
+              "spearman_q": 0.017860121924140365
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.7353607820394676,
+              "spearman_rho": 0.7131062951496387,
+              "spearman_q": 0.027414607438753492
+            },
+            {
+              "gene": "ENSG00000006128.12",
+              "gene_name": "TAC1",
+              "pearson_r": 0.7216600683357817,
+              "spearman_rho": 0.7952447205465383,
+              "spearman_q": 0.009982548518807808
+            },
+            {
+              "gene": "ENSG00000175602.4",
+              "gene_name": "CCDC85B",
+              "pearson_r": 0.7203729568068635,
+              "spearman_rho": 0.7481940144478844,
+              "spearman_q": 0.014815345314275086
+            },
+            {
+              "gene": "ENSG00000130303.13",
+              "gene_name": "BST2",
+              "pearson_r": 0.7080969370596627,
+              "spearman_rho": 0.6140350877192982,
+              "spearman_q": 0.07139105078041742
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.7037172611491738,
+              "spearman_rho": 0.7502579979360166,
+              "spearman_q": 0.014815345314275086
+            }
+          ],
+          "elapsed_sec": 3.53,
+          "feature_dim": 768
+        },
+        "ridge_alpha10": {
+          "mean_pearson_r": 0.14922317148513553,
+          "median_pearson_r": 0.14395480935742824,
+          "mean_spearman_rho": 0.1532522210493633,
+          "median_spearman_rho": 0.1496388028895769,
+          "mean_mse": 3.521970592363612,
+          "mean_mae": 1.4248577696693956,
+          "significant_genes_spearman_fdr05": 34,
+          "significant_genes_pearson_fdr05": 48,
+          "genes_pearson_gt_025": 368,
+          "genes_pearson_gt_040": 205,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.49228994584434393,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.45476220452150956,
+                  "spearman_rho": 0.43653250773993807,
+                  "pearson_q": 0.18453223834424906,
+                  "spearman_q": 0.20146274878679662
+                },
+                "CD3D": {
+                  "pearson_r": 0.6805525729894302,
+                  "spearman_rho": 0.6037151702786379,
+                  "pearson_q": 0.03219359529885795,
+                  "spearman_q": 0.07123631438555918
+                },
+                "CD3E": {
+                  "pearson_r": 0.7256389316181978,
+                  "spearman_rho": 0.7213622291021672,
+                  "pearson_q": 0.019896969551100444,
+                  "spearman_q": 0.023737372015720824
+                },
+                "PTPRC": {
+                  "pearson_r": 0.7220024898026152,
+                  "spearman_rho": 0.7378740970072238,
+                  "pearson_q": 0.019896969551100444,
+                  "spearman_q": 0.019233977456766548
+                },
+                "CD68": {
+                  "pearson_r": 0.2648846107937175,
+                  "spearman_rho": 0.30725613658288853,
+                  "pearson_q": 0.40957020328554633,
+                  "spearman_q": 0.35932670518580445
+                },
+                "CD163": {
+                  "pearson_r": 0.3143570176120131,
+                  "spearman_rho": 0.24871001031991744,
+                  "pearson_q": 0.35280334974360894,
+                  "spearman_q": 0.42963066905608743
+                },
+                "IGKC": {
+                  "pearson_r": 0.49228994584434393,
+                  "spearman_rho": 0.5459236326109391,
+                  "pearson_q": 0.15754385883095295,
+                  "spearman_q": 0.11100424133648361
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.18011753496855176,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.24990182574821224,
+                  "spearman_rho": 0.26109391124871,
+                  "pearson_q": 0.4229232482546266,
+                  "spearman_q": 0.4147929798227662
+                },
+                "PCNA": {
+                  "pearson_r": 0.18011753496855176,
+                  "spearman_rho": 0.1042311661506708,
+                  "pearson_q": 0.5232253106891179,
+                  "spearman_q": 0.5970510055387608
+                },
+                "TOP2A": {
+                  "pearson_r": -0.017717554535918386,
+                  "spearman_rho": -0.0010319917440660476,
+                  "pearson_q": 0.7454305317678268,
+                  "spearman_q": 0.7166018590856705
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": -0.10018013645037513,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": -0.16829793511754074,
+                  "spearman_rho": -0.0196078431372549,
+                  "pearson_q": 0.8566829487645207,
+                  "spearman_q": 0.7331176613239991
+                },
+                "ACTA2": {
+                  "pearson_r": -0.21854368339647978,
+                  "spearman_rho": -0.32920536635706915,
+                  "pearson_q": 0.895995663420312,
+                  "spearman_q": 0.9502494027143694
+                },
+                "FAP": {
+                  "pearson_r": 0.1860588905863079,
+                  "spearman_rho": 0.2631578947368421,
+                  "pearson_q": 0.520995355468414,
+                  "spearman_q": 0.41273709954443116
+                },
+                "VIM": {
+                  "pearson_r": -0.03206233778320952,
+                  "spearman_rho": 0.05882352941176471,
+                  "pearson_q": 0.7543069906373824,
+                  "spearman_q": 0.6460871863674754
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.4808580287964738,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.5636624369325102,
+                  "spearman_rho": 0.5975232198142414,
+                  "pearson_q": 0.09051072726913355,
+                  "spearman_q": 0.0760980553581705
+                },
+                "CD34": {
+                  "pearson_r": 0.4808580287964738,
+                  "spearman_rho": 0.4943240454076367,
+                  "pearson_q": 0.16429129193086567,
+                  "spearman_q": 0.14584271577734712
+                },
+                "PECAM1": {
+                  "pearson_r": 0.23972836202329867,
+                  "spearman_rho": 0.42414860681114547,
+                  "pearson_q": 0.43444021337702166,
+                  "spearman_q": 0.2154761933377375
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.007218588336204014,
+              "genes": {
+                "TP53": {
+                  "pearson_r": -0.10915487017640797,
+                  "spearman_rho": -0.08565531475748193,
+                  "pearson_q": 0.8164878655567573,
+                  "spearman_q": 0.791357689347161
+                },
+                "BAX": {
+                  "pearson_r": 0.007218588336204014,
+                  "spearman_rho": -0.0196078431372549,
+                  "pearson_q": 0.7280756858297347,
+                  "spearman_q": 0.7331176613239991
+                },
+                "BCL2": {
+                  "pearson_r": 0.3219349856595636,
+                  "spearman_rho": 0.1929824561403509,
+                  "pearson_q": 0.3438118623486297,
+                  "spearman_q": 0.502204252635839
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.5607703742879727,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.5379537208134094,
+                  "spearman_rho": 0.5397316821465429,
+                  "pearson_q": 0.10843199504366038,
+                  "spearman_q": 0.11419073981725927
+                },
+                "CTLA4": {
+                  "pearson_r": 0.5607703742879727,
+                  "spearman_rho": 0.5810113519091847,
+                  "pearson_q": 0.09214131965688332,
+                  "spearman_q": 0.08419745593323018
+                },
+                "CD274": {
+                  "pearson_r": 0.5758056493000784,
+                  "spearman_rho": 0.5479876160990712,
+                  "pearson_q": 0.08490455342874609,
+                  "spearman_q": 0.11100424133648361
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000105258.9",
+              "gene_name": "POLR2I",
+              "pearson_r": 0.8610785401827836,
+              "spearman_rho": 0.8617131062951496,
+              "spearman_q": 0.0021588420033804576
+            },
+            {
+              "gene": "ENSG00000186010.19",
+              "gene_name": "NDUFA13",
+              "pearson_r": 0.8094788787919541,
+              "spearman_rho": 0.7729618163054695,
+              "spearman_q": 0.014094930190271642
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.8050300699371025,
+              "spearman_rho": 0.7936016511867906,
+              "spearman_q": 0.010582496700515767
+            },
+            {
+              "gene": "ENSG00000175602.4",
+              "gene_name": "CCDC85B",
+              "pearson_r": 0.7852368937157728,
+              "spearman_rho": 0.7936016511867906,
+              "spearman_q": 0.010582496700515767
+            },
+            {
+              "gene": "ENSG00000128564.7",
+              "gene_name": "VGF",
+              "pearson_r": 0.780163045541908,
+              "spearman_rho": 0.7131062951496387,
+              "spearman_q": 0.02468470725610441
+            },
+            {
+              "gene": "ENSG00000169564.7",
+              "gene_name": "PCBP1",
+              "pearson_r": 0.7692977378446583,
+              "spearman_rho": 0.6924664602683178,
+              "spearman_q": 0.02585014379329668
+            },
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.766177207974254,
+              "spearman_rho": 0.7523219814241485,
+              "spearman_q": 0.01755603184018284
+            },
+            {
+              "gene": "ENSG00000160181.9",
+              "gene_name": "TFF2",
+              "pearson_r": 0.7546900190910967,
+              "spearman_rho": 0.28998968008255926,
+              "spearman_q": 0.3846396930997549
+            },
+            {
+              "gene": "ENSG00000130748.7",
+              "gene_name": "TMEM160",
+              "pearson_r": 0.7524839653436156,
+              "spearman_rho": 0.7192982456140351,
+              "spearman_q": 0.023737372015720824
+            },
+            {
+              "gene": "ENSG00000153303.17",
+              "gene_name": "FRMD1",
+              "pearson_r": 0.7508094052281259,
+              "spearman_rho": 0.6945304437564499,
+              "spearman_q": 0.02585014379329668
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.7463537185206388,
+              "spearman_rho": 0.7543859649122806,
+              "spearman_q": 0.01755603184018284
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.7403734441742049,
+              "spearman_rho": 0.7069143446852425,
+              "spearman_q": 0.02468470725610441
+            },
+            {
+              "gene": "ENSG00000198157.11",
+              "gene_name": "HMGN5",
+              "pearson_r": 0.7304480640515054,
+              "spearman_rho": 0.6718266253869969,
+              "spearman_q": 0.03647265354383084
+            },
+            {
+              "gene": "ENSG00000088766.12",
+              "gene_name": "CRLS1",
+              "pearson_r": 0.7270808054336839,
+              "spearman_rho": 0.632610939112487,
+              "spearman_q": 0.058450756561375744
+            },
+            {
+              "gene": "ENSG00000198851.10",
+              "gene_name": "CD3E",
+              "pearson_r": 0.7256389316181978,
+              "spearman_rho": 0.7213622291021672,
+              "spearman_q": 0.023737372015720824
+            }
+          ],
+          "elapsed_sec": 0.72,
+          "feature_dim": 768
+        },
+        "ridge_cv_tuned": {
+          "mean_pearson_r": 0.2211746343155255,
+          "median_pearson_r": 0.2327919080441564,
+          "mean_spearman_rho": 0.21512179383216964,
+          "median_spearman_rho": 0.2239422084623323,
+          "mean_mse": 2.120084489468465,
+          "mean_mae": 1.1249214831751564,
+          "significant_genes_spearman_fdr05": 53,
+          "significant_genes_pearson_fdr05": 62,
+          "genes_pearson_gt_025": 470,
+          "genes_pearson_gt_040": 274,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.6014036416565012,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.6393634768874155,
+                  "spearman_rho": 0.739938080495356,
+                  "pearson_q": 0.041935928520106185,
+                  "spearman_q": 0.01597215972061915
+                },
+                "CD3D": {
+                  "pearson_r": 0.6014036416565012,
+                  "spearman_rho": 0.4943240454076367,
+                  "pearson_q": 0.05404050635468389,
+                  "spearman_q": 0.11091032876480887
+                },
+                "CD3E": {
+                  "pearson_r": 0.6829456176539921,
+                  "spearman_rho": 0.6037151702786379,
+                  "pearson_q": 0.031891773242295605,
+                  "spearman_q": 0.05502520319529562
+                },
+                "PTPRC": {
+                  "pearson_r": 0.6444643678172053,
+                  "spearman_rho": 0.6491228070175438,
+                  "pearson_q": 0.03967489351001335,
+                  "spearman_q": 0.03867797764457551
+                },
+                "CD68": {
+                  "pearson_r": 0.36639696300427893,
+                  "spearman_rho": 0.3370248972206771,
+                  "pearson_q": 0.21127237789275174,
+                  "spearman_q": 0.24527630732489805
+                },
+                "CD163": {
+                  "pearson_r": 0.5937972418871874,
+                  "spearman_rho": 0.5624355005159958,
+                  "pearson_q": 0.05643838742639707,
+                  "spearman_q": 0.06995827075293103
+                },
+                "IGKC": {
+                  "pearson_r": 0.4770430077224351,
+                  "spearman_rho": 0.5190918472652218,
+                  "pearson_q": 0.12699879862695457,
+                  "spearman_q": 0.09471711354172561
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.2768834889304945,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.2768834889304945,
+                  "spearman_rho": 0.35397316821465424,
+                  "pearson_q": 0.30720215098856773,
+                  "spearman_q": 0.22728174598641715
+                },
+                "PCNA": {
+                  "pearson_r": 0.29040609383485655,
+                  "spearman_rho": 0.23219814241486067,
+                  "pearson_q": 0.29203070131391784,
+                  "spearman_q": 0.3625392678536183
+                },
+                "TOP2A": {
+                  "pearson_r": -0.17081209646532627,
+                  "spearman_rho": -0.12487100103199174,
+                  "pearson_q": 0.8154300676493985,
+                  "spearman_q": 0.776789655309567
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.29048418446230306,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.12208954664406887,
+                  "spearman_rho": 0.17440660474716205,
+                  "pearson_q": 0.47607736562901093,
+                  "spearman_q": 0.42730656464977007
+                },
+                "ACTA2": {
+                  "pearson_r": 0.09051468275532076,
+                  "spearman_rho": 0.12074303405572755,
+                  "pearson_q": 0.5113136499934249,
+                  "spearman_q": 0.4893256427021919
+                },
+                "FAP": {
+                  "pearson_r": 0.5684437824449976,
+                  "spearman_rho": 0.6119711042311662,
+                  "pearson_q": 0.0698887035816168,
+                  "spearman_q": 0.05452014087107579
+                },
+                "VIM": {
+                  "pearson_r": 0.4588788222805373,
+                  "spearman_rho": 0.44685242518059853,
+                  "pearson_q": 0.13544853395082096,
+                  "spearman_q": 0.14320520696333458
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.39956773066852136,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.21617363770428208,
+                  "spearman_rho": 0.2549019607843137,
+                  "pearson_q": 0.3676094155052119,
+                  "spearman_q": 0.33923320133835105
+                },
+                "CD34": {
+                  "pearson_r": 0.5594132410869637,
+                  "spearman_rho": 0.5624355005159958,
+                  "pearson_q": 0.07738007906588622,
+                  "spearman_q": 0.06995827075293103
+                },
+                "PECAM1": {
+                  "pearson_r": 0.39956773066852136,
+                  "spearman_rho": 0.5025799793601652,
+                  "pearson_q": 0.1825935603198685,
+                  "spearman_q": 0.1061093262220337
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.3419346468098167,
+              "genes": {
+                "TP53": {
+                  "pearson_r": 0.3419346468098167,
+                  "spearman_rho": 0.13106295149638802,
+                  "pearson_q": 0.235542331979406,
+                  "spearman_q": 0.47951914928893746
+                },
+                "BAX": {
+                  "pearson_r": -0.38687141445113427,
+                  "spearman_rho": -0.28792569659442724,
+                  "pearson_q": 0.9570294188768693,
+                  "spearman_q": 0.9196333173635864
+                },
+                "BCL2": {
+                  "pearson_r": 0.49009971229214283,
+                  "spearman_rho": 0.4984520123839009,
+                  "pearson_q": 0.11947144206160751,
+                  "spearman_q": 0.10813998731586186
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.4835308011854948,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.4835308011854948,
+                  "spearman_rho": 0.47368421052631576,
+                  "pearson_q": 0.12369289598966163,
+                  "spearman_q": 0.125839869443113
+                },
+                "CTLA4": {
+                  "pearson_r": 0.3743483756800891,
+                  "spearman_rho": 0.38493292053663575,
+                  "pearson_q": 0.20464247726371412,
+                  "spearman_q": 0.19845679388467927
+                },
+                "CD274": {
+                  "pearson_r": 0.6246891484040449,
+                  "spearman_rho": 0.6738906088751291,
+                  "pearson_q": 0.04648572690852019,
+                  "spearman_q": 0.030942255142158974
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.8322061963964749,
+              "spearman_rho": 0.7853457172342622,
+              "spearman_q": 0.011265431029256775
+            },
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.8142896417436797,
+              "spearman_rho": 0.7956656346749225,
+              "spearman_q": 0.00983358979966611
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.7964233129401508,
+              "spearman_rho": 0.7956656346749225,
+              "spearman_q": 0.00983358979966611
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.7754644128102286,
+              "spearman_rho": 0.7192982456140351,
+              "spearman_q": 0.01597215972061915
+            },
+            {
+              "gene": "ENSG00000197614.11",
+              "gene_name": "MFAP5",
+              "pearson_r": 0.7744221520715647,
+              "spearman_rho": 0.890608875128999,
+              "spearman_q": 0.00036387368527228604
+            },
+            {
+              "gene": "ENSG00000081041.9",
+              "gene_name": "CXCL2",
+              "pearson_r": 0.7675005480670307,
+              "spearman_rho": 0.7213622291021672,
+              "spearman_q": 0.01597215972061915
+            },
+            {
+              "gene": "ENSG00000188783.6",
+              "gene_name": "PRELP",
+              "pearson_r": 0.7664277019473487,
+              "spearman_rho": 0.7585139318885449,
+              "spearman_q": 0.015567743734089099
+            },
+            {
+              "gene": "ENSG00000173391.9",
+              "gene_name": "OLR1",
+              "pearson_r": 0.7629655858256109,
+              "spearman_rho": 0.7440660474716203,
+              "spearman_q": 0.01597215972061915
+            },
+            {
+              "gene": "ENSG00000153303.17",
+              "gene_name": "FRMD1",
+              "pearson_r": 0.7627105002661532,
+              "spearman_rho": 0.7048503611971104,
+              "spearman_q": 0.018770108909940648
+            },
+            {
+              "gene": "ENSG00000186010.19",
+              "gene_name": "NDUFA13",
+              "pearson_r": 0.7594793316524954,
+              "spearman_rho": 0.7523219814241485,
+              "spearman_q": 0.015800428656164555
+            },
+            {
+              "gene": "ENSG00000253506.3",
+              "gene_name": "NACA2",
+              "pearson_r": 0.7473733774417278,
+              "spearman_rho": 0.7729618163054695,
+              "spearman_q": 0.014094930190271642
+            },
+            {
+              "gene": "ENSG00000198157.11",
+              "gene_name": "HMGN5",
+              "pearson_r": 0.7268998199582537,
+              "spearman_rho": 0.6800825593395253,
+              "spearman_q": 0.028781858240765176
+            },
+            {
+              "gene": "ENSG00000041353.10",
+              "gene_name": "RAB27B",
+              "pearson_r": 0.7194032466828497,
+              "spearman_rho": 0.7234262125902993,
+              "spearman_q": 0.01597215972061915
+            },
+            {
+              "gene": "ENSG00000165828.15",
+              "gene_name": "PRAP1",
+              "pearson_r": 0.7192404547979616,
+              "spearman_rho": 0.6800825593395253,
+              "spearman_q": 0.028781858240765176
+            },
+            {
+              "gene": "ENSG00000105258.9",
+              "gene_name": "POLR2I",
+              "pearson_r": 0.7158624609649251,
+              "spearman_rho": 0.7213622291021672,
+              "spearman_q": 0.01597215972061915
+            }
+          ],
+          "elapsed_sec": 0.97,
+          "feature_dim": 768
+        },
+        "gated_attention_mil": {
+          "mean_pearson_r": 0.21322065417806152,
+          "median_pearson_r": 0.23193559795618057,
+          "mean_spearman_rho": 0.20852542717605327,
+          "median_spearman_rho": 0.2280701754385965,
+          "mean_mse": 2.295562056720257,
+          "mean_mae": 1.1743025051057339,
+          "significant_genes_spearman_fdr05": 19,
+          "significant_genes_pearson_fdr05": 11,
+          "genes_pearson_gt_025": 474,
+          "genes_pearson_gt_040": 240,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.35906144976615906,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.6361443400382996,
+                  "spearman_rho": 0.7956656346749225,
+                  "pearson_q": 0.06521383073885699,
+                  "spearman_q": 0.011379259442573475
+                },
+                "CD3D": {
+                  "pearson_r": 0.2412567287683487,
+                  "spearman_rho": 0.054695562435500514,
+                  "pearson_q": 0.34507922061676843,
+                  "spearman_q": 0.5711672409004853
+                },
+                "CD3E": {
+                  "pearson_r": 0.3802216351032257,
+                  "spearman_rho": 0.3498452012383901,
+                  "pearson_q": 0.21377396388132064,
+                  "spearman_q": 0.23798818740593564
+                },
+                "PTPRC": {
+                  "pearson_r": 0.4374766945838928,
+                  "spearman_rho": 0.4097007223942208,
+                  "pearson_q": 0.16884612443956357,
+                  "spearman_q": 0.1926547534417147
+                },
+                "CD68": {
+                  "pearson_r": 0.2983449399471283,
+                  "spearman_rho": 0.24133959517064257,
+                  "pearson_q": 0.2830513465551682,
+                  "spearman_q": 0.3483329682861236
+                },
+                "CD163": {
+                  "pearson_r": 0.10817894339561462,
+                  "spearman_rho": 0.10629514963880288,
+                  "pearson_q": 0.5001350903190305,
+                  "spearman_q": 0.5103173461011322
+                },
+                "IGKC": {
+                  "pearson_r": 0.35906144976615906,
+                  "spearman_rho": 0.32920536635706915,
+                  "pearson_q": 0.2195082808700376,
+                  "spearman_q": 0.2600180443697862
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.3496316969394684,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.3496316969394684,
+                  "spearman_rho": 0.37254901960784315,
+                  "pearson_q": 0.23128583804884953,
+                  "spearman_q": 0.2160011589076073
+                },
+                "PCNA": {
+                  "pearson_r": 0.3603333532810211,
+                  "spearman_rho": 0.32094943240454077,
+                  "pearson_q": 0.2195082808700376,
+                  "spearman_q": 0.26513966547287715
+                },
+                "TOP2A": {
+                  "pearson_r": 0.02661316469311714,
+                  "spearman_rho": 0.07533539731682146,
+                  "pearson_q": 0.5995297743604074,
+                  "spearman_q": 0.5458634482534466
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.043704159557819366,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.08103146404027939,
+                  "spearman_rho": 0.16408668730650156,
+                  "pearson_q": 0.5359420704739288,
+                  "spearman_q": 0.43374977359782113
+                },
+                "ACTA2": {
+                  "pearson_r": -0.25973084568977356,
+                  "spearman_rho": -0.13725490196078433,
+                  "pearson_q": 0.885541503426937,
+                  "spearman_q": 0.7894750522461101
+                },
+                "FAP": {
+                  "pearson_r": 0.12354642897844315,
+                  "spearman_rho": 0.12693498452012383,
+                  "pearson_q": 0.4765689827320052,
+                  "spearman_q": 0.4855891030716936
+                },
+                "VIM": {
+                  "pearson_r": 0.0063768550753593445,
+                  "spearman_rho": 0.003095975232198142,
+                  "pearson_q": 0.6210172433212532,
+                  "spearman_q": 0.6347899905301583
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.3670269846916199,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.4738743305206299,
+                  "spearman_rho": 0.5376676986584108,
+                  "pearson_q": 0.1486180868895748,
+                  "spearman_q": 0.10685707328903234
+                },
+                "CD34": {
+                  "pearson_r": 0.3670269846916199,
+                  "spearman_rho": 0.40350877192982454,
+                  "pearson_q": 0.21725874038258935,
+                  "spearman_q": 0.1975707193519723
+                },
+                "PECAM1": {
+                  "pearson_r": 0.18231205642223358,
+                  "spearman_rho": 0.2693498452012384,
+                  "pearson_q": 0.40573551993056567,
+                  "spearman_q": 0.32230900928176426
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.10743781179189682,
+              "genes": {
+                "TP53": {
+                  "pearson_r": -0.021530548110604286,
+                  "spearman_rho": 0.01547987616099071,
+                  "pearson_q": 0.6549557293850952,
+                  "spearman_q": 0.6210104583251845
+                },
+                "BAX": {
+                  "pearson_r": 0.10762510448694229,
+                  "spearman_rho": 0.01547987616099071,
+                  "pearson_q": 0.5002432626334814,
+                  "spearman_q": 0.6210104583251845
+                },
+                "BCL2": {
+                  "pearson_r": 0.10743781179189682,
+                  "spearman_rho": 0.04437564499484004,
+                  "pearson_q": 0.5002432626334814,
+                  "spearman_q": 0.581110751466354
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.30899515748023987,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.05582285299897194,
+                  "spearman_rho": 0.0196078431372549,
+                  "pearson_q": 0.5630516226350124,
+                  "spearman_q": 0.6157779700806099
+                },
+                "CTLA4": {
+                  "pearson_r": 0.41018277406692505,
+                  "spearman_rho": 0.4117647058823529,
+                  "pearson_q": 0.20011949042479196,
+                  "spearman_q": 0.19214409319526107
+                },
+                "CD274": {
+                  "pearson_r": 0.30899515748023987,
+                  "spearman_rho": 0.2693498452012384,
+                  "pearson_q": 0.27577198811413084,
+                  "spearman_q": 0.32230900928176426
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.8156158328056335,
+              "spearman_rho": 0.8039215686274509,
+              "spearman_q": 0.011379259442573475
+            },
+            {
+              "gene": "ENSG00000206172.8",
+              "gene_name": "HBA1",
+              "pearson_r": 0.815385639667511,
+              "spearman_rho": 0.755808051160351,
+              "spearman_q": 0.01860384134737627
+            },
+            {
+              "gene": "ENSG00000188783.6",
+              "gene_name": "PRELP",
+              "pearson_r": 0.7909669876098633,
+              "spearman_rho": 0.7461300309597524,
+              "spearman_q": 0.019960527206333296
+            },
+            {
+              "gene": "ENSG00000253506.3",
+              "gene_name": "NACA2",
+              "pearson_r": 0.7742766737937927,
+              "spearman_rho": 0.78328173374613,
+              "spearman_q": 0.012076451611540728
+            },
+            {
+              "gene": "ENSG00000203747.12",
+              "gene_name": "FCGR3A",
+              "pearson_r": 0.7714695930480957,
+              "spearman_rho": 0.7048503611971104,
+              "spearman_q": 0.037468275258812356
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.756049633026123,
+              "spearman_rho": 0.7956656346749225,
+              "spearman_q": 0.011379259442573475
+            },
+            {
+              "gene": "ENSG00000244355.7",
+              "gene_name": "LY6G6D",
+              "pearson_r": 0.7252445220947266,
+              "spearman_rho": 0.597518410743582,
+              "spearman_q": 0.08122910996615575
+            },
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.725034773349762,
+              "spearman_rho": 0.7543859649122806,
+              "spearman_q": 0.01860384134737627
+            },
+            {
+              "gene": "ENSG00000130748.7",
+              "gene_name": "TMEM160",
+              "pearson_r": 0.7229059338569641,
+              "spearman_rho": 0.7770897832817338,
+              "spearman_q": 0.012343795490573689
+            },
+            {
+              "gene": "ENSG00000143546.10",
+              "gene_name": "S100A8",
+              "pearson_r": 0.7208814024925232,
+              "spearman_rho": 0.5025799793601652,
+              "spearman_q": 0.12327407016971562
+            },
+            {
+              "gene": "ENSG00000134215.16",
+              "gene_name": "VAV3",
+              "pearson_r": 0.7203733921051025,
+              "spearman_rho": 0.7027863777089782,
+              "spearman_q": 0.037468275258812356
+            },
+            {
+              "gene": "ENSG00000115616.3",
+              "gene_name": "SLC9A2",
+              "pearson_r": 0.6820570230484009,
+              "spearman_rho": 0.6842105263157895,
+              "spearman_q": 0.04826517102363165
+            },
+            {
+              "gene": "ENSG00000170561.13",
+              "gene_name": "IRX2",
+              "pearson_r": 0.6776328682899475,
+              "spearman_rho": 0.681490599272001,
+              "spearman_q": 0.04849944558144411
+            },
+            {
+              "gene": "ENSG00000160181.9",
+              "gene_name": "TFF2",
+              "pearson_r": 0.6765019297599792,
+              "spearman_rho": 0.5624355005159958,
+              "spearman_q": 0.09546547855786172
+            },
+            {
+              "gene": "ENSG00000048462.11",
+              "gene_name": "TNFRSF17",
+              "pearson_r": 0.6764279007911682,
+              "spearman_rho": 0.48813209494324045,
+              "spearman_q": 0.13557663571768633
+            }
+          ],
+          "elapsed_sec": 20.23,
+          "feature_dim": 768,
+          "best_val_median_pearson_r": 0.1725844293832779,
+          "best_epoch": 23
+        },
+        "lora_foundation_adapter": {
+          "mean_pearson_r": 0.21483607869280968,
+          "median_pearson_r": 0.21868540346622467,
+          "mean_spearman_rho": 0.21260578280091227,
+          "median_spearman_rho": 0.22187822497420018,
+          "mean_mse": 2.2901699784994127,
+          "mean_mae": 1.1680564528405666,
+          "significant_genes_spearman_fdr05": 46,
+          "significant_genes_pearson_fdr05": 27,
+          "genes_pearson_gt_025": 457,
+          "genes_pearson_gt_040": 264,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.46859776973724365,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.46859776973724365,
+                  "spearman_rho": 0.6305469556243549,
+                  "pearson_q": 0.14154041524637828,
+                  "spearman_q": 0.05234523145057757
+                },
+                "CD3D": {
+                  "pearson_r": 0.10917985439300537,
+                  "spearman_rho": -0.0608875128998968,
+                  "pearson_q": 0.5077707894497991,
+                  "spearman_q": 0.6965281610675473
+                },
+                "CD3E": {
+                  "pearson_r": 0.31525468826293945,
+                  "spearman_rho": 0.20123839009287925,
+                  "pearson_q": 0.2740660833345877,
+                  "spearman_q": 0.39485790045537095
+                },
+                "PTPRC": {
+                  "pearson_r": 0.5317080616950989,
+                  "spearman_rho": 0.5149638802889577,
+                  "pearson_q": 0.10205704880797345,
+                  "spearman_q": 0.11318407434106434
+                },
+                "CD68": {
+                  "pearson_r": 0.275140643119812,
+                  "spearman_rho": 0.2604766555806495,
+                  "pearson_q": 0.3129662469375965,
+                  "spearman_q": 0.33316537698508436
+                },
+                "CD163": {
+                  "pearson_r": 0.4921171963214874,
+                  "spearman_rho": 0.4757481940144479,
+                  "pearson_q": 0.12347215859146861,
+                  "spearman_q": 0.13365863962561716
+                },
+                "IGKC": {
+                  "pearson_r": 0.4902341067790985,
+                  "spearman_rho": 0.4406604747162023,
+                  "pearson_q": 0.12543865990254185,
+                  "spearman_q": 0.1600045533658813
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": -0.12604683637619019,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.18770216405391693,
+                  "spearman_rho": 0.23426212590299278,
+                  "pearson_q": 0.4203686600222307,
+                  "spearman_q": 0.3602620030728264
+                },
+                "PCNA": {
+                  "pearson_r": -0.20864182710647583,
+                  "spearman_rho": -0.1496388028895769,
+                  "pearson_q": 0.8418447211713821,
+                  "spearman_q": 0.7913441509182506
+                },
+                "TOP2A": {
+                  "pearson_r": -0.12604683637619019,
+                  "spearman_rho": -0.08359133126934985,
+                  "pearson_q": 0.7680864661865912,
+                  "spearman_q": 0.7215725736398576
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.17412668839097023,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.06798861175775528,
+                  "spearman_rho": 0.09803921568627451,
+                  "pearson_q": 0.5539003131764658,
+                  "spearman_q": 0.5175870244618724
+                },
+                "ACTA2": {
+                  "pearson_r": 0.0660649985074997,
+                  "spearman_rho": -0.03199174406604747,
+                  "pearson_q": 0.5553067146732821,
+                  "spearman_q": 0.6660298557573353
+                },
+                "FAP": {
+                  "pearson_r": 0.3637239933013916,
+                  "spearman_rho": 0.40144478844169246,
+                  "pearson_q": 0.2242986403115384,
+                  "spearman_q": 0.19738382642431027
+                },
+                "VIM": {
+                  "pearson_r": 0.2802647650241852,
+                  "spearman_rho": 0.28998968008255926,
+                  "pearson_q": 0.30969746765636263,
+                  "spearman_q": 0.30235358960080233
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.27544334530830383,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.40286219120025635,
+                  "spearman_rho": 0.47781217750258,
+                  "pearson_q": 0.1851644352814997,
+                  "spearman_q": 0.13209456231830616
+                },
+                "CD34": {
+                  "pearson_r": 0.27544334530830383,
+                  "spearman_rho": 0.29411764705882354,
+                  "pearson_q": 0.3129662469375965,
+                  "spearman_q": 0.29891556619827975
+                },
+                "PECAM1": {
+                  "pearson_r": 0.12649783492088318,
+                  "spearman_rho": 0.34365325077399383,
+                  "pearson_q": 0.48952468736903876,
+                  "spearman_q": 0.25490384563756346
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.03501066565513611,
+              "genes": {
+                "TP53": {
+                  "pearson_r": -0.17823834717273712,
+                  "spearman_rho": 0.03199174406604747,
+                  "pearson_q": 0.814139651537452,
+                  "spearman_q": 0.5950520359053452
+                },
+                "BAX": {
+                  "pearson_r": 0.03501066565513611,
+                  "spearman_rho": 0.03199174406604747,
+                  "pearson_q": 0.5897242107138728,
+                  "spearman_q": 0.5950520359053452
+                },
+                "BCL2": {
+                  "pearson_r": 0.21181270480155945,
+                  "spearman_rho": 0.3353973168214654,
+                  "pearson_q": 0.3889909497013799,
+                  "spearman_q": 0.25761878511504777
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.3401237428188324,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.1459353119134903,
+                  "spearman_rho": 0.07120743034055728,
+                  "pearson_q": 0.4658777721644235,
+                  "spearman_q": 0.5500585788729618
+                },
+                "CTLA4": {
+                  "pearson_r": 0.3401237428188324,
+                  "spearman_rho": 0.33952528379772956,
+                  "pearson_q": 0.25261916197814027,
+                  "spearman_q": 0.25698904417174584
+                },
+                "CD274": {
+                  "pearson_r": 0.5688698887825012,
+                  "spearman_rho": 0.5954592363261093,
+                  "pearson_q": 0.08088847731842715,
+                  "spearman_q": 0.06710265735656712
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000244355.7",
+              "gene_name": "LY6G6D",
+              "pearson_r": 0.8138443827629089,
+              "spearman_rho": 0.7282255630937405,
+              "spearman_q": 0.018546803042488923
+            },
+            {
+              "gene": "ENSG00000188783.6",
+              "gene_name": "PRELP",
+              "pearson_r": 0.8081987500190735,
+              "spearman_rho": 0.7688338493292053,
+              "spearman_q": 0.010267708253889955
+            },
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.7899174094200134,
+              "spearman_rho": 0.7997936016511867,
+              "spearman_q": 0.005646634952901377
+            },
+            {
+              "gene": "ENSG00000105258.9",
+              "gene_name": "POLR2I",
+              "pearson_r": 0.7858294248580933,
+              "spearman_rho": 0.8245614035087718,
+              "spearman_q": 0.0034907713332632865
+            },
+            {
+              "gene": "ENSG00000105374.10",
+              "gene_name": "NKG7",
+              "pearson_r": 0.7724609375,
+              "spearman_rho": 0.8493292053663571,
+              "spearman_q": 0.0034907713332632865
+            },
+            {
+              "gene": "ENSG00000108700.5",
+              "gene_name": "CCL8",
+              "pearson_r": 0.7660406827926636,
+              "spearman_rho": 0.8245614035087718,
+              "spearman_q": 0.0034907713332632865
+            },
+            {
+              "gene": "ENSG00000204287.14",
+              "gene_name": "HLA-DRA",
+              "pearson_r": 0.7623026371002197,
+              "spearman_rho": 0.6429308565531475,
+              "spearman_q": 0.046534959770494495
+            },
+            {
+              "gene": "ENSG00000124939.6",
+              "gene_name": "SCGB2A1",
+              "pearson_r": 0.7592180371284485,
+              "spearman_rho": 0.6408668730650156,
+              "spearman_q": 0.046979617423369695
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.7587175369262695,
+              "spearman_rho": 0.7440660474716203,
+              "spearman_q": 0.0159737776818869
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.7569325566291809,
+              "spearman_rho": 0.8039215686274509,
+              "spearman_q": 0.005646634952901377
+            },
+            {
+              "gene": "ENSG00000146281.6",
+              "gene_name": "PM20D2",
+              "pearson_r": 0.750711977481842,
+              "spearman_rho": 0.8224974200206397,
+              "spearman_q": 0.0034907713332632865
+            },
+            {
+              "gene": "ENSG00000160255.18",
+              "gene_name": "ITGB2",
+              "pearson_r": 0.7414832711219788,
+              "spearman_rho": 0.5459236326109391,
+              "spearman_q": 0.1015570718610382
+            },
+            {
+              "gene": "ENSG00000019169.10",
+              "gene_name": "MARCO",
+              "pearson_r": 0.7404633164405823,
+              "spearman_rho": 0.739938080495356,
+              "spearman_q": 0.0159737776818869
+            },
+            {
+              "gene": "ENSG00000165828.15",
+              "gene_name": "PRAP1",
+              "pearson_r": 0.740207850933075,
+              "spearman_rho": 0.7750257997936018,
+              "spearman_q": 0.010267708253889955
+            },
+            {
+              "gene": "ENSG00000154856.13",
+              "gene_name": "APCDD1",
+              "pearson_r": 0.7380828857421875,
+              "spearman_rho": 0.7667698658410733,
+              "spearman_q": 0.010267708253889955
+            }
+          ],
+          "elapsed_sec": 17.17,
+          "feature_dim": 768,
+          "best_val_median_pearson_r": 0.181235209107399,
+          "best_epoch": 20
+        }
+      }
+    },
+    "resnet50": {
+      "model_id": "timm/resnet50",
+      "architecture": "ResNet-50 (ImageNet-1k)",
+      "feature_dim": 2048,
+      "models": {
+        "elastic_net": {
+          "mean_pearson_r": 0.13900540273836287,
+          "median_pearson_r": 0.1377717683410608,
+          "mean_spearman_rho": 0.1292078704521789,
+          "median_spearman_rho": 0.12796697626418987,
+          "mean_mse": 2.916854288398682,
+          "mean_mae": 1.3017115867182922,
+          "significant_genes_spearman_fdr05": 14,
+          "significant_genes_pearson_fdr05": 13,
+          "genes_pearson_gt_025": 341,
+          "genes_pearson_gt_040": 163,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.13259513330029493,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.19339597410740503,
+                  "spearman_rho": 0.23219814241486067,
+                  "pearson_q": 0.526129240353328,
+                  "spearman_q": 0.4941876053423624
+                },
+                "CD3D": {
+                  "pearson_r": 0.12293658161208473,
+                  "spearman_rho": -0.06914344685242517,
+                  "pearson_q": 0.5991320270203397,
+                  "spearman_q": 0.7868213271588769
+                },
+                "CD3E": {
+                  "pearson_r": 0.0810488487376596,
+                  "spearman_rho": 0.05675954592363261,
+                  "pearson_q": 0.6393185704610315,
+                  "spearman_q": 0.6674843706547302
+                },
+                "PTPRC": {
+                  "pearson_r": 0.3476539888182754,
+                  "spearman_rho": 0.2631578947368421,
+                  "pearson_q": 0.3595202179905004,
+                  "spearman_q": 0.45388223096319064
+                },
+                "CD68": {
+                  "pearson_r": 0.0,
+                  "spearman_rho": 0.0,
+                  "pearson_q": 1.0,
+                  "spearman_q": 1.0
+                },
+                "CD163": {
+                  "pearson_r": 0.13259513330029493,
+                  "spearman_rho": 0.06501547987616099,
+                  "pearson_q": 0.5851608713227535,
+                  "spearman_q": 0.6655767853193537
+                },
+                "IGKC": {
+                  "pearson_r": 0.2501735067267026,
+                  "spearman_rho": 0.05882352941176471,
+                  "pearson_q": 0.463412249245246,
+                  "spearman_q": 0.6672011467062818
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.2725160515942943,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.2725160515942943,
+                  "spearman_rho": 0.2631578947368421,
+                  "pearson_q": 0.44759791512732344,
+                  "spearman_q": 0.45388223096319064
+                },
+                "PCNA": {
+                  "pearson_r": 0.4277389647706342,
+                  "spearman_rho": 0.40350877192982454,
+                  "pearson_q": 0.2852336768620183,
+                  "spearman_q": 0.3475067366625181
+                },
+                "TOP2A": {
+                  "pearson_r": -0.10969072706744828,
+                  "spearman_rho": -0.11661506707946334,
+                  "pearson_q": 0.8126546926772935,
+                  "spearman_q": 0.8252547410487775
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.2701898191285848,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.052443259663065525,
+                  "spearman_rho": 0.2652218782249742,
+                  "pearson_q": 0.6570760334155188,
+                  "spearman_q": 0.45201924987020653
+                },
+                "ACTA2": {
+                  "pearson_r": -0.35620991190933704,
+                  "spearman_rho": -0.2652218782249742,
+                  "pearson_q": 0.9515645565482087,
+                  "spearman_q": 0.9128548811740664
+                },
+                "FAP": {
+                  "pearson_r": 0.518408030579289,
+                  "spearman_rho": 0.4840041279669762,
+                  "pearson_q": 0.19478901656543715,
+                  "spearman_q": 0.25818219436088763
+                },
+                "VIM": {
+                  "pearson_r": 0.4879363785941041,
+                  "spearman_rho": 0.45098039215686275,
+                  "pearson_q": 0.22837796483480413,
+                  "spearman_q": 0.2957168420866901
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.3097480470170334,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.511199862351494,
+                  "spearman_rho": 0.5108359133126935,
+                  "pearson_q": 0.20139080846263033,
+                  "spearman_q": 0.22264519846472794
+                },
+                "CD34": {
+                  "pearson_r": 0.2582094135055181,
+                  "spearman_rho": 0.3787409700722394,
+                  "pearson_q": 0.4566540379224863,
+                  "spearman_q": 0.36285925112132533
+                },
+                "PECAM1": {
+                  "pearson_r": 0.3097480470170334,
+                  "spearman_rho": 0.3065015479876161,
+                  "pearson_q": 0.3933922740283973,
+                  "spearman_q": 0.40921173221829094
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": -0.3320511417769834,
+              "genes": {
+                "TP53": {
+                  "pearson_r": -0.3320511417769834,
+                  "spearman_rho": -0.45098039215686275,
+                  "pearson_q": 0.9448985444686805,
+                  "spearman_q": 0.9816162774363942
+                },
+                "BAX": {
+                  "pearson_r": -0.4069942851158216,
+                  "spearman_rho": -0.45098039215686275,
+                  "pearson_q": 0.967670035878121,
+                  "spearman_q": 0.9816162774363942
+                },
+                "BCL2": {
+                  "pearson_r": 0.4369112972321866,
+                  "spearman_rho": 0.32714138286893707,
+                  "pearson_q": 0.2686094724570154,
+                  "spearman_q": 0.39057562782972105
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.3406871844948603,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.035191445137485504,
+                  "spearman_rho": -0.09803921568627451,
+                  "pearson_q": 0.666296307200207,
+                  "spearman_q": 0.811708866398145
+                },
+                "CTLA4": {
+                  "pearson_r": 0.3406871844948603,
+                  "spearman_rho": 0.3869969040247678,
+                  "pearson_q": 0.3623388413047238,
+                  "spearman_q": 0.3605935895455795
+                },
+                "CD274": {
+                  "pearson_r": 0.37917607560319905,
+                  "spearman_rho": 0.23839009287925697,
+                  "pearson_q": 0.3322451133718358,
+                  "spearman_q": 0.4826908278386359
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.8367345278692033,
+              "spearman_rho": 0.8183694530443757,
+              "spearman_q": 0.0070654731557646885
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.8365719122202958,
+              "spearman_rho": 0.8039215686274509,
+              "spearman_q": 0.007270454830409451
+            },
+            {
+              "gene": "ENSG00000123610.5",
+              "gene_name": "TNFAIP6",
+              "pearson_r": 0.7872861463726439,
+              "spearman_rho": 0.7440660474716203,
+              "spearman_q": 0.019960527206333296
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.7821412886542195,
+              "spearman_rho": 0.8121775025799793,
+              "spearman_q": 0.0070654731557646885
+            },
+            {
+              "gene": "ENSG00000198788.9",
+              "gene_name": "MUC2",
+              "pearson_r": 0.778952768474782,
+              "spearman_rho": 0.8575851393188855,
+              "spearman_q": 0.0026946299733707486
+            },
+            {
+              "gene": "ENSG00000275395.6",
+              "gene_name": "FCGBP",
+              "pearson_r": 0.7670659937105928,
+              "spearman_rho": 0.6140350877192982,
+              "spearman_q": 0.11983232262347046
+            },
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.7606958835199616,
+              "spearman_rho": 0.7543859649122806,
+              "spearman_q": 0.01860384134737627
+            },
+            {
+              "gene": "ENSG00000165828.15",
+              "gene_name": "PRAP1",
+              "pearson_r": 0.7532305324225609,
+              "spearman_rho": 0.7915376676986584,
+              "spearman_q": 0.00910340755405878
+            },
+            {
+              "gene": "ENSG00000169564.7",
+              "gene_name": "PCBP1",
+              "pearson_r": 0.7475166928504846,
+              "spearman_rho": 0.6904024767801857,
+              "spearman_q": 0.0505341661374258
+            },
+            {
+              "gene": "ENSG00000007038.11",
+              "gene_name": "PRSS21",
+              "pearson_r": 0.7399984150869485,
+              "spearman_rho": 0.531750199928389,
+              "spearman_q": 0.21301992213984652
+            },
+            {
+              "gene": "ENSG00000198157.11",
+              "gene_name": "HMGN5",
+              "pearson_r": 0.7268694700205021,
+              "spearman_rho": 0.7089783281733747,
+              "spearman_q": 0.041121911158130235
+            },
+            {
+              "gene": "ENSG00000167996.16",
+              "gene_name": "FTH1",
+              "pearson_r": 0.7218120817622172,
+              "spearman_rho": 0.6780185758513931,
+              "spearman_q": 0.06203741218617048
+            },
+            {
+              "gene": "ENSG00000106384.12",
+              "gene_name": "MOGAT3",
+              "pearson_r": 0.701569087537468,
+              "spearman_rho": 0.7440660474716203,
+              "spearman_q": 0.019960527206333296
+            },
+            {
+              "gene": "ENSG00000175602.4",
+              "gene_name": "CCDC85B",
+              "pearson_r": 0.6915860965159549,
+              "spearman_rho": 0.7667698658410733,
+              "spearman_q": 0.016640467840370262
+            },
+            {
+              "gene": "ENSG00000198918.8",
+              "gene_name": "RPL39",
+              "pearson_r": 0.6860862971391373,
+              "spearman_rho": 0.7234262125902993,
+              "spearman_q": 0.03140464229999012
+            }
+          ],
+          "elapsed_sec": 2.02,
+          "feature_dim": 2048
+        },
+        "ridge_alpha10": {
+          "mean_pearson_r": 0.15717670261483596,
+          "median_pearson_r": 0.16437845548858276,
+          "mean_spearman_rho": 0.14616613160325972,
+          "median_spearman_rho": 0.15479876160990713,
+          "mean_mse": 2.8783513897299047,
+          "mean_mae": 1.3023418598648473,
+          "significant_genes_spearman_fdr05": 21,
+          "significant_genes_pearson_fdr05": 19,
+          "genes_pearson_gt_025": 371,
+          "genes_pearson_gt_040": 163,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.23291489587316255,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.3358107542166214,
+                  "spearman_rho": 0.283797729618163,
+                  "pearson_q": 0.36261664665611176,
+                  "spearman_q": 0.4187399635458019
+                },
+                "CD3D": {
+                  "pearson_r": 0.1974692891805339,
+                  "spearman_rho": 0.04643962848297213,
+                  "pearson_q": 0.4762812069912412,
+                  "spearman_q": 0.646606620035609
+                },
+                "CD3E": {
+                  "pearson_r": 0.23291489587316255,
+                  "spearman_rho": 0.17027863777089783,
+                  "pearson_q": 0.4399548399580704,
+                  "spearman_q": 0.5223233231765058
+                },
+                "PTPRC": {
+                  "pearson_r": 0.38281384250528017,
+                  "spearman_rho": 0.31475748194014447,
+                  "pearson_q": 0.31763425708866794,
+                  "spearman_q": 0.40662709543571635
+                },
+                "CD68": {
+                  "pearson_r": 0.3435736029458707,
+                  "spearman_rho": 0.2944980963095506,
+                  "pearson_q": 0.35894201105211243,
+                  "spearman_q": 0.41768434027327334
+                },
+                "CD163": {
+                  "pearson_r": 0.2064695545183724,
+                  "spearman_rho": 0.12280701754385966,
+                  "pearson_q": 0.47033853556872585,
+                  "spearman_q": 0.5703146776581528
+                },
+                "IGKC": {
+                  "pearson_r": 0.1923518091627413,
+                  "spearman_rho": 0.15376676986584106,
+                  "pearson_q": 0.4820658639395819,
+                  "spearman_q": 0.5359715066769357
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": -0.0649628318331962,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.2444008318746192,
+                  "spearman_rho": 0.23426212590299278,
+                  "pearson_q": 0.42784646448261027,
+                  "spearman_q": 0.46593885730752216
+                },
+                "PCNA": {
+                  "pearson_r": -0.08038711399038664,
+                  "spearman_rho": -0.10216718266253869,
+                  "pearson_q": 0.7559436976542104,
+                  "spearman_q": 0.7873770658466419
+                },
+                "TOP2A": {
+                  "pearson_r": -0.0649628318331962,
+                  "spearman_rho": -0.034055727554179564,
+                  "pearson_q": 0.7420835031670715,
+                  "spearman_q": 0.7313273297441799
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.23399840537615865,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.12405151507443575,
+                  "spearman_rho": 0.17853457172342618,
+                  "pearson_q": 0.5520657105471836,
+                  "spearman_q": 0.5200488401334811
+                },
+                "ACTA2": {
+                  "pearson_r": -0.17178233688965938,
+                  "spearman_rho": 0.0608875128998968,
+                  "pearson_q": 0.8293809775271456,
+                  "spearman_q": 0.6271903257713848
+                },
+                "FAP": {
+                  "pearson_r": 0.4336911363893307,
+                  "spearman_rho": 0.3952528379772961,
+                  "pearson_q": 0.2712911813310344,
+                  "spearman_q": 0.31100194232742856
+                },
+                "VIM": {
+                  "pearson_r": 0.34394529567788157,
+                  "spearman_rho": 0.21775025799793604,
+                  "pearson_q": 0.35894201105211243,
+                  "spearman_q": 0.48416578439461444
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.33632276353724444,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.20426183749710153,
+                  "spearman_rho": 0.4674922600619195,
+                  "pearson_q": 0.472856855223138,
+                  "spearman_q": 0.2424880742838673
+                },
+                "CD34": {
+                  "pearson_r": 0.33632276353724444,
+                  "spearman_rho": 0.4303405572755417,
+                  "pearson_q": 0.36261664665611176,
+                  "spearman_q": 0.27565591109237786
+                },
+                "PECAM1": {
+                  "pearson_r": 0.39829154224498775,
+                  "spearman_rho": 0.4592363261093911,
+                  "pearson_q": 0.3077110383632759,
+                  "spearman_q": 0.2556280647558666
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.007871861229770738,
+              "genes": {
+                "TP53": {
+                  "pearson_r": -0.16585259128685464,
+                  "spearman_rho": -0.3560371517027864,
+                  "pearson_q": 0.8248405300949592,
+                  "spearman_q": 0.9492696989508767
+                },
+                "BAX": {
+                  "pearson_r": 0.007871861229770738,
+                  "spearman_rho": 0.01547987616099071,
+                  "pearson_q": 0.6777991834948563,
+                  "spearman_q": 0.6795628729672734
+                },
+                "BCL2": {
+                  "pearson_r": 0.5659979148884519,
+                  "spearman_rho": 0.5479876160990712,
+                  "pearson_q": 0.15352047770054103,
+                  "spearman_q": 0.16275557630808513
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.2775461050972395,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.2208292362978046,
+                  "spearman_rho": 0.08152734778121776,
+                  "pearson_q": 0.4545967065519491,
+                  "spearman_q": 0.6139240310292713
+                },
+                "CTLA4": {
+                  "pearson_r": 0.2775461050972395,
+                  "spearman_rho": 0.30443756449948395,
+                  "pearson_q": 0.4008048495684019,
+                  "spearman_q": 0.4122756782039567
+                },
+                "CD274": {
+                  "pearson_r": 0.3259022692475447,
+                  "spearman_rho": 0.1991744066047472,
+                  "pearson_q": 0.3753038317919783,
+                  "spearman_q": 0.5060969644435046
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.8887439661785339,
+              "spearman_rho": 0.8844169246646028,
+              "spearman_q": 0.00027698024976942093
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.8812777235658165,
+              "spearman_rho": 0.8245614035087718,
+              "spearman_q": 0.004268038599801821
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.8738463739985669,
+              "spearman_rho": 0.8864809081527348,
+              "spearman_q": 0.00027698024976942093
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.8399439459115967,
+              "spearman_rho": 0.7708978328173374,
+              "spearman_q": 0.015046396147784713
+            },
+            {
+              "gene": "ENSG00000169564.7",
+              "gene_name": "PCBP1",
+              "pearson_r": 0.808129500891083,
+              "spearman_rho": 0.7254901960784313,
+              "spearman_q": 0.03721793645045253
+            },
+            {
+              "gene": "ENSG00000186010.19",
+              "gene_name": "NDUFA13",
+              "pearson_r": 0.8076097029305793,
+              "spearman_rho": 0.7874097007223942,
+              "spearman_q": 0.01050103927107811
+            },
+            {
+              "gene": "ENSG00000165828.15",
+              "gene_name": "PRAP1",
+              "pearson_r": 0.7520084615720268,
+              "spearman_rho": 0.8059855521155831,
+              "spearman_q": 0.006727044507641645
+            },
+            {
+              "gene": "ENSG00000167996.16",
+              "gene_name": "FTH1",
+              "pearson_r": 0.7504601490098106,
+              "spearman_rho": 0.651186790505676,
+              "spearman_q": 0.06106750354997443
+            },
+            {
+              "gene": "ENSG00000276644.5",
+              "gene_name": "DACH1",
+              "pearson_r": 0.7433678689690768,
+              "spearman_rho": 0.6573787409700722,
+              "spearman_q": 0.058274798899887875
+            },
+            {
+              "gene": "ENSG00000233041.8",
+              "gene_name": "PHGR1",
+              "pearson_r": 0.7287687967776164,
+              "spearman_rho": 0.6924664602683178,
+              "spearman_q": 0.04825360174748714
+            },
+            {
+              "gene": "ENSG00000258429.2",
+              "gene_name": "PDF",
+              "pearson_r": 0.7248467772920522,
+              "spearman_rho": 0.7048503611971104,
+              "spearman_q": 0.041871781414482986
+            },
+            {
+              "gene": "ENSG00000206172.8",
+              "gene_name": "HBA1",
+              "pearson_r": 0.7246916523936229,
+              "spearman_rho": 0.598864302831972,
+              "spearman_q": 0.11614966344141814
+            },
+            {
+              "gene": "ENSG00000271447.6",
+              "gene_name": "MMP28",
+              "pearson_r": 0.7242755053859485,
+              "spearman_rho": 0.7192982456140351,
+              "spearman_q": 0.03721793645045253
+            },
+            {
+              "gene": "ENSG00000105258.9",
+              "gene_name": "POLR2I",
+              "pearson_r": 0.7147733368969211,
+              "spearman_rho": 0.7131062951496387,
+              "spearman_q": 0.03721793645045253
+            },
+            {
+              "gene": "ENSG00000167136.7",
+              "gene_name": "ENDOG",
+              "pearson_r": 0.7054404469342435,
+              "spearman_rho": 0.7151702786377709,
+              "spearman_q": 0.03721793645045253
+            }
+          ],
+          "elapsed_sec": 0.74,
+          "feature_dim": 2048
+        },
+        "ridge_cv_tuned": {
+          "mean_pearson_r": 0.16005420199082965,
+          "median_pearson_r": 0.18697262474435772,
+          "mean_spearman_rho": 0.14289668694692442,
+          "median_spearman_rho": 0.1568627450980392,
+          "mean_mse": 2.198066257176253,
+          "mean_mae": 1.1455377911142486,
+          "significant_genes_spearman_fdr05": 18,
+          "significant_genes_pearson_fdr05": 16,
+          "genes_pearson_gt_025": 380,
+          "genes_pearson_gt_040": 152,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.2791740866470579,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.408494512262302,
+                  "spearman_rho": 0.35397316821465424,
+                  "pearson_q": 0.30996619930865277,
+                  "spearman_q": 0.38945674182047524
+                },
+                "CD3D": {
+                  "pearson_r": 0.2506719613093221,
+                  "spearman_rho": 0.15789473684210525,
+                  "pearson_q": 0.4165130661794273,
+                  "spearman_q": 0.5314832784708439
+                },
+                "CD3E": {
+                  "pearson_r": 0.2791740866470579,
+                  "spearman_rho": 0.19711042311661509,
+                  "pearson_q": 0.39704172579175906,
+                  "spearman_q": 0.4887784090203476
+                },
+                "PTPRC": {
+                  "pearson_r": 0.44805414303269947,
+                  "spearman_rho": 0.3415892672858617,
+                  "pearson_q": 0.265897048113007,
+                  "spearman_q": 0.3928395049039416
+                },
+                "CD68": {
+                  "pearson_r": 0.16248325043052614,
+                  "spearman_rho": 0.12864357275615748,
+                  "pearson_q": 0.476015857519281,
+                  "spearman_q": 0.5667373594408132
+                },
+                "CD163": {
+                  "pearson_r": 0.35785962020341394,
+                  "spearman_rho": 0.23013415892672856,
+                  "pearson_q": 0.3605506228283546,
+                  "spearman_q": 0.4628600910948878
+                },
+                "IGKC": {
+                  "pearson_r": 0.27837203903960117,
+                  "spearman_rho": 0.20330237358101136,
+                  "pearson_q": 0.39704172579175906,
+                  "spearman_q": 0.4831948423463773
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.2481032603286419,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.2481032603286419,
+                  "spearman_rho": 0.2693498452012384,
+                  "pearson_q": 0.41951801948071554,
+                  "spearman_q": 0.4297093613785866
+                },
+                "PCNA": {
+                  "pearson_r": 0.2955755400894283,
+                  "spearman_rho": 0.17647058823529413,
+                  "pearson_q": 0.383047381933906,
+                  "spearman_q": 0.5144980271207796
+                },
+                "TOP2A": {
+                  "pearson_r": -0.14097533879037027,
+                  "spearman_rho": -0.15170278637770898,
+                  "pearson_q": 0.8158968423818377,
+                  "spearman_q": 0.8442437979100981
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.21413707791007927,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.05963151660910908,
+                  "spearman_rho": 0.07327141382868937,
+                  "pearson_q": 0.6041967585557149,
+                  "spearman_q": 0.6162048636741407
+                },
+                "ACTA2": {
+                  "pearson_r": -0.1304682153380329,
+                  "spearman_rho": 0.040247678018575844,
+                  "pearson_q": 0.8105521424603558,
+                  "spearman_q": 0.6426579247116593
+                },
+                "FAP": {
+                  "pearson_r": 0.5292988606983197,
+                  "spearman_rho": 0.4901960784313726,
+                  "pearson_q": 0.18285108285325133,
+                  "spearman_q": 0.22104230524685128
+                },
+                "VIM": {
+                  "pearson_r": 0.36864263921104945,
+                  "spearman_rho": 0.28586171310629516,
+                  "pearson_q": 0.3605506228283546,
+                  "spearman_q": 0.4269511744415869
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.3524952408394769,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.21401557058965964,
+                  "spearman_rho": 0.4262125902992776,
+                  "pearson_q": 0.4351689630789261,
+                  "spearman_q": 0.31755560957841933
+                },
+                "CD34": {
+                  "pearson_r": 0.39206055226898656,
+                  "spearman_rho": 0.4406604747162023,
+                  "pearson_q": 0.342621018180564,
+                  "spearman_q": 0.28966341557616443
+                },
+                "PECAM1": {
+                  "pearson_r": 0.3524952408394769,
+                  "spearman_rho": 0.413828689370485,
+                  "pearson_q": 0.3605506228283546,
+                  "spearman_q": 0.3350582114300028
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.18374131538719585,
+              "genes": {
+                "TP53": {
+                  "pearson_r": 0.18374131538719585,
+                  "spearman_rho": 0.08565531475748193,
+                  "pearson_q": 0.4569047416684341,
+                  "spearman_q": 0.609793045127062
+                },
+                "BAX": {
+                  "pearson_r": -0.07970143740444446,
+                  "spearman_rho": -0.2115583075335397,
+                  "pearson_q": 0.7595218623200385,
+                  "spearman_q": 0.8849567490322213
+                },
+                "BCL2": {
+                  "pearson_r": 0.5092372634881983,
+                  "spearman_rho": 0.4674922600619195,
+                  "pearson_q": 0.19808437197139125,
+                  "spearman_q": 0.24969069035170494
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.3269341395913714,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.3269341395913714,
+                  "spearman_rho": 0.10835913312693499,
+                  "pearson_q": 0.3605506228283546,
+                  "spearman_q": 0.583701466666292
+                },
+                "CTLA4": {
+                  "pearson_r": 0.3546247848667929,
+                  "spearman_rho": 0.31475748194014447,
+                  "pearson_q": 0.3605506228283546,
+                  "spearman_q": 0.40500706716704815
+                },
+                "CD274": {
+                  "pearson_r": 0.32563765262744254,
+                  "spearman_rho": 0.20949432404540763,
+                  "pearson_q": 0.3605506228283546,
+                  "spearman_q": 0.4765353018438911
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.8647579351827694,
+              "spearman_rho": 0.8534571723426212,
+              "spearman_q": 0.002278736838271805
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.8633420255596798,
+              "spearman_rho": 0.8472652218782251,
+              "spearman_q": 0.002278736838271805
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.8435960090014608,
+              "spearman_rho": 0.7894736842105263,
+              "spearman_q": 0.00978107277406051
+            },
+            {
+              "gene": "ENSG00000165828.15",
+              "gene_name": "PRAP1",
+              "pearson_r": 0.8374404336707889,
+              "spearman_rho": 0.8101135190918473,
+              "spearman_q": 0.007657590572708873
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.8124802675177156,
+              "spearman_rho": 0.7585139318885449,
+              "spearman_q": 0.021970510799226073
+            },
+            {
+              "gene": "ENSG00000169564.7",
+              "gene_name": "PCBP1",
+              "pearson_r": 0.7838417909549004,
+              "spearman_rho": 0.6924664602683178,
+              "spearman_q": 0.045237751638269194
+            },
+            {
+              "gene": "ENSG00000186010.19",
+              "gene_name": "NDUFA13",
+              "pearson_r": 0.7604840610815444,
+              "spearman_rho": 0.7461300309597524,
+              "spearman_q": 0.022178363562592552
+            },
+            {
+              "gene": "ENSG00000158825.6",
+              "gene_name": "CDA",
+              "pearson_r": 0.7546432150693676,
+              "spearman_rho": 0.6553147574819401,
+              "spearman_q": 0.06332926294071423
+            },
+            {
+              "gene": "ENSG00000167996.16",
+              "gene_name": "FTH1",
+              "pearson_r": 0.7408537271918689,
+              "spearman_rho": 0.6594427244582043,
+              "spearman_q": 0.06332926294071423
+            },
+            {
+              "gene": "ENSG00000233041.8",
+              "gene_name": "PHGR1",
+              "pearson_r": 0.7401697796420328,
+              "spearman_rho": 0.6924664602683178,
+              "spearman_q": 0.045237751638269194
+            },
+            {
+              "gene": "ENSG00000167136.7",
+              "gene_name": "ENDOG",
+              "pearson_r": 0.715484378176314,
+              "spearman_rho": 0.7131062951496387,
+              "spearman_q": 0.040601385218675484
+            },
+            {
+              "gene": "ENSG00000198157.11",
+              "gene_name": "HMGN5",
+              "pearson_r": 0.7122907652238287,
+              "spearman_rho": 0.7337461300309597,
+              "spearman_q": 0.02641963356973645
+            },
+            {
+              "gene": "ENSG00000258429.2",
+              "gene_name": "PDF",
+              "pearson_r": 0.706090394382906,
+              "spearman_rho": 0.6780185758513931,
+              "spearman_q": 0.05224203131466988
+            },
+            {
+              "gene": "ENSG00000105258.9",
+              "gene_name": "POLR2I",
+              "pearson_r": 0.7051985214895911,
+              "spearman_rho": 0.7461300309597524,
+              "spearman_q": 0.022178363562592552
+            },
+            {
+              "gene": "ENSG00000149925.22",
+              "gene_name": "ALDOA",
+              "pearson_r": 0.698792362588878,
+              "spearman_rho": 0.6553147574819401,
+              "spearman_q": 0.06332926294071423
+            }
+          ],
+          "elapsed_sec": 1.1,
+          "feature_dim": 2048
+        },
+        "gated_attention_mil": {
+          "mean_pearson_r": 0.1394487892495381,
+          "median_pearson_r": 0.15203747153282166,
+          "mean_spearman_rho": 0.13224060446716845,
+          "median_spearman_rho": 0.15067079463364294,
+          "mean_mse": 2.4879455599188804,
+          "mean_mae": 1.2256990025639534,
+          "significant_genes_spearman_fdr05": 18,
+          "significant_genes_pearson_fdr05": 9,
+          "genes_pearson_gt_025": 356,
+          "genes_pearson_gt_040": 159,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.34955182671546936,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.42307665944099426,
+                  "spearman_rho": 0.43446852425180604,
+                  "pearson_q": 0.3022836955418264,
+                  "spearman_q": 0.2983208802511196
+                },
+                "CD3D": {
+                  "pearson_r": 0.2019505649805069,
+                  "spearman_rho": 0.12074303405572755,
+                  "pearson_q": 0.5043229917019748,
+                  "spearman_q": 0.5787818845124647
+                },
+                "CD3E": {
+                  "pearson_r": 0.34955182671546936,
+                  "spearman_rho": 0.3931888544891641,
+                  "pearson_q": 0.36943634582120316,
+                  "spearman_q": 0.32865677683706224
+                },
+                "PTPRC": {
+                  "pearson_r": 0.30020228028297424,
+                  "spearman_rho": 0.23632610939112486,
+                  "pearson_q": 0.41089437610313984,
+                  "spearman_q": 0.4833856904714911
+                },
+                "CD68": {
+                  "pearson_r": 0.1709800511598587,
+                  "spearman_rho": 0.2689820157628748,
+                  "pearson_q": 0.5271343108715517,
+                  "spearman_q": 0.44436770357305844
+                },
+                "CD163": {
+                  "pearson_r": 0.5252248644828796,
+                  "spearman_rho": 0.4262125902992776,
+                  "pearson_q": 0.20350290522460016,
+                  "spearman_q": 0.3023098831902586
+                },
+                "IGKC": {
+                  "pearson_r": 0.41623082756996155,
+                  "spearman_rho": 0.2982456140350877,
+                  "pearson_q": 0.3057105319672509,
+                  "spearman_q": 0.4246711329002462
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.18534208834171295,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.25253063440322876,
+                  "spearman_rho": 0.2260061919504644,
+                  "pearson_q": 0.4419575500758444,
+                  "spearman_q": 0.48957030074002295
+                },
+                "PCNA": {
+                  "pearson_r": 0.18534208834171295,
+                  "spearman_rho": 0.18885448916408668,
+                  "pearson_q": 0.5133181413895803,
+                  "spearman_q": 0.507786796388448
+                },
+                "TOP2A": {
+                  "pearson_r": -0.3111860752105713,
+                  "spearman_rho": -0.281733746130031,
+                  "pearson_q": 0.9371895879693718,
+                  "spearman_q": 0.9318848258115966
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.32767511904239655,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.29325246810913086,
+                  "spearman_rho": 0.36429308565531476,
+                  "pearson_q": 0.41248111261261833,
+                  "spearman_q": 0.35920606315270204
+                },
+                "ACTA2": {
+                  "pearson_r": 0.08466989547014236,
+                  "spearman_rho": 0.15789473684210525,
+                  "pearson_q": 0.6256515503736518,
+                  "spearman_q": 0.540125282998825
+                },
+                "FAP": {
+                  "pearson_r": 0.49351146817207336,
+                  "spearman_rho": 0.5149638802889577,
+                  "pearson_q": 0.23428783808127943,
+                  "spearman_q": 0.2024560203002137
+                },
+                "VIM": {
+                  "pearson_r": 0.36209776997566223,
+                  "spearman_rho": 0.3560371517027864,
+                  "pearson_q": 0.36212246035047146,
+                  "spearman_q": 0.3694109237384138
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.26846611499786377,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.15166746079921722,
+                  "spearman_rho": 0.2425180598555212,
+                  "pearson_q": 0.5458116650106423,
+                  "spearman_q": 0.4833856904714911
+                },
+                "CD34": {
+                  "pearson_r": 0.5574875473976135,
+                  "spearman_rho": 0.6222910216718266,
+                  "pearson_q": 0.17571308590630266,
+                  "spearman_q": 0.09384760259404909
+                },
+                "PECAM1": {
+                  "pearson_r": 0.26846611499786377,
+                  "spearman_rho": 0.3023735810113519,
+                  "pearson_q": 0.43606234215178474,
+                  "spearman_q": 0.4231459255189091
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": -0.035967130213975906,
+              "genes": {
+                "TP53": {
+                  "pearson_r": -0.04512529447674751,
+                  "spearman_rho": -0.34365325077399383,
+                  "pearson_q": 0.7547066798285832,
+                  "spearman_q": 0.952993436972632
+                },
+                "BAX": {
+                  "pearson_r": -0.035967130213975906,
+                  "spearman_rho": -0.08771929824561403,
+                  "pearson_q": 0.7437644476559073,
+                  "spearman_q": 0.8114567364406745
+                },
+                "BCL2": {
+                  "pearson_r": 0.317888081073761,
+                  "spearman_rho": 0.3498452012383901,
+                  "pearson_q": 0.39382099987953667,
+                  "spearman_q": 0.3754668005190732
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.15019676089286804,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.15019676089286804,
+                  "spearman_rho": 0.12280701754385966,
+                  "pearson_q": 0.5465511512379402,
+                  "spearman_q": 0.5766049130735
+                },
+                "CTLA4": {
+                  "pearson_r": 0.465411901473999,
+                  "spearman_rho": 0.3663570691434469,
+                  "pearson_q": 0.26409264014224815,
+                  "spearman_q": 0.35920606315270204
+                },
+                "CD274": {
+                  "pearson_r": -0.33871448040008545,
+                  "spearman_rho": -0.32094943240454077,
+                  "pearson_q": 0.9515831351528049,
+                  "spearman_q": 0.9464977803322087
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000167996.16",
+              "gene_name": "FTH1",
+              "pearson_r": 0.8320246338844299,
+              "spearman_rho": 0.7275541795665634,
+              "spearman_q": 0.03538498141054632
+            },
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.8237065672874451,
+              "spearman_rho": 0.8348813209494325,
+              "spearman_q": 0.008160183756271866
+            },
+            {
+              "gene": "ENSG00000233041.8",
+              "gene_name": "PHGR1",
+              "pearson_r": 0.7929654717445374,
+              "spearman_rho": 0.7770897832817338,
+              "spearman_q": 0.018515693235860532
+            },
+            {
+              "gene": "ENSG00000101938.15",
+              "gene_name": "CHRDL1",
+              "pearson_r": 0.7861741185188293,
+              "spearman_rho": 0.78328173374613,
+              "spearman_q": 0.018515693235860532
+            },
+            {
+              "gene": "ENSG00000169564.7",
+              "gene_name": "PCBP1",
+              "pearson_r": 0.7793291807174683,
+              "spearman_rho": 0.7543859649122806,
+              "spearman_q": 0.02976614615580203
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.771073043346405,
+              "spearman_rho": 0.7337461300309597,
+              "spearman_q": 0.03538498141054632
+            },
+            {
+              "gene": "ENSG00000186010.19",
+              "gene_name": "NDUFA13",
+              "pearson_r": 0.7646656036376953,
+              "spearman_rho": 0.7151702786377709,
+              "spearman_q": 0.03538498141054632
+            },
+            {
+              "gene": "ENSG00000151882.11",
+              "gene_name": "CCL28",
+              "pearson_r": 0.7470067739486694,
+              "spearman_rho": 0.7089783281733747,
+              "spearman_q": 0.03628887722588525
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.7174579501152039,
+              "spearman_rho": 0.7192982456140351,
+              "spearman_q": 0.03538498141054632
+            },
+            {
+              "gene": "ENSG00000165556.10",
+              "gene_name": "CDX2",
+              "pearson_r": 0.7059608697891235,
+              "spearman_rho": 0.6615067079463364,
+              "spearman_q": 0.06323614614816486
+            },
+            {
+              "gene": "ENSG00000165828.15",
+              "gene_name": "PRAP1",
+              "pearson_r": 0.698185384273529,
+              "spearman_rho": 0.7151702786377709,
+              "spearman_q": 0.03538498141054632
+            },
+            {
+              "gene": "ENSG00000243449.6",
+              "gene_name": "C4orf48",
+              "pearson_r": 0.6970007419586182,
+              "spearman_rho": 0.7048503611971104,
+              "spearman_q": 0.03628887722588525
+            },
+            {
+              "gene": "ENSG00000167136.7",
+              "gene_name": "ENDOG",
+              "pearson_r": 0.6832855343818665,
+              "spearman_rho": 0.651186790505676,
+              "spearman_q": 0.06839560397597136
+            },
+            {
+              "gene": "ENSG00000112651.12",
+              "gene_name": "MRPL2",
+              "pearson_r": 0.6784878373146057,
+              "spearman_rho": 0.5892672858617131,
+              "spearman_q": 0.13987158211575354
+            },
+            {
+              "gene": "ENSG00000188783.6",
+              "gene_name": "PRELP",
+              "pearson_r": 0.6748638153076172,
+              "spearman_rho": 0.6346749226006192,
+              "spearman_q": 0.08326504908698454
+            }
+          ],
+          "elapsed_sec": 20.35,
+          "feature_dim": 2048,
+          "best_val_median_pearson_r": 0.13642192631959915,
+          "best_epoch": 6
+        },
+        "lora_foundation_adapter": {
+          "mean_pearson_r": 0.14368785832783032,
+          "median_pearson_r": 0.15768911689519882,
+          "mean_spearman_rho": 0.1359321273525849,
+          "median_spearman_rho": 0.14035087719298245,
+          "mean_mse": 2.4716137068867683,
+          "mean_mae": 1.2241945212185383,
+          "significant_genes_spearman_fdr05": 23,
+          "significant_genes_pearson_fdr05": 11,
+          "genes_pearson_gt_025": 355,
+          "genes_pearson_gt_040": 155,
+          "hypothesis_domains": {
+            "A_Immune_Infiltration": {
+              "median_pearson_r": 0.4058690667152405,
+              "genes": {
+                "CD8A": {
+                  "pearson_r": 0.44631969928741455,
+                  "spearman_rho": 0.38906088751289986,
+                  "pearson_q": 0.2906562059844306,
+                  "spearman_q": 0.3497244993253536
+                },
+                "CD3D": {
+                  "pearson_r": -0.010481919161975384,
+                  "spearman_rho": -0.11042311661506708,
+                  "pearson_q": 0.7143337202270001,
+                  "spearman_q": 0.8194249810187573
+                },
+                "CD3E": {
+                  "pearson_r": 0.385768860578537,
+                  "spearman_rho": 0.2507739938080495,
+                  "pearson_q": 0.3329107635899594,
+                  "spearman_q": 0.45202492257805993
+                },
+                "PTPRC": {
+                  "pearson_r": 0.48792868852615356,
+                  "spearman_rho": 0.479876160990712,
+                  "pearson_q": 0.26640765524158877,
+                  "spearman_q": 0.2642448214989208
+                },
+                "CD68": {
+                  "pearson_r": 0.04950539767742157,
+                  "spearman_rho": 0.0903694519361437,
+                  "pearson_q": 0.6522648956304715,
+                  "spearman_q": 0.6244583614652481
+                },
+                "CD163": {
+                  "pearson_r": 0.5683204531669617,
+                  "spearman_rho": 0.5294117647058824,
+                  "pearson_q": 0.1506868992810664,
+                  "spearman_q": 0.1893510419020858
+                },
+                "IGKC": {
+                  "pearson_r": 0.4058690667152405,
+                  "spearman_rho": 0.3498452012383901,
+                  "pearson_q": 0.3156211481701513,
+                  "spearman_q": 0.3836772125425022
+                }
+              }
+            },
+            "B_Tumor_Proliferation": {
+              "median_pearson_r": 0.0348392128944397,
+              "genes": {
+                "MKI67": {
+                  "pearson_r": 0.42940524220466614,
+                  "spearman_rho": 0.48194014447884415,
+                  "pearson_q": 0.3061851246222373,
+                  "spearman_q": 0.2642448214989208
+                },
+                "PCNA": {
+                  "pearson_r": -0.12951971590518951,
+                  "spearman_rho": -0.1393188854489164,
+                  "pearson_q": 0.8188074476578656,
+                  "spearman_q": 0.844407018104311
+                },
+                "TOP2A": {
+                  "pearson_r": 0.0348392128944397,
+                  "spearman_rho": 0.1413828689370485,
+                  "pearson_q": 0.6748800024841771,
+                  "spearman_q": 0.5757540929543487
+                }
+              }
+            },
+            "C_Desmoplastic_Stroma": {
+              "median_pearson_r": 0.3428879827260971,
+              "genes": {
+                "COL1A1": {
+                  "pearson_r": 0.3308357000350952,
+                  "spearman_rho": 0.3353973168214654,
+                  "pearson_q": 0.379592274563222,
+                  "spearman_q": 0.3944760876547685
+                },
+                "ACTA2": {
+                  "pearson_r": -0.1367730051279068,
+                  "spearman_rho": -0.09597523219814243,
+                  "pearson_q": 0.8237796090977453,
+                  "spearman_q": 0.809492272314439
+                },
+                "FAP": {
+                  "pearson_r": 0.6288213729858398,
+                  "spearman_rho": 0.6305469556243549,
+                  "pearson_q": 0.08638713819285233,
+                  "spearman_q": 0.07118464107623677
+                },
+                "VIM": {
+                  "pearson_r": 0.354940265417099,
+                  "spearman_rho": 0.3498452012383901,
+                  "pearson_q": 0.35284459590911865,
+                  "spearman_q": 0.3836772125425022
+                }
+              }
+            },
+            "D_Angiogenesis": {
+              "median_pearson_r": 0.40938565135002136,
+              "genes": {
+                "VEGFA": {
+                  "pearson_r": 0.4024270176887512,
+                  "spearman_rho": 0.31888544891640863,
+                  "pearson_q": 0.3156211481701513,
+                  "spearman_q": 0.395839184515861
+                },
+                "CD34": {
+                  "pearson_r": 0.40938565135002136,
+                  "spearman_rho": 0.36429308565531476,
+                  "pearson_q": 0.3156211481701513,
+                  "spearman_q": 0.374909060448995
+                },
+                "PECAM1": {
+                  "pearson_r": 0.5301398038864136,
+                  "spearman_rho": 0.6222910216718266,
+                  "pearson_q": 0.19691873652239641,
+                  "spearman_q": 0.07364244250189836
+                }
+              }
+            },
+            "E_Apoptosis": {
+              "median_pearson_r": 0.1878380924463272,
+              "genes": {
+                "TP53": {
+                  "pearson_r": -0.3450701832771301,
+                  "spearman_rho": -0.3622291021671827,
+                  "pearson_q": 0.9412545264682359,
+                  "spearman_q": 0.9569830213904306
+                },
+                "BAX": {
+                  "pearson_r": 0.3707364499568939,
+                  "spearman_rho": 0.2053663570691434,
+                  "pearson_q": 0.34603522610418574,
+                  "spearman_q": 0.49125341021626406
+                },
+                "BCL2": {
+                  "pearson_r": 0.1878380924463272,
+                  "spearman_rho": 0.2280701754385965,
+                  "pearson_q": 0.5128671255734589,
+                  "spearman_q": 0.4673971758952453
+                }
+              }
+            },
+            "Checkpoints": {
+              "median_pearson_r": 0.15125663578510284,
+              "genes": {
+                "PDCD1": {
+                  "pearson_r": 0.15494504570960999,
+                  "spearman_rho": 0.14344685242518057,
+                  "pearson_q": 0.5358239369732993,
+                  "spearman_q": 0.5747333140735115
+                },
+                "CTLA4": {
+                  "pearson_r": 0.15125663578510284,
+                  "spearman_rho": 0.15789473684210525,
+                  "pearson_q": 0.5375723666174305,
+                  "spearman_q": 0.5582807546962646
+                },
+                "CD274": {
+                  "pearson_r": 0.051353875547647476,
+                  "spearman_rho": 0.09803921568627451,
+                  "pearson_q": 0.6498501418731312,
+                  "spearman_q": 0.6161750291212768
+                }
+              }
+            }
+          },
+          "top_correlated_genes": [
+            {
+              "gene": "ENSG00000101084.18",
+              "gene_name": "RAB5IF",
+              "pearson_r": 0.8652939796447754,
+              "spearman_rho": 0.8245614035087718,
+              "spearman_q": 0.009387859191047314
+            },
+            {
+              "gene": "ENSG00000105258.9",
+              "gene_name": "POLR2I",
+              "pearson_r": 0.8029639720916748,
+              "spearman_rho": 0.7296181630546955,
+              "spearman_q": 0.022196503330426342
+            },
+            {
+              "gene": "ENSG00000197614.11",
+              "gene_name": "MFAP5",
+              "pearson_r": 0.7878581881523132,
+              "spearman_rho": 0.7956656346749225,
+              "spearman_q": 0.009387859191047314
+            },
+            {
+              "gene": "ENSG00000206172.8",
+              "gene_name": "HBA1",
+              "pearson_r": 0.778611958026886,
+              "spearman_rho": 0.7382551319394138,
+              "spearman_q": 0.022196503330426342
+            },
+            {
+              "gene": "ENSG00000243678.12",
+              "gene_name": "NME2",
+              "pearson_r": 0.7767243385314941,
+              "spearman_rho": 0.7316821465428276,
+              "spearman_q": 0.022196503330426342
+            },
+            {
+              "gene": "ENSG00000233493.4",
+              "gene_name": "TMEM238",
+              "pearson_r": 0.770022988319397,
+              "spearman_rho": 0.7894736842105263,
+              "spearman_q": 0.009387859191047314
+            },
+            {
+              "gene": "ENSG00000124614.16",
+              "gene_name": "RPS10",
+              "pearson_r": 0.7624472379684448,
+              "spearman_rho": 0.7089783281733747,
+              "spearman_q": 0.027414607438753492
+            },
+            {
+              "gene": "ENSG00000081041.9",
+              "gene_name": "CXCL2",
+              "pearson_r": 0.7292376756668091,
+              "spearman_rho": 0.7977296181630547,
+              "spearman_q": 0.009387859191047314
+            },
+            {
+              "gene": "ENSG00000088766.12",
+              "gene_name": "CRLS1",
+              "pearson_r": 0.7283650040626526,
+              "spearman_rho": 0.6615067079463364,
+              "spearman_q": 0.058155454828379666
+            },
+            {
+              "gene": "ENSG00000169564.7",
+              "gene_name": "PCBP1",
+              "pearson_r": 0.7251183986663818,
+              "spearman_rho": 0.6491228070175438,
+              "spearman_q": 0.06135127488449909
+            },
+            {
+              "gene": "ENSG00000167136.7",
+              "gene_name": "ENDOG",
+              "pearson_r": 0.7098851203918457,
+              "spearman_rho": 0.6594427244582043,
+              "spearman_q": 0.05817725445631168
+            },
+            {
+              "gene": "ENSG00000145423.5",
+              "gene_name": "SFRP2",
+              "pearson_r": 0.6936280131340027,
+              "spearman_rho": 0.7770897832817338,
+              "spearman_q": 0.010580396134777447
+            },
+            {
+              "gene": "ENSG00000243449.6",
+              "gene_name": "C4orf48",
+              "pearson_r": 0.6911877989768982,
+              "spearman_rho": 0.6284829721362228,
+              "spearman_q": 0.07118464107623677
+            },
+            {
+              "gene": "ENSG00000163041.13",
+              "gene_name": "H3-3A",
+              "pearson_r": 0.6905049085617065,
+              "spearman_rho": 0.7853457172342622,
+              "spearman_q": 0.009387859191047314
+            },
+            {
+              "gene": "ENSG00000149925.22",
+              "gene_name": "ALDOA",
+              "pearson_r": 0.6877992749214172,
+              "spearman_rho": 0.6821465428276574,
+              "spearman_q": 0.039501761255482104
+            }
+          ],
+          "elapsed_sec": 19.13,
+          "feature_dim": 2048,
+          "best_val_median_pearson_r": 0.14278143644332886,
+          "best_epoch": 9
+        }
+      }
+    }
+  },
+  "head_to_head_delta_phikon_minus_resnet50": {
+    "elastic_net": {
+      "delta_median_pearson_r": 0.05340347524198061,
+      "delta_mean_pearson_r": 0.04390124826834399,
+      "delta_median_spearman_rho": 0.06811145510835917,
+      "delta_mean_spearman_rho": 0.056950745028190475,
+      "delta_significant_fdr05": 16,
+      "pct_genes_phikon_higher_r": 58.599999999999994,
+      "wilcoxon_p_value": 5.1301233682283916e-08
+    },
+    "ridge_alpha10": {
+      "delta_median_pearson_r": -0.02042364613115452,
+      "delta_mean_pearson_r": -0.00795353112970043,
+      "delta_median_spearman_rho": -0.005159958720330232,
+      "delta_mean_spearman_rho": 0.007086089446103588,
+      "delta_significant_fdr05": 13,
+      "pct_genes_phikon_higher_r": 47.9,
+      "wilcoxon_p_value": 0.24713096690803638
+    },
+    "ridge_cv_tuned": {
+      "delta_median_pearson_r": 0.045819283299798674,
+      "delta_mean_pearson_r": 0.061120432324695856,
+      "delta_median_spearman_rho": 0.06707946336429307,
+      "delta_mean_spearman_rho": 0.07222510688524522,
+      "delta_significant_fdr05": 35,
+      "pct_genes_phikon_higher_r": 63.0,
+      "wilcoxon_p_value": 2.479718862374685e-24
+    },
+    "gated_attention_mil": {
+      "delta_median_pearson_r": 0.07989812642335892,
+      "delta_mean_pearson_r": 0.07377186492852342,
+      "delta_median_spearman_rho": 0.07739938080495357,
+      "delta_mean_spearman_rho": 0.07628482270888481,
+      "delta_significant_fdr05": 1,
+      "pct_genes_phikon_higher_r": 61.6,
+      "wilcoxon_p_value": 2.005273080433251e-18
+    },
+    "lora_foundation_adapter": {
+      "delta_median_pearson_r": 0.06099628657102585,
+      "delta_mean_pearson_r": 0.07114822036497936,
+      "delta_median_spearman_rho": 0.08152734778121773,
+      "delta_mean_spearman_rho": 0.07667365544832738,
+      "delta_significant_fdr05": 23,
+      "pct_genes_phikon_higher_r": 60.4,
+      "wilcoxon_p_value": 1.4536403285586462e-16
+    }
+  },
+  "fdr_test_sidedness": "one_sided_greater_spearman_and_pearson",
+  "ssl_pretraining_overlap_caveat": "Owkin Phikon (owkin/phikon, ViT-Base/16) was self-supervised (iBOT) pretrained on ~40M pan-cancer TCGA histopathology tiles, which includes TCGA-COAD diagnostic slides from the same public TCGA cohort. Although RNA-seq expression labels were never observed during SSL pretraining, unsupervised visual exposure to TCGA-COAD tissue morphology distinguishes Phikon from ImageNet-1k ResNet-50."
+}

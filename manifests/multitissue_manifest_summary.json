@@ -1,0 +1,30 @@
+{
+  "TCGA-LUAD": {
+    "project_id": "TCGA-LUAD",
+    "sample_type": "Primary Tumor",
+    "n_eligible_patients_all_3_modalities": 458,
+    "n_selected_patients": 200,
+    "n_unique_tss": 28,
+    "frozen_rna_manifest": "manifests/tcga_luad_frozen_rna_200pt.txt",
+    "frozen_rna_file_count": 400,
+    "frozen_rna_total_gb": 39.79,
+    "ffpe_dx_manifest": "manifests/tcga_luad_ffpe_dx_200pt.txt",
+    "ffpe_dx_file_count": 200,
+    "ffpe_dx_total_gb": 153.81,
+    "paired_metadata_csv": "manifests/tcga_luad_paired_200pt.csv"
+  },
+  "TCGA-BRCA": {
+    "project_id": "TCGA-BRCA",
+    "sample_type": "Primary Tumor",
+    "n_eligible_patients_all_3_modalities": 1053,
+    "n_selected_patients": 200,
+    "n_unique_tss": 25,
+    "frozen_rna_manifest": "manifests/tcga_brca_frozen_rna_200pt.txt",
+    "frozen_rna_file_count": 400,
+    "frozen_rna_total_gb": 54.17,
+    "ffpe_dx_manifest": "manifests/tcga_brca_ffpe_dx_200pt.txt",
+    "ffpe_dx_file_count": 200,
+    "ffpe_dx_total_gb": 207.22,
+    "paired_metadata_csv": "manifests/tcga_brca_paired_200pt.csv"
+  }
+}
