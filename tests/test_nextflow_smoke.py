@@ -104,7 +104,7 @@ class TestNextflowLiveSmokeAndResume:
         nf2_log = tmp_path / "nf2.log"
 
         env = os.environ.copy()
-        venv_bin = str(Path(sys.executable).resolve().parent)
+        venv_bin = str(Path(sys.executable).parent)
         env["PATH"] = f"{venv_bin}:{env.get('PATH', '')}"
 
         # 1. Live end-to-end `-profile test` execution
@@ -294,7 +294,7 @@ class TestNextflowLiveSmokeAndResume:
         work_dir = tmp_path / "nf_work"
         out_dir = tmp_path / "nf_out"
         env = os.environ.copy()
-        venv_bin = str(Path(sys.executable).resolve().parent)
+        venv_bin = str(Path(sys.executable).parent)
         env["PATH"] = f"{venv_bin}:{env.get('PATH', '')}"
 
         cmd = [

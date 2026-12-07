@@ -3,7 +3,7 @@
 Setup script for PathoTx-Bench package.
 """
 
-from setuptools import setup, find_packages
+from setuptools import setup, find_namespace_packages
 import os
 
 # Read version from __init__.py
@@ -32,7 +32,7 @@ setup(
     long_description_content_type="text/markdown",
     url="https://github.com/harshameghadri/PathoTx-Bench",
     package_dir={"": "src"},
-    packages=find_packages(where="src"),
+    packages=find_namespace_packages(where="src"),
     py_modules=[
         "benchmark_suite",
         "dataset",

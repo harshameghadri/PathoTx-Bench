@@ -165,9 +165,11 @@ def _(Path, json, np, os, pd):
         _nf_bio = _safe_json(HYP_DIR / "biology_summary.json")
         _nf_sub = _safe_json(CMS_DIR / "subtype_summary.json")
         _models_raw = _nf_aud.get("model_summaries") or (_nf_rep.get("audit") or {}).get("model_summaries") or {}
+        _nf_split_sum = _safe_json(SPLITS_DIR / "split_summary.json")
+        _nf_split_counts = _nf_aud.get("split_counts") or _nf_split_sum.get("counts") or _nf_split_sum.get("n_patients") or {}
         BENCHMARK_REPORT = {
             "project": _nf_rep.get("project", "PathoTx-Bench"),
-            "split_counts": _nf_aud.get("split_counts", _safe_json(SPLITS_DIR / "split_summary.json").get("counts", {})),
+            "split_counts": _nf_split_counts,
             "linear_baselines": {k: v for k, v in _models_raw.items() if k not in DEEP_MODEL_KEYS},
             "deep_architectures": {k: v for k, v in _models_raw.items() if k in DEEP_MODEL_KEYS},
         }
@@ -206,6 +208,8 @@ def _(Path, json, np, os, pd):
     if COAD_DIR.is_dir():
         for _csv_path in sorted(COAD_DIR.glob("*_gene_evaluations.csv")):
             _mk = _csv_path.name[: -len("_gene_evaluations.csv")]
+            if "__" in _mk:
+                continue
             if _mk not in _discovered_keys:
                 _discovered_keys.append(_mk)
 
