@@ -293,6 +293,17 @@ class TestNextflowLiveSmokeAndResume:
 
         work_dir = tmp_path / "nf_work"
         out_dir = tmp_path / "nf_out"
+        nf_res_cfg = tmp_path / "ci_resources.config"
+        nf_res_cfg.write_text(
+            "process {\n"
+            "    withLabel: 'cpu_low|cpu_high|gpu_extract|gpu_train' {\n"
+            "        cpus   = 1\n"
+            "        memory = '2.GB'\n"
+            "        time   = '10.m'\n"
+            "    }\n"
+            "}\n",
+            encoding="utf-8",
+        )
         env = os.environ.copy()
         venv_bin = str(Path(sys.executable).parent)
         env["PATH"] = f"{venv_bin}:{env.get('PATH', '')}"
@@ -305,6 +316,8 @@ class TestNextflowLiveSmokeAndResume:
             str(REPO_ROOT / "main.nf"),
             "-profile",
             "local",
+            "-c",
+            str(nf_res_cfg),
             "--samplesheet",
             str(ss_path),
             "--config",
