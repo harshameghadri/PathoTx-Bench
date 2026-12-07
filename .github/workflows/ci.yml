@@ -11,6 +11,7 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
         python-version: ["3.10", "3.11", "3.12"]
@@ -56,6 +57,7 @@ jobs:
       if: runner.os == 'macOS'
       run: |
         brew install openslide
+        echo "DYLD_FALLBACK_LIBRARY_PATH=$(brew --prefix openslide)/lib:$(brew --prefix)/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
 
     - name: Cache pip dependencies
       uses: actions/cache@v4
@@ -77,6 +79,7 @@ jobs:
       if: runner.os == 'macOS'
       run: |
         python -m pip install --upgrade pip "setuptools>=61.0" wheel
+        pip install openslide-bin
         pip install -r requirements.txt
         pip install -e ".[dev]" pytest-cov --no-build-isolation
 
