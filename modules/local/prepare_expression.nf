@@ -11,7 +11,7 @@ process PREPARE_EXPRESSION {
     path cohort_assets
 
     output:
-    path "expr", emit: expr_dir
+    path "prepared_expr", emit: expr_dir
 
     script:
     def cfg_flag = config ? "--config ${config}" : ""
@@ -20,6 +20,6 @@ process PREPARE_EXPRESSION {
         --samplesheet ${samplesheet} \\
         --splits-dir ${splits_dir} \\
         ${cfg_flag} \\
-        --out-dir expr
+        --out-dir prepared_expr
     """
 }

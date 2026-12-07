@@ -234,7 +234,8 @@ class TestPackagingContainersAndSlurm:
         setup_text = (REPO_ROOT / "setup.py").read_text()
         assert 'name="pathotx-bench"' in setup_text
         assert 'author="Sri Harsha Meghadri"' in setup_text
-        assert 'python_requires=">=3.9"' in setup_text
+        assert 'author_email="harsha@newgenia.com"' in setup_text
+        assert 'python_requires=">=3.10"' in setup_text
         assert "py_modules=" in setup_text
         assert "yourusername" not in setup_text
         assert "staintools>=2.1.2" in setup_text
@@ -307,8 +308,8 @@ class TestPackagingContainersAndSlurm:
         else:
             assert "working-directory" not in ci_cfg.get("defaults", {}).get("run", {})
         py_versions = [str(v) for v in ci_cfg["jobs"]["test"]["strategy"]["matrix"]["python-version"]]
-        assert py_versions == ["3.9", "3.10", "3.11"]
-        for tool in ("pytest", "pytest-cov", "flake8", "black", "mypy"):
+        assert py_versions == ["3.10", "3.11", "3.12"]
+        for tool in ("pytest", "pytest-cov", "flake8", "black", "mypy", "nextflow", "marimo"):
             assert tool in ci_text
         assert "pathotx" in ci_text
 
@@ -483,3 +484,29 @@ class TestBasicPipelineAuthenticGdcSchema:
         fn_body = match.group(0)
         assert "'hits':" in fn_body
         assert "'pagination':" in fn_body
+
+
+class TestSlideModalityAuditMsIsFrozen:
+    def test_compute_slide_modality_audit_counts_ms_as_frozen(self, tmp_path):
+        import scripts.run_full_cohort_training as rfct
+
+        specs = [
+            "TCGA-AA-0001-01A-01-TS1.h5",
+            "TCGA-AA-0002-01A-01-BS1.h5",
+            "TCGA-AA-0003-01A-01-MS1.h5",
+            "TCGA-AA-0004-01A-01-DX1.h5",
+        ]
+        recs = []
+        for fn in specs:
+            p = tmp_path / fn
+            with h5py.File(p, "w") as hf:
+                hf.create_dataset("features", data=np.zeros((2, 8), dtype=np.float32))
+                hf.attrs["mpp_x"] = 0.25 if "MS" in fn else 0.50
+                hf.attrs["objective_power"] = 40 if "MS" in fn else 20
+            recs.append({"h5_paths": [str(p)], "slide_stems": [p.stem]})
+
+        audit = rfct.compute_slide_modality_audit(recs)
+        assert audit["counts"] == {"TS": 1, "BS": 1, "DX": 1, "MS": 1, "OTHER": 0}
+        assert audit["frozen_slides_total"] == 3
+        assert audit["ffpe_slides_total"] == 1
+        assert audit["ms_is_frozen_middle_section"] is True

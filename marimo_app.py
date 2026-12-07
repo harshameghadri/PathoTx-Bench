@@ -106,14 +106,29 @@ def _(Path, json, np, os, pd):
         return out
 
     PROJECT_ROOT, RESULTS_ROOT = _resolve_roots()
-    COAD_DIR = RESULTS_ROOT / "full_cohort_v3"
-    HYP_DIR = COAD_DIR / "hypothesis_validation"
-    CMS_DIR = COAD_DIR / "cms_stratification"
-    HEATMAP_DIR = COAD_DIR / "attention_heatmaps"
+    _is_nextflow_layout = (
+        not (RESULTS_ROOT / "full_cohort_v3").is_dir()
+        and (RESULTS_ROOT / "preds").is_dir()
+        and (
+            (RESULTS_ROOT / "report" / "benchmark_report.json").is_file()
+            or (RESULTS_ROOT / "audit" / "audit_summary.json").is_file()
+        )
+    )
+    if _is_nextflow_layout:
+        COAD_DIR = RESULTS_ROOT / "preds"
+        HYP_DIR = RESULTS_ROOT / "biology"
+        CMS_DIR = RESULTS_ROOT / "subtypes"
+        HEATMAP_DIR = RESULTS_ROOT / "attention_heatmaps"
+    else:
+        COAD_DIR = RESULTS_ROOT / "full_cohort_v3"
+        HYP_DIR = COAD_DIR / "hypothesis_validation"
+        CMS_DIR = COAD_DIR / "cms_stratification"
+        HEATMAP_DIR = COAD_DIR / "attention_heatmaps"
     EPOCH_DIR = RESULTS_ROOT / "epoch_ablation_v3"
     PHIKON_DIR = RESULTS_ROOT / "phikon_vs_resnet50_benchmark_v2"
     MULTITISSUE_DIR = RESULTS_ROOT / "multitissue_v1"
-    SPLITS_DIR = PROJECT_ROOT / "splits"
+    _nf_splits = next((RESULTS_ROOT / d for d in ("splits_out", "splits") if (RESULTS_ROOT / d).is_dir()), None)
+    SPLITS_DIR = _nf_splits if (_is_nextflow_layout and _nf_splits is not None) else (PROJECT_ROOT / "splits")
     MANIFESTS_DIR = PROJECT_ROOT / "manifests"
 
     MODEL_DISPLAY_META = {
@@ -144,20 +159,36 @@ def _(Path, json, np, os, pd):
         "patch_gcn_network",
     }
 
-    BENCHMARK_REPORT = _safe_json(COAD_DIR / "final_benchmark_report.json")
-    HYPOTHESIS_SUMMARY = _safe_json(HYP_DIR / "hypothesis_summary.json")
-    CMS_SUMMARY = _safe_json(CMS_DIR / "coad_cms_stratification_summary.json")
+    if _is_nextflow_layout:
+        _nf_rep = _safe_json(RESULTS_ROOT / "report" / "benchmark_report.json")
+        _nf_aud = _safe_json(RESULTS_ROOT / "audit" / "audit_summary.json")
+        _nf_bio = _safe_json(HYP_DIR / "biology_summary.json")
+        _nf_sub = _safe_json(CMS_DIR / "subtype_summary.json")
+        _models_raw = _nf_aud.get("model_summaries") or (_nf_rep.get("audit") or {}).get("model_summaries") or {}
+        BENCHMARK_REPORT = {
+            "project": _nf_rep.get("project", "PathoTx-Bench"),
+            "split_counts": _nf_aud.get("split_counts", _safe_json(SPLITS_DIR / "split_summary.json").get("counts", {})),
+            "linear_baselines": {k: v for k, v in _models_raw.items() if k not in DEEP_MODEL_KEYS},
+            "deep_architectures": {k: v for k, v in _models_raw.items() if k in DEEP_MODEL_KEYS},
+        }
+        HYPOTHESIS_SUMMARY = _nf_bio if _nf_bio else _safe_json(HYP_DIR / "hypothesis_summary.json")
+        CMS_SUMMARY = _nf_sub if _nf_sub else _safe_json(CMS_DIR / "coad_cms_stratification_summary.json")
+        _calls_path = CMS_DIR / "subtype_calls.csv"
+    else:
+        BENCHMARK_REPORT = _safe_json(COAD_DIR / "final_benchmark_report.json")
+        HYPOTHESIS_SUMMARY = _safe_json(HYP_DIR / "hypothesis_summary.json")
+        CMS_SUMMARY = _safe_json(CMS_DIR / "coad_cms_stratification_summary.json")
+        _calls_rel = CMS_SUMMARY.get("calls_csv", "")
+        _calls_path = (PROJECT_ROOT / _calls_rel) if _calls_rel else (CMS_DIR / "coad_patient_molecular_calls.csv")
+        if not _calls_path.is_file():
+            _calls_path = CMS_DIR / "coad_patient_molecular_calls.csv"
+
     ATTENTION_METADATA = _safe_json(HEATMAP_DIR / "attention_metadata.json")
     EPOCH_SUMMARY = _safe_json(EPOCH_DIR / "epoch_ablation_summary.json")
     PHIKON_COMPARISON = _safe_json(PHIKON_DIR / "comparison_report.json")
     MULTITISSUE_SUMMARY = _safe_json(MULTITISSUE_DIR / "multitissue_benchmark_summary.json")
     SPLIT_INFO = _safe_json(SPLITS_DIR / "split_info.json")
     MULTITISSUE_MANIFEST = _safe_json(MANIFESTS_DIR / "multitissue_manifest_summary.json")
-
-    _calls_rel = CMS_SUMMARY.get("calls_csv", "")
-    _calls_path = (PROJECT_ROOT / _calls_rel) if _calls_rel else (CMS_DIR / "coad_patient_molecular_calls.csv")
-    if not _calls_path.is_file():
-        _calls_path = CMS_DIR / "coad_patient_molecular_calls.csv"
     CMS_CALLS_DF = _safe_csv(_calls_path)
 
     EPOCH_CURVES_DF = _safe_csv(EPOCH_DIR / "epoch_curves.csv")

@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/harshameghadri/PathoTx-Bench/main/nextflow_schema.json",
+  "title": "PathoTx-Bench pipeline parameters",
+  "description": "Reproducible, tissue-agnostic computational pathology to transcriptomics benchmark workflow.",
+  "type": "object",
+  "definitions": {
+    "input_output_options": {
+      "title": "Input/output options",
+      "type": "object",
+      "description": "Define where the pipeline should find input data and save output data.",
+      "properties": {
+        "samplesheet": {
+          "type": ["string", "null"],
+          "format": "file-path",
+          "description": "Path to comma-separated sample sheet matching WSIs, expression files, patient IDs, and preparation modalities."
+        },
+        "config": {
+          "type": ["string", "null"],
+          "format": "file-path",
+          "description": "Path to YAML benchmark configuration file (QC preset, target genes, backbone, training options)."
+        },
+        "outdir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "./results/nf_run",
+          "description": "The output directory where pipeline artifacts and HTML/JSON/Markdown reports are saved."
+        },
+        "template_tsv": {
+          "type": ["string", "null"],
+          "format": "file-path",
+          "description": "Optional Nearest Template Prediction (NTP) subtype signature table (.tsv) for downstream subtype evaluation."
+        }
+      }
+    },
+    "model_and_backbone_options": {
+      "title": "Model and backbone options",
+      "type": "object",
+      "description": "Configure the patch encoder backbone and deep MIL architectures.",
+      "properties": {
+        "backbone": {
+          "type": ["string", "null"],
+          "description": "Override backbone configured in YAML (e.g. resnet50, phikon, dinov2_base)."
+        },
+        "models": {
+          "type": ["string", "null"],
+          "description": "Comma-separated deep model keys to evaluate, or 'all' / 'none'."
+        },
+        "deep_models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "gated_attention_mil",
+            "foundation_lora_adapter",
+            "patch_gcn_network",
+            "edge_aware_transformer"
+          ],
+          "description": "Default list of deep MIL architectures evaluated when --models is omitted."
+        }
+      }
+    },
+    "synthetic_and_statistical_options": {
+      "title": "Synthetic smoke-test and statistical options",
+      "type": "object",
+      "description": "Configure deterministic synthetic runs, random seeds, and permutation counts.",
+      "properties": {
+        "synthetic_demo": {
+          "type": "boolean",
+          "default": false,
+          "description": "Generate and benchmark an offline deterministic synthetic paired Frozen+FFPE cohort."
+        },
+        "n_synthetic_patients": {
+          "type": "integer",
+          "default": 12,
+          "minimum": 4,
+          "description": "Number of synthetic patients created when --synthetic_demo is enabled."
+        },
+        "synthetic_seed": {
+          "type": "integer",
+          "default": 42,
+          "description": "Random seed for synthetic cohort generation."
+        },
+        "seed": {
+          "type": "integer",
+          "default": 42,
+          "description": "Global random seed for splits, model initialization, and subtype permutation testing."
+        },
+        "n_perm": {
+          "type": "integer",
+          "default": 1000,
+          "minimum": 10,
+          "description": "Number of permutations used in Nearest Template Prediction subtype calls."
+        },
+        "help": {
+          "type": "boolean",
+          "default": false,
+          "description": "Display Nextflow pipeline usage information and exit."
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "$ref": "#/definitions/input_output_options" },
+    { "$ref": "#/definitions/model_and_backbone_options" },
+    { "$ref": "#/definitions/synthetic_and_statistical_options" }
+  ]
+}

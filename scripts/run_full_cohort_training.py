@@ -572,7 +572,15 @@ def select_target_genes_zero_leakage(
         ranked_gids = train_var.sort_values(ascending=False).index.tolist()
         fill_gids = [
             gid for gid in ranked_gids
-            if gid not in seen_gids and gene_meta[gid]["gene_type"] == "protein_coding"
+            if gid not in seen_gids
+            and gid in gene_meta
+            and (
+                gene_meta[gid].get("gene_type") == "protein_coding"
+                or (
+                    gene_meta[gid].get("gene_name") == "IGKC"
+                    and gene_meta[gid].get("gene_type") == "IG_C_gene"
+                )
+            )
         ]
         needed = n_genes - len(panel_gene_ids)
         target_genes = panel_gene_ids + fill_gids[:needed]
@@ -1105,10 +1113,18 @@ def compute_slide_modality_audit(
         else {"n_slides_with_mpp": 0}
     )
 
+    frozen_slides_total = int(
+        modality_counts.get("TS", 0) + modality_counts.get("BS", 0) + modality_counts.get("MS", 0)
+    )
+    ffpe_slides_total = int(modality_counts.get("DX", 0))
+
     return {
         "total_slides": int(total_slides),
         "counts": modality_counts,
         "percentages": modality_pcts,
+        "frozen_slides_total": frozen_slides_total,
+        "ffpe_slides_total": ffpe_slides_total,
+        "ms_is_frozen_middle_section": True,
         "magnification_counts": mag_counts,
         "mpp_summary": mpp_summary,
     }
@@ -1323,7 +1339,7 @@ def main():
             train_dataset,
             batch_size=args.batch_size,
             shuffle=True,
-            drop_last=(len(train_dataset) > args.batch_size),
+            drop_last=(len(train_dataset) > args.batch_size and len(train_dataset) % args.batch_size == 1),
             collate_fn=collate_bag,
         )
         val_loader = DataLoader(val_dataset, batch_size=args.batch_size, shuffle=False, collate_fn=collate_bag)

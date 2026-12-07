@@ -106,7 +106,7 @@ nextflow run main.nf \
     --outdir results/docker_run
 ```
 
-If your `samplesheet.csv` references absolute host paths outside the workflow launch directory, pass volume mounts via `-docker.runOptions '-v /data:/data'` or use paths relative to `samplesheet.csv`.
+If your `samplesheet.csv` references absolute host paths outside the workflow launch directory, create a small config override (`mount.config` containing `docker.runOptions = '-v /data:/data'`) and pass `-c mount.config`, or use paths relative to `samplesheet.csv`.
 
 ---
 
@@ -158,9 +158,9 @@ Default queue names in `conf/slurm.config` are `cpu` and `gpu` (`--gres=gpu:1` o
 ```text
 <outdir>/
 ├── validation.json                # Samplesheet & config validation summary
-├── splits/                        # Patient-disjoint train/val/test splits & split_summary.json
-├── expr/                          # Transformed expression_matrix.tsv & train-selected gene_metadata.csv
-├── bags/                          # Canonical <slide_id>.h5 patch bags + extraction_summary.json
+├── splits_out/                    # Patient-disjoint train/val/test splits & split_summary.json
+├── prepared_expr/                 # Transformed expression_matrix.tsv & train-selected gene_metadata.csv
+├── bags_out/                      # Canonical <slide_id>.h5 patch bags + extraction_summary.json
 ├── bag_stats.json                 # Train-only patch-level feature mean and std
 ├── preds/                         # Per-model *_gene_evaluations.csv, *_test_predictions.npz & checkpoints/*.pt
 ├── audit/                         # audit_summary.json & paired_wilcoxon_tests.csv

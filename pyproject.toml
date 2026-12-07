@@ -7,26 +7,44 @@ name = "pathotx-bench"
 version = "1.0.0"
 description = "PathoTx-Bench: Modular tissue-agnostic histopathology-to-transcriptomics benchmarking toolkit"
 readme = "README.md"
-authors = [{ name = "Sri Harsha Meghadri" }]
-requires-python = ">=3.9"
+authors = [{ name = "Sri Harsha Meghadri", email = "harsha@newgenia.com" }]
+requires-python = ">=3.10"
 dependencies = [
-    "numpy>=1.21.0",
-    "pandas>=1.5.0",
-    "scipy>=1.9.0",
-    "scikit-learn>=1.1.0",
-    "scikit-image>=0.19.0",
-    "pillow>=9.0.0",
-    "matplotlib>=3.5.0",
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "scipy>=1.10.0",
+    "scikit-learn>=1.3.0",
+    "scikit-image>=0.21.0",
+    "pillow>=10.0.0",
+    "matplotlib>=3.7.0",
+    "seaborn>=0.12.0",
+    "plotly>=5.15.0",
+    "marimo>=0.10.0",
+    "jinja2>=3.1.0",
+    "kaleido>=0.2.1",
     "opencv-python-headless>=4.8.0",
-    "h5py>=3.7.0",
+    "openslide-python>=1.3.0",
+    "h5py>=3.9.0",
     "pyyaml>=6.0",
     "tifffile>=2023.4.12",
-    "torch>=1.13.0",
-    "torchvision>=0.14.0",
-    "timm>=0.6.12",
+    "torch>=2.4.0",
+    "torchvision>=0.19.0",
+    "timm>=0.9.0",
     "transformers>=4.40.0,<5.0.0",
     "joblib>=1.3.0",
     "threadpoolctl>=3.1.0",
+    "tqdm>=4.65.0",
+    "requests>=2.31.0",
+    "psutil>=5.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "flake8>=6.0.0",
+    "black>=23.0.0",
+    "mypy>=1.5.0",
 ]
 
 [project.scripts]
@@ -34,6 +52,21 @@ pathotx = "pathotx.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
+py-modules = [
+    "benchmark_suite",
+    "dataset",
+    "download_tcga",
+    "download_tcia_wsi",
+    "eval",
+    "extract_features",
+    "hypothesis_test",
+    "import_utils",
+    "pair_samples",
+    "split_patients",
+    "tile_wsi",
+    "train_mil",
+    "utils",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

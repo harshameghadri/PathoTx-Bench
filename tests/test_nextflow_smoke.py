@@ -209,3 +209,113 @@ class TestNextflowLiveSmokeAndResume:
         assert len(cached_hits) >= 10, f"Expected >=10 cached process hits on -resume, got {len(cached_hits)}"
         assert not (REPO_ROOT / "work").exists()
         assert not list(REPO_ROOT.glob(".nextflow*"))
+
+    def test_relative_expr_dir_staging_and_schema_citation(self, tmp_path):
+        import yaml
+        import tifffile
+        import numpy as np
+
+        nf_bin = shutil.which("nextflow")
+        assert nf_bin is not None, "nextflow executable must be available on PATH"
+
+        # 1. Validate CITATION.cff and nextflow_schema.json
+        cff_path = REPO_ROOT / "CITATION.cff"
+        assert cff_path.is_file()
+        cff = yaml.safe_load(cff_path.read_text(encoding="utf-8"))
+        assert cff["cff-version"] == "1.2.0"
+        assert cff["version"] == "1.0.0"
+        assert cff["authors"][0]["email"] == "harsha@newgenia.com"
+        assert "0000-0001-8765-5162" in cff["authors"][0]["orcid"]
+
+        schema_path = REPO_ROOT / "nextflow_schema.json"
+        assert schema_path.is_file()
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        props = {}
+        for d in schema["definitions"].values():
+            props.update(d["properties"])
+        for req_param in ("samplesheet", "config", "outdir", "backbone", "models", "deep_models", "synthetic_demo"):
+            assert req_param in props
+
+        # 2. Verify Nextflow pipeline stages relative `expr/*.tsv` paths without colliding with PREPARE_EXPRESSION
+        cohort_dir = tmp_path / "cohort"
+        (cohort_dir / "slides").mkdir(parents=True)
+        (cohort_dir / "expr").mkdir(parents=True)
+
+        rng = np.random.default_rng(11)
+        genes = [f"ENSG{i:05d}" for i in range(10)]
+        names = [f"G{i}" for i in range(10)]
+        rows = []
+        for idx in range(6):
+            pid = f"EXT-PT-{idx:03d}"
+            sid = f"{pid}-S1"
+            slide_rel = f"slides/{sid}.tif"
+            expr_rel = f"expr/{pid}.tsv"
+            img = np.full((256, 256, 3), 255, dtype=np.uint8)
+            img[32:224, 32:224] = [205, 135, 175]
+            img[32:224:4, 32:224:4] = [90, 40, 120]
+            img[33:224:4, 33:224:4] = [90, 40, 120]
+            tifffile.imwrite(cohort_dir / slide_rel, img)
+            lines = [
+                "gene_id\tgene_name\tgene_type\ttpm_unstranded",
+                *[f"{g}\t{n}\tprotein_coding\t{rng.uniform(5.0, 50.0):.3f}" for g, n in zip(genes, names)],
+            ]
+            (cohort_dir / expr_rel).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            sp = "train" if idx < 4 else ("val" if idx == 4 else "test")
+            rows.append(
+                {
+                    "patient_id": pid,
+                    "sample_id": f"{pid}-01",
+                    "slide_id": sid,
+                    "slide_path": slide_rel,
+                    "expr_path": expr_rel,
+                    "cohort_id": "test_ext",
+                    "tissue_type": "colon",
+                    "specimen_prep": "ffpe",
+                    "tissue_state": "primary_tumor",
+                    "site_id": "H1" if idx % 2 == 0 else "H2",
+                    "mpp": "0.5",
+                    "split": sp,
+                }
+            )
+        ss_path = cohort_dir / "samplesheet.csv"
+        import pandas as pd
+        pd.DataFrame(rows).to_csv(ss_path, index=False)
+
+        cfg_path = cohort_dir / "config.yaml"
+        cfg_path.write_text(
+            "project_name: PathoTx-Bench\n"
+            "extract:\n  backbone: synthetic\n  target_mpp: 0.5\n  tile_size: 32\n  step_size: 32\n  max_patches_per_slide: 4\n"
+            "qc:\n  min_patches: 1\n  blur_laplacian_min: 10.0\n  tissue_threshold: 0.05\n"
+            "expression:\n  n_top_genes: 10\n  force_include_genes: [G0, G1]\n"
+            "train:\n  linear_models: [ridge_cv_tuned, mean_predictor]\n  deep_models: []\n",
+            encoding="utf-8",
+        )
+
+        work_dir = tmp_path / "nf_work"
+        out_dir = tmp_path / "nf_out"
+        env = os.environ.copy()
+        venv_bin = str(Path(sys.executable).resolve().parent)
+        env["PATH"] = f"{venv_bin}:{env.get('PATH', '')}"
+
+        cmd = [
+            nf_bin,
+            "-log",
+            str(tmp_path / "nf_expr.log"),
+            "run",
+            str(REPO_ROOT / "main.nf"),
+            "-profile",
+            "local",
+            "--samplesheet",
+            str(ss_path),
+            "--config",
+            str(cfg_path),
+            "--models",
+            "none",
+            "-work-dir",
+            str(work_dir),
+            "--outdir",
+            str(out_dir),
+        ]
+        res = subprocess.run(cmd, cwd=str(tmp_path), env=env, capture_output=True, text=True, check=False)
+        assert res.returncode == 0, f"Nextflow relative expr/ run failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
+        assert (out_dir / "report" / "benchmark_report.json").is_file()

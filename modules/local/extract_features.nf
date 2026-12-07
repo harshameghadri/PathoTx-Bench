@@ -12,7 +12,7 @@ process EXTRACT_FEATURES {
     path cohort_assets
 
     output:
-    path "bags", emit: bags_dir
+    path "bags_out", emit: bags_dir
 
     script:
     def cfg_flag = config ? "--config ${config}" : ""
@@ -22,6 +22,6 @@ process EXTRACT_FEATURES {
         --samplesheet ${samplesheet} \\
         ${cfg_flag} \\
         ${bb_flag} \\
-        --out-dir bags
+        --out-dir bags_out
     """
 }

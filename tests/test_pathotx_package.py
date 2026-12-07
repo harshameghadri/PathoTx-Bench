@@ -653,3 +653,147 @@ class TestEndToEndCLIChain:
         assert (rep_dir / "benchmark_report.json").is_file()
         assert (rep_dir / "benchmark_report.md").is_file()
         assert (rep_dir / "benchmark_report.html").is_file()
+
+
+class TestSprint1RegressionGuards:
+    def test_import_tcga_and_pipeline_isolate_single_tissue_state_per_patient(self, tmp_path):
+        from pathotx.pipeline import _build_split_records
+
+        wsi_dir = tmp_path / "wsi"
+        expr_dir = tmp_path / "expr"
+        bags_dir = tmp_path / "bags"
+        splits_dir = tmp_path / "splits"
+        wsi_dir.mkdir()
+        expr_dir.mkdir()
+        bags_dir.mkdir()
+        splits_dir.mkdir()
+
+        # Patient P1 has BOTH Solid Tissue Normal (-11A) and Primary Tumor (-01A) slides
+        # deliberately ordered with -11A first in mapping CSV
+        sids = [
+            ("TCGA-AA-1001", "TCGA-AA-1001-11A-01-TS1.svs", "TCGA-AA-1001-11A", "Solid Tissue Normal", "rna_p1_norm.tsv"),
+            ("TCGA-AA-1001", "TCGA-AA-1001-01A-01-TS1.svs", "TCGA-AA-1001-01A", "Primary Tumor", "rna_p1_tum.tsv"),
+            ("TCGA-AA-1002", "TCGA-AA-1002-01A-01-TS1.svs", "TCGA-AA-1002-01A", "Primary Tumor", "rna_p2_tum.tsv"),
+        ]
+        rows = []
+        for pid, wsi_fn, sb, stype, rna_fn in sids:
+            (wsi_dir / wsi_fn).write_bytes(b"svs")
+            (expr_dir / rna_fn).write_text("gene_id\tgene_name\tgene_type\ttpm_unstranded\nG1\tG1\tprotein_coding\t1.0\n")
+            sid = Path(wsi_fn).stem
+            write_bag(
+                bags_dir / f"{sid}.h5",
+                np.zeros((4, 8), dtype=np.float32),
+                np.zeros((4, 2), dtype=np.float32),
+                slide_id=sid,
+                backbone="synthetic",
+                mpp=0.5,
+                tile_um=256.0,
+            )
+            rows.append(
+                {
+                    "patient_barcode": pid,
+                    "slide_id": sid,
+                    "wsi_filename": wsi_fn,
+                    "wsi_sample_barcode": sb,
+                    "sample_type_wsi": stype,
+                    "rna_filename": rna_fn,
+                    "rna_sample_barcode": sb,
+                    "sample_type_rna": stype,
+                }
+            )
+        map_csv = tmp_path / "mapping.csv"
+        pd.DataFrame(rows).to_csv(map_csv, index=False)
+
+        out_ss = tmp_path / "samplesheet.csv"
+        imported = import_tcga_to_samplesheet(map_csv, wsi_dir, expr_dir, out_ss)
+        p1_rows = imported[imported["patient_id"] == "TCGA-AA-1001"]
+        assert len(p1_rows) == 1
+        assert p1_rows.iloc[0]["tissue_state"] == "primary_tumor"
+        assert "11A" not in p1_rows.iloc[0]["slide_id"]
+
+        # Also check pipeline defense-in-depth if fed an unfiltered multi-state split CSV directly
+        all_imported = import_tcga_to_samplesheet(map_csv, wsi_dir, expr_dir, tmp_path / "all_ss.csv", one_state_per_patient=False)
+        assert len(all_imported[all_imported["patient_id"] == "TCGA-AA-1001"]) == 2
+        for sp in ("train", "val", "test"):
+            all_imported.to_csv(splits_dir / f"{sp}_samples.csv", index=False)
+        expr_df = pd.DataFrame({"TCGA-AA-1001": [1.0, 2.0], "TCGA-AA-1002": [3.0, 4.0]}, index=["G1", "G2"])
+        recs = _build_split_records(splits_dir, bags_dir, expr_df)
+        p1_rec = [r for r in recs["train"] if r["patient_id"] == "TCGA-AA-1001"][0]
+        assert p1_rec["slide_ids"] == ["TCGA-AA-1001-01A-01-TS1"]
+
+    def test_train_linear_supports_random_forest(self, tmp_path):
+        from pathotx.pipeline import _fit_and_eval_linear_cohort, _import_canonical_models
+
+        bags_dir = tmp_path / "bags"
+        bags_dir.mkdir()
+        rng = np.random.default_rng(7)
+        records_by_split: Dict[str, List[Dict]] = {"train": [], "val": [], "test": []}
+        expr_cols: Dict[str, np.ndarray] = {}
+        pids = [f"PT-{i:02d}" for i in range(10)]
+        for idx, pid in enumerate(pids):
+            sp = "train" if idx < 6 else ("val" if idx < 8 else "test")
+            sid = f"{pid}_S1"
+            write_bag(
+                bags_dir / f"{sid}.h5",
+                rng.normal(size=(6, 8)).astype(np.float32),
+                np.zeros((6, 2), dtype=np.float32),
+                slide_id=sid,
+                backbone="synthetic",
+                mpp=0.5,
+                tile_um=256.0,
+            )
+            records_by_split[sp].append({"patient_id": pid, "slide_ids": [sid], "bag_paths": [str(bags_dir / f"{sid}.h5")]})
+            expr_cols[pid] = rng.normal(size=5).astype(np.float32)
+
+        genes = [f"G{i}" for i in range(5)]
+        expr_df = pd.DataFrame(expr_cols, index=genes)
+        meta_df = pd.DataFrame({"gene_name": genes, "gene_type": ["protein_coding"] * 5}, index=genes)
+        cfg = BenchmarkConfig()
+        cfg.train.linear_models = ["random_forest", "mean_predictor"]
+
+        _, eval_dfs, test_preds, summaries, _, _ = _fit_and_eval_linear_cohort(
+            records_by_split, expr_df, meta_df, cfg, _import_canonical_models()
+        )
+        assert "random_forest" in eval_dfs
+        assert test_preds["random_forest"].shape == (2, 5)
+        assert "median_pearson_r" in summaries["random_forest"]
+
+    def test_run_subtype_does_not_cap_n_perm_at_500(self, tmp_path, monkeypatch):
+        from pathotx import pipeline as pl
+
+        expr_dir = tmp_path / "expr"
+        preds_dir = tmp_path / "preds"
+        out_dir = tmp_path / "subtypes"
+        expr_dir.mkdir()
+        preds_dir.mkdir()
+
+        genes = [f"G{i}" for i in range(6)]
+        pts = [f"P{i}" for i in range(6)]
+        rng = np.random.default_rng(1)
+        mat = rng.normal(size=(6, 6)).astype(np.float32)
+        pd.DataFrame(mat, index=genes, columns=pts).to_csv(expr_dir / "expression_matrix.tsv", sep="\t")
+        pd.DataFrame({"gene_id": genes, "gene_name": genes, "gene_type": ["protein_coding"] * 6}).to_csv(
+            expr_dir / "gene_metadata.csv", index=False
+        )
+        tpl_path = tmp_path / "templates.tsv"
+        pd.DataFrame({"gene_id": genes, "subtype": ["S1", "S1", "S2", "S2", "S3", "S3"]}).to_csv(tpl_path, sep="\t", index=False)
+        np.savez_compressed(
+            preds_dir / "ridge_cv_tuned_test_predictions.npz",
+            patients=np.asarray(pts),
+            genes=np.asarray(genes),
+            gene_names=np.asarray(genes),
+            gene_types=np.asarray(["protein_coding"] * 6),
+            targets=mat.T,
+            preds=mat.T,
+        )
+
+        seen_n_perms = []
+        orig_ntp = pl.run_generic_ntp
+
+        def spy_ntp(*args, **kwargs):
+            seen_n_perms.append(kwargs.get("n_perm"))
+            return orig_ntp(*args, **kwargs)
+
+        monkeypatch.setattr(pl, "run_generic_ntp", spy_ntp)
+        pl.run_subtype(expr_dir, tpl_path, out_dir, preds_dir=preds_dir, n_perm=750, seed=42)
+        assert seen_n_perms == [750, 750]

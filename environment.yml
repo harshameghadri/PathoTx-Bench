@@ -6,51 +6,41 @@ channels:
 dependencies:
   - python=3.10
   - pip
-  - numpy>=1.21.0
-  - pandas>=1.5.0
-  - scikit-learn>=1.1.0
-  - scikit-image>=0.19.0
+  - numpy>=1.24.0
+  - pandas>=2.0.0
+  - scikit-learn>=1.3.0
+  - scikit-image>=0.21.0
   - joblib>=1.3.0
   - threadpoolctl>=3.1.0
-  - scipy>=1.9.0
-  - pillow>=9.0.0
+  - scipy>=1.10.0
+  - pillow>=10.0.0
   - tifffile>=2023.4.12
-  - matplotlib>=3.5.0
-  - seaborn>=0.11.0
+  - matplotlib>=3.7.0
+  - seaborn>=0.12.0
   - jupyterlab>=3.4.0
-  - h5py>=3.7.0
-  - zarr>=2.12.0
+  - h5py>=3.9.0
   - pyyaml>=6.0
-  - tqdm>=4.64.0
-  - requests>=2.28.0
-  - click>=8.0.0
-  - pytest>=7.0.0
+  - tqdm>=4.65.0
+  - requests>=2.31.0
+  - pytest>=7.4.0
   - psutil>=5.9.0
   - git
-  # OpenSlide installation (platform-specific)
   - openslide  # [not win]
-  - openslide-python
-  # PyTorch with proper device support
-  - pytorch>=1.13.0
-  - torchvision>=0.14.0
-  - pytorch-cuda=11.8  # [linux]
+  - openslide-python>=1.3.0
+  - pytorch>=2.4.0
+  - torchvision>=0.19.0
+  - pytorch-cuda=12.1  # [linux]
   - pip:
-    # ML/DL packages
-    - timm>=0.6.12
-    - pytorch-lightning>=1.8.0
-    - wandb>=0.13.0
-    # Image processing
-    - albumentations>=1.3.0
-    - opencv-python-headless>=4.6.0
-    - pydicom>=2.3.0
-    # Stain normalization (install manually if conda fails)
+    - timm>=0.9.0
+    - transformers>=4.40.0,<5.0.0
+    - opencv-python-headless>=4.8.0
+    - plotly>=5.15.0
+    - marimo>=0.10.0
+    - jinja2>=3.1.0
+    - kaleido>=0.2.1
+    # Optional stain normalization (install manually if spams fails on target host)
     - staintools>=2.1.2; platform_system != "Windows"
-    # Utility packages
-    - gdown>=4.5.0
-    - boto3>=1.26.0
-    - minio>=7.1.0
-    # Development tools
-    - black>=22.0.0
-    - flake8>=5.0.0
-    - mypy>=0.991
+    - black>=23.0.0
+    - flake8>=6.0.0
+    - mypy>=1.5.0
     - pre-commit>=2.20.0

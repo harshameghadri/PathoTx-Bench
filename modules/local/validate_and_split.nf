@@ -11,7 +11,7 @@ process VALIDATE_AND_SPLIT {
 
     output:
     path "validation.json", emit: validation_json
-    path "splits",          emit: splits_dir
+    path "splits_out",      emit: splits_dir
 
     script:
     def cfg_flag = config ? "--config ${config}" : ""
@@ -24,6 +24,6 @@ process VALIDATE_AND_SPLIT {
     pathotx split \\
         --samplesheet ${samplesheet} \\
         ${cfg_flag} \\
-        --out-dir splits
+        --out-dir splits_out
     """
 }

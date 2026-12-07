@@ -816,7 +816,7 @@ def _train_and_eval_single_modality(
         train_ds,
         batch_size=batch_size,
         shuffle=True,
-        drop_last=(len(train_ds) > batch_size),
+        drop_last=(len(train_ds) > batch_size and len(train_ds) % batch_size == 1),
         collate_fn=collate_bag,
     )
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False, collate_fn=collate_bag)

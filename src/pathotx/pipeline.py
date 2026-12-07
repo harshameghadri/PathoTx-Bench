@@ -881,11 +881,26 @@ def _build_split_records(
             sdf = sdf[sdf["specimen_prep"].str.lower() == prep_filter.lower()].copy()
 
         recs: List[Dict[str, Any]] = []
+        state_prio = {"primary_tumor": 0, "recurrent_tumor": 1, "metastatic": 2, "solid_tissue_normal": 3}
         for pid, grp in sdf.groupby("patient_id", sort=True):
             pid_str = str(pid)
             if pid_str not in expr_cols:
                 continue
-            grp_sorted = grp.sort_values("slide_id")
+            grp_clean = grp
+            if "tissue_state" in grp.columns:
+                states = [str(s).strip().lower() for s in grp["tissue_state"].tolist() if str(s).strip()]
+                if len(set(states)) > 1:
+                    best_state = min(set(states), key=lambda st: (state_prio.get(st, 99), st))
+                    logger.warning(
+                        "Patient '%s' has multiple tissue_state values %s in split '%s'; "
+                        "retaining '%s' slides only to prevent cross-state bag mixing.",
+                        pid_str,
+                        sorted(set(states)),
+                        split_name,
+                        best_state,
+                    )
+                    grp_clean = grp[grp["tissue_state"].astype(str).str.strip().str.lower() == best_state]
+            grp_sorted = grp_clean.sort_values("slide_id")
             slide_ids = grp_sorted["slide_id"].astype(str).tolist()
             bag_paths = [str(resolve_bag_path(bags_dir, sid)) for sid in slide_ids]
             recs.append(
@@ -1006,8 +1021,16 @@ def _fit_and_eval_linear_cohort(
             mdl.fit(X_train, Y_train)
         elif m_name == "elastic_net_tuned":
             mdl = LinearBaseline(model_type="elastic_net", max_iter=3000, normalize_features=True)
-            grid = [{"alpha": a, "l1_ratio": l1} for a in (0.05, 0.1, 0.3) for l1 in (0.2, 0.5)]
+            grid = [{"alpha": a, "l1_ratio": l1} for a in (0.01, 0.05, 0.1, 0.2, 0.5) for l1 in (0.2, 0.5)]
             mdl.fit_with_validation(X_train, Y_train, X_val, Y_val, param_grid=grid)
+        elif m_name == "random_forest":
+            mdl = LinearBaseline(
+                model_type="random_forest",
+                n_estimators=100,
+                random_state=cfg.seed,
+                normalize_features=True,
+            )
+            mdl.fit(X_train, Y_train)
         elif m_name == "mean_predictor":
             mdl = MeanPredictor()
             mdl.fit(X_train, Y_train)
@@ -2124,7 +2147,7 @@ def run_subtype(
                     pred_df,
                     templates_df,
                     gene_names=pred_gene_names,
-                    n_perm=min(n_perm, 500),
+                    n_perm=n_perm,
                     fdr_threshold=fdr_threshold,
                     seed=seed,
                 )

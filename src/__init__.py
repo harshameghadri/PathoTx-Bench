@@ -5,7 +5,7 @@ A reproducible pipeline for predicting gene expression from histopathology image
 using Multi-Instance Learning on TCGA data.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __author__ = "Sri Harsha Meghadri"
 
 # Core imports for easy access

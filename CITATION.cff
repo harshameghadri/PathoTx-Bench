@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use PathoTx-Bench in your research, please cite it using these metadata."
+type: software
+title: "PathoTx-Bench: Leakage-Free Multi-Tissue Benchmarking of Whole-Slide Image-to-Transcriptome Prediction"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/harshameghadri/PathoTx-Bench"
+url: "https://github.com/harshameghadri/PathoTx-Bench"
+authors:
+  - family-names: "Meghadri"
+    given-names: "Sri Harsha"
+    email: "harsha@newgenia.com"
+    affiliation: "newGenia, Chrom 1 AB, Hornsbergs Strand 15F, 112 17 Stockholm, Sweden"
+    orcid: "https://orcid.org/0000-0001-8765-5162"
+keywords:
+  - computational pathology
+  - whole-slide imaging
+  - bulk RNA-seq
+  - multiple-instance learning
+  - spatial transformers
+  - foundation models
+  - Nextflow
+  - reproducibility

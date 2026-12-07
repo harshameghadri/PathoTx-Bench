@@ -76,9 +76,9 @@ def collectCohortAssets(ssFile, cfgFile) {
     def seenNames = [
         ssFile.name,
         cfgFile ? cfgFile.name : null,
-        'splits',
-        'expr',
-        'bags',
+        'splits_out',
+        'prepared_expr',
+        'bags_out',
         'validation.json',
         'audit',
         'biology',
