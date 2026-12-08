@@ -1,0 +1,1873 @@
+{
+  "n_cohort_patients": 458,
+  "n_test_patients": 70,
+  "cohort_cms_counts": {
+    "CMS2": 159,
+    "CMS4": 127,
+    "CMS1": 85,
+    "CMS3": 76,
+    "Unclassified": 11
+  },
+  "split_cms_counts": {
+    "test": {
+      "CMS2": 25,
+      "CMS4": 23,
+      "CMS1": 13,
+      "CMS3": 8,
+      "Unclassified": 1
+    },
+    "train": {
+      "CMS2": 115,
+      "CMS4": 87,
+      "CMS3": 59,
+      "CMS1": 51,
+      "Unclassified": 8
+    },
+    "val": {
+      "CMS1": 21,
+      "CMS2": 19,
+      "CMS4": 17,
+      "CMS3": 9,
+      "Unclassified": 2
+    }
+  },
+  "cms_vs_pancan_subtype": {
+    "CMS1": {
+      "COAD_CIN": 15,
+      "COAD_GS": 1,
+      "COAD_MSI": 44,
+      "COAD_POLE": 3,
+      "NA": 22
+    },
+    "CMS2": {
+      "COAD_CIN": 97,
+      "COAD_GS": 12,
+      "COAD_MSI": 0,
+      "COAD_POLE": 0,
+      "NA": 50
+    },
+    "CMS3": {
+      "COAD_CIN": 25,
+      "COAD_GS": 25,
+      "COAD_MSI": 8,
+      "COAD_POLE": 1,
+      "NA": 17
+    },
+    "CMS4": {
+      "COAD_CIN": 82,
+      "COAD_GS": 10,
+      "COAD_MSI": 8,
+      "COAD_POLE": 2,
+      "NA": 25
+    },
+    "Unclassified": {
+      "COAD_CIN": 7,
+      "COAD_GS": 1,
+      "COAD_MSI": 0,
+      "COAD_POLE": 0,
+      "NA": 3
+    }
+  },
+  "cms_vs_msi_status": {
+    "CMS1": {
+      "MSI-H": 59,
+      "MSS/MSI-L": 21,
+      "NA": 5
+    },
+    "CMS2": {
+      "MSI-H": 1,
+      "MSS/MSI-L": 145,
+      "NA": 13
+    },
+    "CMS3": {
+      "MSI-H": 9,
+      "MSS/MSI-L": 63,
+      "NA": 4
+    },
+    "CMS4": {
+      "MSI-H": 9,
+      "MSS/MSI-L": 113,
+      "NA": 5
+    },
+    "Unclassified": {
+      "MSI-H": 0,
+      "MSS/MSI-L": 10,
+      "NA": 1
+    }
+  },
+  "per_model_test_metrics_by_cms": {
+    "ridge_regression": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.760538869157361,
+        "mae": 1.3497361744085614,
+        "median_gene_pearson_r": 0.2892191976587677
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.857646878301572,
+        "mae": 1.411896248203963,
+        "median_gene_pearson_r": 0.12820074513773652
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 2.051740773972873,
+        "mae": 1.5423223238218342,
+        "median_gene_pearson_r": 0.006626704262260976
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.9987010361566304,
+        "mae": 1.482869547505701,
+        "median_gene_pearson_r": 0.20410822501460216
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4829148006291493,
+        "mae": 1.109793017923832,
+        "median_gene_pearson_r": null
+      }
+    },
+    "ridge_strong_regression": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.7293375820679158,
+        "mae": 1.3260627550224129,
+        "median_gene_pearson_r": 0.30361360129614273
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.8031292945886483,
+        "mae": 1.3712301184630393,
+        "median_gene_pearson_r": 0.13023069781947377
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.9948315338744074,
+        "mae": 1.5019798023927724,
+        "median_gene_pearson_r": 0.016725508212869875
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.947034269315236,
+        "mae": 1.446069171748367,
+        "median_gene_pearson_r": 0.207365249067672
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4669493228344757,
+        "mae": 1.0970741737037897,
+        "median_gene_pearson_r": null
+      }
+    },
+    "ridge_cv_tuned": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.5882167414731434,
+        "mae": 1.2368057860866046,
+        "median_gene_pearson_r": 0.4153985131802846
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.423330564654403,
+        "mae": 1.095973851185441,
+        "median_gene_pearson_r": 0.21392264564097097
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.4843967574693975,
+        "mae": 1.1457776241711108,
+        "median_gene_pearson_r": 0.2205748318848071
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4549032425150654,
+        "mae": 1.1022989659181837,
+        "median_gene_pearson_r": 0.24241450109143778
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4212022098380235,
+        "mae": 1.058470726042986,
+        "median_gene_pearson_r": null
+      }
+    },
+    "elastic_net_regression": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.6015188641806204,
+        "mae": 1.2348021673252807,
+        "median_gene_pearson_r": 0.3694301416161937
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.479358815316285,
+        "mae": 1.1226071358483285,
+        "median_gene_pearson_r": 0.19818627150262264
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.6145580765917327,
+        "mae": 1.2263061348329065,
+        "median_gene_pearson_r": 0.14242242945281192
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.5878591972841307,
+        "mae": 1.177021286024064,
+        "median_gene_pearson_r": 0.21308254342099114
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4349347228607634,
+        "mae": 1.073573737293482,
+        "median_gene_pearson_r": null
+      }
+    },
+    "elastic_net_tuned": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.6076311528981557,
+        "mae": 1.2511637938660927,
+        "median_gene_pearson_r": 0.38223887268756346
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4223763042527306,
+        "mae": 1.093075657364428,
+        "median_gene_pearson_r": 0.2128633262420878
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.5115368432075738,
+        "mae": 1.1696449005705072,
+        "median_gene_pearson_r": 0.20445352150567422
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4795734969340357,
+        "mae": 1.1153521963426358,
+        "median_gene_pearson_r": 0.22742493244596595
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.429741809473867,
+        "mae": 1.0687106491327285,
+        "median_gene_pearson_r": null
+      }
+    },
+    "random_forest": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.6070000680657803,
+        "mae": 1.2578189850056258,
+        "median_gene_pearson_r": 0.38166499314316815
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4583818435451508,
+        "mae": 1.1261823450493813,
+        "median_gene_pearson_r": 0.19751248631273322
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.4780944812602472,
+        "mae": 1.1472389588201186,
+        "median_gene_pearson_r": 0.26809059232826404
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4827679799782558,
+        "mae": 1.1318593778849944,
+        "median_gene_pearson_r": 0.1896630614943703
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4700274924997445,
+        "mae": 1.0681132976412773,
+        "median_gene_pearson_r": null
+      }
+    },
+    "mean_predictor": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.7881930518932476,
+        "mae": 1.4168693774854764,
+        "median_gene_pearson_r": 0.0
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4673797774544743,
+        "mae": 1.1495642059376836,
+        "median_gene_pearson_r": 0.0
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.5781622911058126,
+        "mae": 1.235659481263603,
+        "median_gene_pearson_r": 0.0
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.5634586901389027,
+        "mae": 1.202690324440315,
+        "median_gene_pearson_r": 0.0
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4478954023890207,
+        "mae": 1.0840903087109328,
+        "median_gene_pearson_r": null
+      }
+    },
+    "foundation_lora_adapter": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.5347281842285987,
+        "mae": 1.1856961574966374,
+        "median_gene_pearson_r": 0.40417775275655804
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.505703840950486,
+        "mae": 1.153043087533787,
+        "median_gene_pearson_r": 0.18123141560368555
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.5492582146070157,
+        "mae": 1.1948407844755566,
+        "median_gene_pearson_r": 0.14873836497129805
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4835803570454758,
+        "mae": 1.1339312202573713,
+        "median_gene_pearson_r": 0.22219732439534484
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4071123711745137,
+        "mae": 1.070632655620575,
+        "median_gene_pearson_r": null
+      }
+    },
+    "gated_attention_mil": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.5558446986405134,
+        "mae": 1.206171917987486,
+        "median_gene_pearson_r": 0.39152903042939136
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4848721899320179,
+        "mae": 1.1354202601763606,
+        "median_gene_pearson_r": 0.1742629625835338
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.5201481217910535,
+        "mae": 1.1681265364073916,
+        "median_gene_pearson_r": 0.16117875505359103
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4686655624243088,
+        "mae": 1.1181542556095545,
+        "median_gene_pearson_r": 0.2471327389143524
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.4219140508077586,
+        "mae": 1.0755099139809607,
+        "median_gene_pearson_r": null
+      }
+    },
+    "cross_modal_transformer": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.5510966339329735,
+        "mae": 1.193586821964942,
+        "median_gene_pearson_r": 0.33151273298817463
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4872823447888834,
+        "mae": 1.1388360141582787,
+        "median_gene_pearson_r": 0.146995504369554
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.563211656810101,
+        "mae": 1.2018986962338676,
+        "median_gene_pearson_r": 0.1765059871766812
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4486132130464138,
+        "mae": 1.1106666885951695,
+        "median_gene_pearson_r": 0.28513670479433184
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.3026031967546492,
+        "mae": 0.9796881353408098,
+        "median_gene_pearson_r": null
+      }
+    },
+    "m2ost_transformer": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.5339079767187926,
+        "mae": 1.176753555819034,
+        "median_gene_pearson_r": 0.3323242917309057
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4859854541107895,
+        "mae": 1.1416342094160616,
+        "median_gene_pearson_r": 0.1476321611076688
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.5748873039081697,
+        "mae": 1.2133052036449081,
+        "median_gene_pearson_r": 0.16095106879376875
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4633439532328316,
+        "mae": 1.1139233001766564,
+        "median_gene_pearson_r": 0.2529593060442495
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.3720898803894805,
+        "mae": 1.0471818859875202,
+        "median_gene_pearson_r": null
+      }
+    },
+    "edge_aware_transformer": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.4910406058671934,
+        "mae": 1.14746729726853,
+        "median_gene_pearson_r": 0.3787919404060159
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.490565914291567,
+        "mae": 1.1371696067161112,
+        "median_gene_pearson_r": 0.2047453334859352
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.541617350710615,
+        "mae": 1.1859513330565532,
+        "median_gene_pearson_r": 0.18378898579849612
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4709912826113982,
+        "mae": 1.116058680924263,
+        "median_gene_pearson_r": 0.27437075629896523
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.3774984634986642,
+        "mae": 1.0507188844680786,
+        "median_gene_pearson_r": null
+      }
+    },
+    "patch_gcn_network": {
+      "CMS1": {
+        "n_test_patients": 13,
+        "rmse": 1.4835248507815209,
+        "mae": 1.1369707693671807,
+        "median_gene_pearson_r": 0.34532829151687167
+      },
+      "CMS2": {
+        "n_test_patients": 25,
+        "rmse": 1.4802850524554205,
+        "mae": 1.1453098185757549,
+        "median_gene_pearson_r": 0.15490595023946901
+      },
+      "CMS3": {
+        "n_test_patients": 8,
+        "rmse": 1.5186428909975531,
+        "mae": 1.1581611657160102,
+        "median_gene_pearson_r": 0.15716927908547645
+      },
+      "CMS4": {
+        "n_test_patients": 23,
+        "rmse": 1.4866857877635808,
+        "mae": 1.1324834719857848,
+        "median_gene_pearson_r": 0.2533175130212329
+      },
+      "Unclassified": {
+        "n_test_patients": 1,
+        "rmse": 1.3558906530867967,
+        "mae": 1.0181147525459529,
+        "median_gene_pearson_r": null
+      }
+    }
+  },
+  "cms1_vs_cms4_signatures_test": {
+    "observed_targets": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 1.2497125465826577,
+        "median_b": 0.19704361452088814,
+        "u_stat": 218.0,
+        "p_value_greater": 0.012559687753718926
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.7593797815460979,
+        "median_b": 0.08579782230526146,
+        "u_stat": 228.0,
+        "p_value_greater": 0.005100957898801104
+      }
+    },
+    "ridge_regression": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.49502869639122765,
+        "median_b": 0.26302189394171577,
+        "u_stat": 184.0,
+        "p_value_greater": 0.13140355463152315
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.480941309154564,
+        "median_b": 0.07982321344332205,
+        "u_stat": 203.0,
+        "p_value_greater": 0.04044537725148071
+      }
+    },
+    "ridge_strong_regression": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.5616344873039948,
+        "median_b": 0.2733852016580015,
+        "u_stat": 185.0,
+        "p_value_greater": 0.12451354602041237
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.5118413567659591,
+        "median_b": 0.09396196341564474,
+        "u_stat": 202.0,
+        "p_value_greater": 0.04339250648424114
+      }
+    },
+    "ridge_cv_tuned": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.6353182398135004,
+        "median_b": 0.05727226371278871,
+        "u_stat": 196.0,
+        "p_value_greater": 0.06488648224734929
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.5388515141197692,
+        "median_b": -0.12525671448103304,
+        "u_stat": 228.0,
+        "p_value_greater": 0.005100957898801104
+      }
+    },
+    "elastic_net_regression": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.49786273214923693,
+        "median_b": 0.00872827486277462,
+        "u_stat": 191.0,
+        "p_value_greater": 0.08845602021885263
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.5475443386205048,
+        "median_b": -0.1482546125342397,
+        "u_stat": 215.0,
+        "p_value_greater": 0.01614678965442046
+      }
+    },
+    "elastic_net_tuned": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.5343788328476893,
+        "median_b": 0.02171745218720352,
+        "u_stat": 195.0,
+        "p_value_greater": 0.06916175930224601
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.5679322630352462,
+        "median_b": -0.033227393723460036,
+        "u_stat": 221.0,
+        "p_value_greater": 0.009684131078485607
+      }
+    },
+    "random_forest": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.6648370531280609,
+        "median_b": -0.0839574839601176,
+        "u_stat": 182.0,
+        "p_value_greater": 0.14596171770370625
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.6843992139667279,
+        "median_b": 0.09701368782304239,
+        "u_stat": 222.0,
+        "p_value_greater": 0.008862797310958308
+      }
+    },
+    "mean_predictor": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.0,
+        "median_b": 0.0,
+        "u_stat": 149.5,
+        "p_value_greater": 1.0
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.0,
+        "median_b": 0.0,
+        "u_stat": 149.5,
+        "p_value_greater": 1.0
+      }
+    },
+    "foundation_lora_adapter": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.5371597468924747,
+        "median_b": -0.1029744703239186,
+        "u_stat": 191.0,
+        "p_value_greater": 0.08845602021885263
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.6224171062741439,
+        "median_b": -0.10171660550515235,
+        "u_stat": 230.0,
+        "p_value_greater": 0.0042096069787603135
+      }
+    },
+    "gated_attention_mil": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.7042723700413033,
+        "median_b": 0.019002961364084907,
+        "u_stat": 198.0,
+        "p_value_greater": 0.056954196257349085
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.6207871382818996,
+        "median_b": -0.15328936429422768,
+        "u_stat": 233.0,
+        "p_value_greater": 0.0031324669062110125
+      }
+    },
+    "cross_modal_transformer": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.9469829650614839,
+        "median_b": -0.10027933225113479,
+        "u_stat": 223.0,
+        "p_value_greater": 0.008103162004638547
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.7664462617657142,
+        "median_b": -0.03490741317252599,
+        "u_stat": 206.0,
+        "p_value_greater": 0.03256642901614413
+      }
+    },
+    "m2ost_transformer": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 1.1426639492237363,
+        "median_b": -0.10438856867125508,
+        "u_stat": 237.0,
+        "p_value_greater": 0.00208292765524855
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.6344914087690877,
+        "median_b": 0.0824776576718244,
+        "u_stat": 203.0,
+        "p_value_greater": 0.04044537725148071
+      }
+    },
+    "edge_aware_transformer": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 0.7572512660149314,
+        "median_b": -0.09596084209985264,
+        "u_stat": 206.0,
+        "p_value_greater": 0.03256642901614413
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.6699180409772983,
+        "median_b": 0.04334506358110201,
+        "u_stat": 213.0,
+        "p_value_greater": 0.018998445372695284
+      }
+    },
+    "patch_gcn_network": {
+      "immune_cms1_gt_cms4": {
+        "n_a": 13,
+        "n_b": 23,
+        "median_a": 1.2511861047749888,
+        "median_b": 0.07297894139537467,
+        "u_stat": 224.0,
+        "p_value_greater": 0.0074013519761907875
+      },
+      "stroma_cms4_gt_cms1": {
+        "n_a": 23,
+        "n_b": 13,
+        "median_a": 0.9099408938507092,
+        "median_b": 0.1731562210157736,
+        "u_stat": 202.0,
+        "p_value_greater": 0.04339250648424114
+      }
+    }
+  },
+  "predicted_cms_ntp_concordance": {
+    "ridge_regression": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1
+        },
+        "CMS2": {
+          "CMS1": 4,
+          "CMS2": 17,
+          "CMS3": 2,
+          "CMS4": 2
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 6,
+          "CMS3": 3,
+          "CMS4": 9
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 3,
+          "CMS2": 16,
+          "CMS3": 2,
+          "CMS4": 1,
+          "Unclassified": 3
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 3,
+          "CMS4": 0,
+          "Unclassified": 1
+        },
+        "CMS4": {
+          "CMS1": 4,
+          "CMS2": 6,
+          "CMS3": 2,
+          "CMS4": 8,
+          "Unclassified": 3
+        }
+      },
+      "overall_accuracy": 0.5797101449275363,
+      "balanced_accuracy": 0.5851337792642141,
+      "fdr_called_accuracy": 0.5967741935483871,
+      "fdr_called_balanced_accuracy": 0.5812687312687314,
+      "fdr_strict_overall_accuracy": 0.5362318840579711,
+      "n_fdr_called": 62,
+      "fdr_called_fraction": 0.8985507246376812,
+      "predicted_cms_counts": {
+        "CMS2": 25,
+        "CMS1": 18,
+        "CMS4": 10,
+        "CMS3": 9,
+        "Unclassified": 8
+      },
+      "nearest_cms_counts": {
+        "CMS2": 26,
+        "CMS1": 20,
+        "CMS4": 13,
+        "CMS3": 11
+      }
+    },
+    "ridge_strong_regression": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1
+        },
+        "CMS2": {
+          "CMS1": 4,
+          "CMS2": 17,
+          "CMS3": 2,
+          "CMS4": 2
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 6,
+          "CMS3": 3,
+          "CMS4": 9
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 3,
+          "CMS2": 16,
+          "CMS3": 2,
+          "CMS4": 1,
+          "Unclassified": 3
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 3,
+          "CMS4": 0,
+          "Unclassified": 1
+        },
+        "CMS4": {
+          "CMS1": 4,
+          "CMS2": 6,
+          "CMS3": 2,
+          "CMS4": 9,
+          "Unclassified": 2
+        }
+      },
+      "overall_accuracy": 0.5797101449275363,
+      "balanced_accuracy": 0.5851337792642141,
+      "fdr_called_accuracy": 0.6031746031746031,
+      "fdr_called_balanced_accuracy": 0.5884115884115885,
+      "fdr_strict_overall_accuracy": 0.5507246376811594,
+      "n_fdr_called": 63,
+      "fdr_called_fraction": 0.9130434782608695,
+      "predicted_cms_counts": {
+        "CMS2": 25,
+        "CMS1": 18,
+        "CMS4": 11,
+        "CMS3": 9,
+        "Unclassified": 7
+      },
+      "nearest_cms_counts": {
+        "CMS2": 26,
+        "CMS1": 20,
+        "CMS4": 13,
+        "CMS3": 11
+      }
+    },
+    "ridge_cv_tuned": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 2
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 13,
+          "CMS3": 9,
+          "CMS4": 2
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 7,
+          "CMS3": 2,
+          "CMS4": 9
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 2,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 13,
+          "CMS3": 9,
+          "CMS4": 2,
+          "Unclassified": 0
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 7,
+          "CMS3": 2,
+          "CMS4": 8,
+          "Unclassified": 1
+        }
+      },
+      "overall_accuracy": 0.4927536231884058,
+      "balanced_accuracy": 0.5066722408026756,
+      "fdr_called_accuracy": 0.4852941176470588,
+      "fdr_called_balanced_accuracy": 0.4997552447552448,
+      "fdr_strict_overall_accuracy": 0.4782608695652174,
+      "n_fdr_called": 68,
+      "fdr_called_fraction": 0.9855072463768116,
+      "predicted_cms_counts": {
+        "CMS2": 24,
+        "CMS3": 17,
+        "CMS1": 15,
+        "CMS4": 13,
+        "Unclassified": 1
+      },
+      "nearest_cms_counts": {
+        "CMS2": 24,
+        "CMS3": 17,
+        "CMS1": 15,
+        "CMS4": 14
+      }
+    },
+    "elastic_net_regression": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 2
+        },
+        "CMS2": {
+          "CMS1": 0,
+          "CMS2": 16,
+          "CMS3": 6,
+          "CMS4": 3
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 2,
+          "CMS3": 5,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 7,
+          "CMS3": 3,
+          "CMS4": 8
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 2,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 0,
+          "CMS2": 16,
+          "CMS3": 6,
+          "CMS4": 3,
+          "Unclassified": 0
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 2,
+          "CMS3": 4,
+          "CMS4": 0,
+          "Unclassified": 1
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 7,
+          "CMS3": 3,
+          "CMS4": 8,
+          "Unclassified": 0
+        }
+      },
+      "overall_accuracy": 0.5362318840579711,
+      "balanced_accuracy": 0.5570526755852843,
+      "fdr_called_accuracy": 0.5294117647058824,
+      "fdr_called_balanced_accuracy": 0.5436598184424272,
+      "fdr_strict_overall_accuracy": 0.5217391304347826,
+      "n_fdr_called": 68,
+      "fdr_called_fraction": 0.9855072463768116,
+      "predicted_cms_counts": {
+        "CMS2": 26,
+        "CMS3": 15,
+        "CMS1": 14,
+        "CMS4": 13,
+        "Unclassified": 2
+      },
+      "nearest_cms_counts": {
+        "CMS2": 26,
+        "CMS3": 16,
+        "CMS1": 15,
+        "CMS4": 13
+      }
+    },
+    "elastic_net_tuned": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 2
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 15,
+          "CMS3": 6,
+          "CMS4": 3
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 6,
+          "CMS2": 5,
+          "CMS3": 3,
+          "CMS4": 9
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 2,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 15,
+          "CMS3": 6,
+          "CMS4": 3,
+          "Unclassified": 0
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 5,
+          "CMS3": 3,
+          "CMS4": 9,
+          "Unclassified": 1
+        }
+      },
+      "overall_accuracy": 0.5217391304347826,
+      "balanced_accuracy": 0.5266722408026756,
+      "fdr_called_accuracy": 0.5294117647058824,
+      "fdr_called_balanced_accuracy": 0.5311188811188812,
+      "fdr_strict_overall_accuracy": 0.5217391304347826,
+      "n_fdr_called": 68,
+      "fdr_called_fraction": 0.9855072463768116,
+      "predicted_cms_counts": {
+        "CMS2": 25,
+        "CMS1": 15,
+        "CMS3": 15,
+        "CMS4": 14,
+        "Unclassified": 1
+      },
+      "nearest_cms_counts": {
+        "CMS2": 25,
+        "CMS1": 16,
+        "CMS3": 15,
+        "CMS4": 14
+      }
+    },
+    "random_forest": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 7,
+          "CMS2": 1,
+          "CMS3": 3,
+          "CMS4": 2
+        },
+        "CMS2": {
+          "CMS1": 2,
+          "CMS2": 12,
+          "CMS3": 8,
+          "CMS4": 3
+        },
+        "CMS3": {
+          "CMS1": 2,
+          "CMS2": 2,
+          "CMS3": 3,
+          "CMS4": 1
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 6,
+          "CMS3": 3,
+          "CMS4": 9
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 6,
+          "CMS2": 0,
+          "CMS3": 3,
+          "CMS4": 2,
+          "Unclassified": 2
+        },
+        "CMS2": {
+          "CMS1": 2,
+          "CMS2": 12,
+          "CMS3": 8,
+          "CMS4": 3,
+          "Unclassified": 0
+        },
+        "CMS3": {
+          "CMS1": 2,
+          "CMS2": 2,
+          "CMS3": 3,
+          "CMS4": 0,
+          "Unclassified": 1
+        },
+        "CMS4": {
+          "CMS1": 4,
+          "CMS2": 6,
+          "CMS3": 3,
+          "CMS4": 9,
+          "Unclassified": 1
+        }
+      },
+      "overall_accuracy": 0.4492753623188406,
+      "balanced_accuracy": 0.4461914715719063,
+      "fdr_called_accuracy": 0.46153846153846156,
+      "fdr_called_balanced_accuracy": 0.4657792207792208,
+      "fdr_strict_overall_accuracy": 0.43478260869565216,
+      "n_fdr_called": 65,
+      "fdr_called_fraction": 0.9420289855072463,
+      "predicted_cms_counts": {
+        "CMS2": 21,
+        "CMS3": 17,
+        "CMS4": 14,
+        "CMS1": 14,
+        "Unclassified": 4
+      },
+      "nearest_cms_counts": {
+        "CMS2": 22,
+        "CMS3": 17,
+        "CMS1": 16,
+        "CMS4": 15
+      }
+    },
+    "mean_predictor": {
+      "status": "skipped_insufficient_variance",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 0,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0
+        },
+        "CMS2": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0
+        },
+        "CMS3": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0,
+          "Unclassified": 13
+        },
+        "CMS2": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0,
+          "Unclassified": 25
+        },
+        "CMS3": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0,
+          "Unclassified": 8
+        },
+        "CMS4": {
+          "CMS1": 0,
+          "CMS2": 0,
+          "CMS3": 0,
+          "CMS4": 0,
+          "Unclassified": 23
+        }
+      },
+      "overall_accuracy": 0.0,
+      "balanced_accuracy": 0.0,
+      "fdr_called_accuracy": null,
+      "fdr_called_balanced_accuracy": null,
+      "fdr_strict_overall_accuracy": 0.0,
+      "n_fdr_called": 0,
+      "fdr_called_fraction": 0.0,
+      "predicted_cms_counts": {
+        "Unclassified": 70
+      },
+      "nearest_cms_counts": {}
+    },
+    "foundation_lora_adapter": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 0
+        },
+        "CMS2": {
+          "CMS1": 2,
+          "CMS2": 15,
+          "CMS3": 4,
+          "CMS4": 4
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 2,
+          "CMS3": 5,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 2,
+          "CMS2": 7,
+          "CMS3": 5,
+          "CMS4": 9
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 1,
+          "CMS3": 2,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 15,
+          "CMS3": 4,
+          "CMS4": 4,
+          "Unclassified": 1
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 2,
+          "CMS3": 5,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 2,
+          "CMS2": 7,
+          "CMS3": 4,
+          "CMS4": 9,
+          "Unclassified": 1
+        }
+      },
+      "overall_accuracy": 0.5652173913043478,
+      "balanced_accuracy": 0.596383779264214,
+      "fdr_called_accuracy": 0.582089552238806,
+      "fdr_called_balanced_accuracy": 0.6070804195804196,
+      "fdr_strict_overall_accuracy": 0.5652173913043478,
+      "n_fdr_called": 67,
+      "fdr_called_fraction": 0.9710144927536232,
+      "predicted_cms_counts": {
+        "CMS2": 25,
+        "CMS3": 15,
+        "CMS1": 14,
+        "CMS4": 14,
+        "Unclassified": 2
+      },
+      "nearest_cms_counts": {
+        "CMS2": 25,
+        "CMS3": 16,
+        "CMS1": 15,
+        "CMS4": 14
+      }
+    },
+    "gated_attention_mil": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1
+        },
+        "CMS2": {
+          "CMS1": 3,
+          "CMS2": 15,
+          "CMS3": 4,
+          "CMS4": 3
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 1,
+          "CMS3": 6,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 8,
+          "CMS3": 2,
+          "CMS4": 8
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 2,
+          "CMS2": 15,
+          "CMS3": 4,
+          "CMS4": 3,
+          "Unclassified": 1
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 1,
+          "CMS3": 6,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 8,
+          "CMS3": 2,
+          "CMS4": 8,
+          "Unclassified": 0
+        }
+      },
+      "overall_accuracy": 0.5652173913043478,
+      "balanced_accuracy": 0.6167642140468228,
+      "fdr_called_accuracy": 0.5735294117647058,
+      "fdr_called_balanced_accuracy": 0.6230142140468227,
+      "fdr_strict_overall_accuracy": 0.5652173913043478,
+      "n_fdr_called": 68,
+      "fdr_called_fraction": 0.9855072463768116,
+      "predicted_cms_counts": {
+        "CMS2": 24,
+        "CMS1": 18,
+        "CMS3": 14,
+        "CMS4": 13,
+        "Unclassified": 1
+      },
+      "nearest_cms_counts": {
+        "CMS2": 24,
+        "CMS1": 19,
+        "CMS3": 14,
+        "CMS4": 13
+      }
+    },
+    "cross_modal_transformer": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 9,
+          "CMS2": 0,
+          "CMS3": 3,
+          "CMS4": 1
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 18,
+          "CMS3": 2,
+          "CMS4": 4
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 3,
+          "CMS2": 7,
+          "CMS3": 3,
+          "CMS4": 10
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 9,
+          "CMS2": 0,
+          "CMS3": 3,
+          "CMS4": 1,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 0,
+          "CMS2": 18,
+          "CMS3": 2,
+          "CMS4": 4,
+          "Unclassified": 1
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 3,
+          "CMS3": 4,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 3,
+          "CMS2": 7,
+          "CMS3": 3,
+          "CMS4": 10,
+          "Unclassified": 0
+        }
+      },
+      "overall_accuracy": 0.5942028985507246,
+      "balanced_accuracy": 0.5867725752508361,
+      "fdr_called_accuracy": 0.6029411764705882,
+      "fdr_called_balanced_accuracy": 0.5942725752508361,
+      "fdr_strict_overall_accuracy": 0.5942028985507246,
+      "n_fdr_called": 68,
+      "fdr_called_fraction": 0.9855072463768116,
+      "predicted_cms_counts": {
+        "CMS2": 28,
+        "CMS4": 16,
+        "CMS1": 13,
+        "CMS3": 12,
+        "Unclassified": 1
+      },
+      "nearest_cms_counts": {
+        "CMS2": 28,
+        "CMS4": 16,
+        "CMS1": 14,
+        "CMS3": 12
+      }
+    },
+    "m2ost_transformer": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 0,
+          "CMS3": 3,
+          "CMS4": 2
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 17,
+          "CMS3": 4,
+          "CMS4": 3
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 1,
+          "CMS3": 6,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 10,
+          "CMS3": 0,
+          "CMS4": 8
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 8,
+          "CMS2": 0,
+          "CMS3": 3,
+          "CMS4": 2,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 17,
+          "CMS3": 4,
+          "CMS4": 3,
+          "Unclassified": 0
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 1,
+          "CMS3": 6,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 10,
+          "CMS3": 0,
+          "CMS4": 8,
+          "Unclassified": 0
+        }
+      },
+      "overall_accuracy": 0.5652173913043478,
+      "balanced_accuracy": 0.5983026755852843,
+      "fdr_called_accuracy": 0.5652173913043478,
+      "fdr_called_balanced_accuracy": 0.5983026755852843,
+      "fdr_strict_overall_accuracy": 0.5652173913043478,
+      "n_fdr_called": 69,
+      "fdr_called_fraction": 1.0,
+      "predicted_cms_counts": {
+        "CMS2": 28,
+        "CMS1": 15,
+        "CMS4": 13,
+        "CMS3": 13,
+        "Unclassified": 1
+      },
+      "nearest_cms_counts": {
+        "CMS2": 28,
+        "CMS1": 16,
+        "CMS4": 13,
+        "CMS3": 13
+      }
+    },
+    "edge_aware_transformer": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 18,
+          "CMS3": 4,
+          "CMS4": 2
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 2,
+          "CMS3": 5,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 7,
+          "CMS3": 3,
+          "CMS4": 8
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 10,
+          "CMS2": 0,
+          "CMS3": 2,
+          "CMS4": 1,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 18,
+          "CMS3": 3,
+          "CMS4": 2,
+          "Unclassified": 1
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 2,
+          "CMS3": 5,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 5,
+          "CMS2": 7,
+          "CMS3": 2,
+          "CMS4": 8,
+          "Unclassified": 1
+        }
+      },
+      "overall_accuracy": 0.5942028985507246,
+      "balanced_accuracy": 0.6155142140468228,
+      "fdr_called_accuracy": 0.6119402985074627,
+      "fdr_called_balanced_accuracy": 0.6269667832167832,
+      "fdr_strict_overall_accuracy": 0.5942028985507246,
+      "n_fdr_called": 67,
+      "fdr_called_fraction": 0.9710144927536232,
+      "predicted_cms_counts": {
+        "CMS2": 27,
+        "CMS1": 17,
+        "CMS4": 12,
+        "CMS3": 12,
+        "Unclassified": 2
+      },
+      "nearest_cms_counts": {
+        "CMS2": 27,
+        "CMS1": 17,
+        "CMS3": 14,
+        "CMS4": 12
+      }
+    },
+    "patch_gcn_network": {
+      "status": "ok",
+      "n_overlap_template_genes": 183,
+      "n_varying_template_genes": 183,
+      "n_overlap_template_edges": 217,
+      "n_test_patients": 70,
+      "n_observed_cms1_to_4": 69,
+      "n_observed_unclassified": 1,
+      "confusion_matrix": {
+        "CMS1": {
+          "CMS1": 9,
+          "CMS2": 1,
+          "CMS3": 3,
+          "CMS4": 0
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 16,
+          "CMS3": 3,
+          "CMS4": 5
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 1,
+          "CMS3": 6,
+          "CMS4": 0
+        },
+        "CMS4": {
+          "CMS1": 2,
+          "CMS2": 10,
+          "CMS3": 1,
+          "CMS4": 10
+        }
+      },
+      "fdr_confusion_matrix": {
+        "CMS1": {
+          "CMS1": 9,
+          "CMS2": 1,
+          "CMS3": 3,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS2": {
+          "CMS1": 1,
+          "CMS2": 16,
+          "CMS3": 3,
+          "CMS4": 4,
+          "Unclassified": 1
+        },
+        "CMS3": {
+          "CMS1": 1,
+          "CMS2": 1,
+          "CMS3": 6,
+          "CMS4": 0,
+          "Unclassified": 0
+        },
+        "CMS4": {
+          "CMS1": 2,
+          "CMS2": 10,
+          "CMS3": 1,
+          "CMS4": 9,
+          "Unclassified": 1
+        }
+      },
+      "overall_accuracy": 0.5942028985507246,
+      "balanced_accuracy": 0.6292725752508361,
+      "fdr_called_accuracy": 0.5970149253731343,
+      "fdr_called_balanced_accuracy": 0.629516317016317,
+      "fdr_strict_overall_accuracy": 0.5797101449275363,
+      "n_fdr_called": 67,
+      "fdr_called_fraction": 0.9710144927536232,
+      "predicted_cms_counts": {
+        "CMS2": 29,
+        "CMS4": 13,
+        "CMS1": 13,
+        "CMS3": 13,
+        "Unclassified": 2
+      },
+      "nearest_cms_counts": {
+        "CMS2": 29,
+        "CMS4": 15,
+        "CMS1": 13,
+        "CMS3": 13
+      }
+    }
+  },
+  "n_slides_matched": 858,
+  "fdr_threshold": 0.05,
+  "n_perm": 1000,
+  "seed": 42,
+  "calls_csv": "results/full_cohort_v4_20x/cms_stratification/coad_patient_molecular_calls.csv"
+}
