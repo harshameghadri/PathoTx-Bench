@@ -1,0 +1,11 @@
+{
+  "model_id": "facebook/dinov2-base",
+  "n_slides": 120,
+  "extracted_count": 120,
+  "resumed_count": 0,
+  "total_patches": 23037,
+  "batch_size": 128,
+  "tile_size": 512,
+  "elapsed_seconds": 285.59,
+  "dinov2_dir": "data/features_dinov2_coad120/slide_features"
+}

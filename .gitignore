@@ -165,3 +165,6 @@ results/*/*_cache/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Sprint 3 caches and heatmap PNGs
+results/*/cms_stratification/*clinical_cache.json

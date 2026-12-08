@@ -34,6 +34,17 @@ class FoundationBackboneRegistry:
             "pooling": "avg",
             "gated": False,
         },
+        "dinov2": {
+            "name": "DINOv2-Base (Meta AI)",
+            "dim": 768,
+            "architecture": "ViT-Base/14",
+            "pretraining": "LVD-142M Natural Images (DINOv2 SSL, zero pathology/TCGA slides)",
+            "source": "hf-hub: facebook/dinov2-base",
+            "hf_model_id": "facebook/dinov2-base",
+            "backend": "transformers",
+            "pooling": "cls",
+            "gated": False,
+        },
         "phikon": {
             "name": "Phikon (Owkin)",
             "dim": 768,

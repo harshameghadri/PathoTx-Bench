@@ -38,7 +38,7 @@ def test_registry_has_explicit_backend_and_pooling_metadata():
     valid_backends = {"timm", "transformers"}
     valid_poolings = {"cls", "cls_patch_mean", "avg"}
 
-    for key in ("resnet50", "phikon", "uni", "virchow", "virchow2", "gigapath", "conch"):
+    for key in ("resnet50", "dinov2", "phikon", "uni", "virchow", "virchow2", "gigapath", "conch"):
         spec = FoundationBackboneRegistry.get_spec(key)
         assert spec is not None, f"Missing registry entry for {key}"
         assert spec["backend"] in valid_backends
@@ -48,6 +48,9 @@ def test_registry_has_explicit_backend_and_pooling_metadata():
     assert FoundationBackboneRegistry.get_spec("virchow")["backend"] == "timm"
     assert FoundationBackboneRegistry.get_spec("virchow2")["backend"] == "timm"
     assert FoundationBackboneRegistry.get_spec("gigapath")["backend"] == "timm"
+    assert FoundationBackboneRegistry.get_spec("dinov2")["backend"] == "transformers"
+    assert FoundationBackboneRegistry.get_spec("dinov2")["pooling"] == "cls"
+    assert FoundationBackboneRegistry.get_spec("dinov2")["gated"] is False
     assert FoundationBackboneRegistry.get_spec("phikon")["backend"] == "transformers"
     assert FoundationBackboneRegistry.get_spec("phikon")["pooling"] == "cls"
     assert FoundationBackboneRegistry.get_spec("virchow2")["pooling"] == "cls_patch_mean"
@@ -167,6 +170,98 @@ def test_phikon_routes_to_transformers_and_gated_requires_token(monkeypatch):
     feats = extractor(px)
     assert feats.shape == (1, 768)
     assert torch.allclose(feats, torch.full((1, 768), 2.5))
+
+
+@pytest.mark.parametrize(
+    "alias",
+    [
+        "dinov2",
+        "dinov2-base",
+        "facebook/dinov2-base",
+        "hf-hub:facebook/dinov2-base",
+        "hf-hub: facebook/dinov2-base",
+    ],
+)
+def test_dinov2_registry_aliases_and_metadata(alias):
+    spec = FoundationBackboneRegistry.get_spec(alias)
+    assert spec is not None
+    assert spec["name"] == "DINOv2-Base (Meta AI)"
+    assert spec["dim"] == 768
+    assert spec["architecture"] == "ViT-Base/14"
+    assert spec["pretraining"] == "LVD-142M Natural Images (DINOv2 SSL, zero pathology/TCGA slides)"
+    assert spec["source"] == "hf-hub: facebook/dinov2-base"
+    assert spec["hf_model_id"] == "facebook/dinov2-base"
+    assert spec["backend"] == "transformers"
+    assert spec["pooling"] == "cls"
+    assert spec["gated"] is False
+    assert FoundationBackboneRegistry.get_dimension(alias) == 768
+    reg = FoundationToGeneRegressor(foundation_name=alias, n_genes=4, adapter_rank=4)
+    assert reg.foundation_dim == 768
+
+
+@pytest.mark.parametrize("alias", ["dinov2", "dinov2-base", "facebook/dinov2-base"])
+def test_dinov2_routes_to_automodel_non_gated_and_cls_pools(monkeypatch, alias):
+    from transformers.modeling_outputs import BaseModelOutputWithPooling
+
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+
+    class FakeDinov2Model(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.proj = nn.Parameter(torch.ones(1))
+
+        def forward(self, pixel_values):
+            bsz = pixel_values.size(0)
+            hidden = torch.full((bsz, 257, 768), -7.5, dtype=pixel_values.dtype, device=pixel_values.device)
+            hidden[:, 0, :] = 3.25
+            pooler = torch.full((bsz, 1536), 99.0, dtype=pixel_values.dtype, device=pixel_values.device)
+            return BaseModelOutputWithPooling(last_hidden_state=hidden, pooler_output=pooler)
+
+    def fake_processor(images, return_tensors="pt"):
+        return {"pixel_values": torch.zeros((len(images), 3, 224, 224), dtype=torch.float32)}
+
+    proc_calls = []
+    cfg_calls = []
+    model_calls = []
+
+    def fake_from_pretrained_proc(model_id):
+        proc_calls.append(model_id)
+        return fake_processor
+
+    def fake_from_pretrained_cfg(model_id):
+        cfg_calls.append(model_id)
+        return SimpleNamespace(model_type="dinov2", hidden_size=768)
+
+    def fake_from_pretrained_model(model_id):
+        model_calls.append(model_id)
+        return FakeDinov2Model()
+
+    with patch("transformers.AutoImageProcessor.from_pretrained", side_effect=fake_from_pretrained_proc), \
+         patch("transformers.AutoConfig.from_pretrained", side_effect=fake_from_pretrained_cfg), \
+         patch("transformers.AutoModel.from_pretrained", side_effect=fake_from_pretrained_model), \
+         patch("transformers.ViTModel.from_pretrained", side_effect=AssertionError("ViTModel must not be used for dinov2")), \
+         patch("timm.create_model", side_effect=AssertionError("timm must not be called for dinov2")):
+        extractor = load_foundation_extractor(alias, device="cpu")
+
+    assert proc_calls == ["facebook/dinov2-base"]
+    assert cfg_calls == ["facebook/dinov2-base"]
+    assert model_calls == ["facebook/dinov2-base"]
+    assert isinstance(extractor, FoundationFeatureExtractor)
+    assert extractor.backend == "transformers"
+    assert extractor.pooling == "cls"
+    assert extractor.model_id == "facebook/dinov2-base"
+    assert extractor.feature_dim == 768
+    assert extractor.num_features == 768
+    assert not extractor.model.training
+    assert all(not p.requires_grad for p in extractor.model.parameters())
+
+    imgs = [Image.new("RGB", (256, 256), (10, 20, 30)), Image.new("RGB", (256, 256), (40, 50, 60))]
+    px = extractor.preprocess_pil(imgs)
+    assert px.shape == (2, 3, 224, 224)
+    with torch.no_grad():
+        feats = extractor(px)
+    assert feats.shape == (2, 768)
+    assert torch.allclose(feats, torch.full((2, 768), 3.25))
 
 
 def test_lora_adapter_identity_init_and_foundation_regressor():

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 import urllib.request
 from pathlib import Path
@@ -42,8 +43,20 @@ PANCAN_STUDY_URL = (
     "https://www.cbioportal.org/api/studies/"
     "coadread_tcga_pan_can_atlas_2018/clinical-data"
 )
+DEFAULT_PANCAN_CACHE_PATH = (
+    PROJECT_ROOT / "results/full_cohort_v3/cms_stratification/pancanatlas_coadread_clinical_cache.json"
+)
 IMMUNE_COMPOSITE_GENES = ("CD8A", "CD3D", "CD3E", "CD274", "IFNG")
 STROMA_COMPOSITE_GENES = ("COL1A1", "ACTA2", "FAP", "VIM")
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write text atomically via a temporary sibling file and os.replace."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.with_name(f".{target.name}.tmp.{os.getpid()}")
+    tmp_path.write_text(text, encoding="utf-8")
+    os.replace(tmp_path, target)
 
 
 def setup_logging() -> logging.Logger:
@@ -83,6 +96,7 @@ def _match_templates_to_expression(
     expr_df: pd.DataFrame,
     templates_df: pd.DataFrame,
     gene_symbols: Optional[Dict[str, str]] = None,
+    require_positive_variance: bool = True,
 ) -> List[Tuple[int, str]]:
     """
     Map template (gene, cms_class) rows to row indices in expr_df (preferring
@@ -117,7 +131,9 @@ def _match_templates_to_expression(
         idx: Optional[int] = ensembl_to_idx.get(ensg)
         if idx is None and sym:
             idx = symbol_to_idx.get(sym)
-        if idx is None or not np.isfinite(row_vars[idx]) or row_vars[idx] <= 1e-12:
+        if idx is None or not np.isfinite(row_vars[idx]):
+            continue
+        if require_positive_variance and row_vars[idx] <= 1e-12:
             continue
         pair = (idx, cms_cls)
         if pair in seen_pairs:
@@ -207,14 +223,52 @@ def run_nearest_template_prediction(
     return out
 
 
+def resolve_pancanatlas_cache(
+    cache_json: Optional[Path],
+    fallback_caches: Optional[Sequence[Path]] = (DEFAULT_PANCAN_CACHE_PATH,),
+    logger: Optional[logging.Logger] = None,
+) -> Optional[Dict[str, List[Dict[str, Any]]]]:
+    """
+    Resolve PanCanAtlas clinical cache locally before HTTP fallback.
+    If `cache_json` is absent, reuse the first valid fallback cache file (e.g.
+    `results/full_cohort_v3/cms_stratification/pancanatlas_coadread_clinical_cache.json`)
+    and mirror it atomically to `cache_json` without any redundant HTTP call.
+    """
+    log = logger or logging.getLogger("PathoTx-CMS")
+    if cache_json is not None and Path(cache_json).is_file():
+        payload = json.loads(Path(cache_json).read_text(encoding="utf-8"))
+        if isinstance(payload, dict):
+            return payload
+
+    for candidate in fallback_caches or ():
+        if candidate is None:
+            continue
+        cand_path = Path(candidate)
+        if not cand_path.is_file():
+            continue
+        raw_text = cand_path.read_text(encoding="utf-8")
+        payload = json.loads(raw_text)
+        if not isinstance(payload, dict) or ("PATIENT" not in payload and "SAMPLE" not in payload):
+            continue
+        if cache_json is not None:
+            dst_path = Path(cache_json)
+            if not dst_path.exists() or dst_path.resolve() != cand_path.resolve():
+                _atomic_write_text(dst_path, raw_text)
+        log.info("Reused local PanCanAtlas clinical cache from %s", cand_path)
+        return payload
+
+    return None
+
+
 def fetch_pancanatlas_coad_clinical(
     patient_barcodes: Sequence[str],
     cache_json: Optional[Path] = None,
     timeout: int = 20,
+    fallback_caches: Optional[Sequence[Path]] = (DEFAULT_PANCAN_CACHE_PATH,),
 ) -> pd.DataFrame:
     """
     Fetch PanCanAtlas 2018 clinical & molecular subtype metadata for TCGA-COADREAD
-    patients via cBioPortal REST API, with optional local JSON caching and safe offline fallback.
+    patients via cBioPortal REST API, with local cache reuse and safe offline fallback.
     """
     target_patients = sorted({str(p) for p in patient_barcodes})
     empty_df = pd.DataFrame(
@@ -230,10 +284,8 @@ def fetch_pancanatlas_coad_clinical(
         }
     ).set_index("patient_barcode")
 
-    raw_payload: Optional[Dict[str, List[Dict[str, Any]]]] = None
-    if cache_json is not None and Path(cache_json).is_file():
-        raw_payload = json.loads(Path(cache_json).read_text(encoding="utf-8"))
-    else:
+    raw_payload = resolve_pancanatlas_cache(cache_json, fallback_caches=fallback_caches)
+    if raw_payload is None:
         try:
             fetched: Dict[str, List[Dict[str, Any]]] = {}
             for dt in ("PATIENT", "SAMPLE"):
@@ -243,8 +295,7 @@ def fetch_pancanatlas_coad_clinical(
                     fetched[dt] = json.loads(resp.read().decode("utf-8"))
             raw_payload = fetched
             if cache_json is not None:
-                Path(cache_json).parent.mkdir(parents=True, exist_ok=True)
-                Path(cache_json).write_text(json.dumps(fetched), encoding="utf-8")
+                _atomic_write_text(Path(cache_json), json.dumps(fetched))
         except Exception as exc:
             logging.getLogger("PathoTx-CMS").warning(
                 "Could not fetch PanCanAtlas clinical data (%s); returning NA fallback.", exc
@@ -349,21 +400,240 @@ def _safe_mannwhitney_greater(a: np.ndarray, b: np.ndarray) -> Dict[str, Any]:
     }
 
 
+def _compute_ntp_concordance_metrics(
+    obs_cms: Sequence[str],
+    pred_nearest: Sequence[str],
+    pred_called: Sequence[str],
+    classes: Sequence[str] = CMS_CLASSES,
+) -> Dict[str, Any]:
+    """
+    Compute exact 4-class confusion matrix, overall accuracy, balanced accuracy
+    (mean per-class recall), and FDR-called accuracy against observed CMS1-CMS4 calls.
+    """
+    cls_list = list(classes)
+    cls_set = set(cls_list)
+
+    obs_arr = np.asarray([str(x) for x in obs_cms], dtype=object)
+    nearest_arr = np.asarray([str(x) for x in pred_nearest], dtype=object)
+    called_arr = np.asarray([str(x) for x in pred_called], dtype=object)
+
+    obs_mask = np.isin(obs_arr, cls_list)
+    n_obs_cms14 = int(obs_mask.sum())
+    n_obs_unclassified = int(len(obs_arr) - n_obs_cms14)
+
+    cm: Dict[str, Dict[str, int]] = {
+        c_true: {c_pred: 0 for c_pred in cls_list} for c_true in cls_list
+    }
+    fdr_cm: Dict[str, Dict[str, int]] = {
+        c_true: {**{c_pred: 0 for c_pred in cls_list}, "Unclassified": 0}
+        for c_true in cls_list
+    }
+
+    if n_obs_cms14 == 0:
+        return {
+            "n_test_patients": int(len(obs_arr)),
+            "n_observed_cms1_to_4": 0,
+            "n_observed_unclassified": n_obs_unclassified,
+            "confusion_matrix": cm,
+            "fdr_confusion_matrix": fdr_cm,
+            "overall_accuracy": None,
+            "balanced_accuracy": None,
+            "fdr_called_accuracy": None,
+            "fdr_called_balanced_accuracy": None,
+            "fdr_strict_overall_accuracy": None,
+            "n_fdr_called": 0,
+            "fdr_called_fraction": 0.0,
+        }
+
+    obs_sub = obs_arr[obs_mask]
+    nearest_sub = nearest_arr[obs_mask]
+    called_sub = called_arr[obs_mask]
+
+    for yt, yn, yf in zip(obs_sub, nearest_sub, called_sub):
+        if yn in cls_set:
+            cm[str(yt)][str(yn)] += 1
+        fdr_col = str(yf) if yf in cls_set else "Unclassified"
+        fdr_cm[str(yt)][fdr_col] += 1
+
+    valid_nearest = np.isin(nearest_sub, cls_list)
+    overall_acc = float(np.mean(nearest_sub[valid_nearest] == obs_sub[valid_nearest])) if valid_nearest.any() else 0.0
+
+    recalls: List[float] = []
+    for c in cls_list:
+        c_mask = obs_sub == c
+        if c_mask.any():
+            recalls.append(float(np.mean(nearest_sub[c_mask] == c)))
+    balanced_acc = float(np.mean(recalls)) if recalls else 0.0
+
+    fdr_ok = np.isin(called_sub, cls_list)
+    n_fdr_called = int(fdr_ok.sum())
+    fdr_fraction = float(n_fdr_called / n_obs_cms14)
+    fdr_strict_acc = float(np.mean(called_sub == obs_sub))
+
+    if n_fdr_called > 0:
+        obs_fdr = obs_sub[fdr_ok]
+        pred_fdr = called_sub[fdr_ok]
+        fdr_called_acc: Optional[float] = float(np.mean(pred_fdr == obs_fdr))
+        fdr_recalls: List[float] = []
+        for c in cls_list:
+            c_fdr_mask = obs_fdr == c
+            if c_fdr_mask.any():
+                fdr_recalls.append(float(np.mean(pred_fdr[c_fdr_mask] == c)))
+        fdr_called_bacc: Optional[float] = float(np.mean(fdr_recalls)) if fdr_recalls else None
+    else:
+        fdr_called_acc = None
+        fdr_called_bacc = None
+
+    return {
+        "n_test_patients": int(len(obs_arr)),
+        "n_observed_cms1_to_4": n_obs_cms14,
+        "n_observed_unclassified": n_obs_unclassified,
+        "confusion_matrix": cm,
+        "fdr_confusion_matrix": fdr_cm,
+        "overall_accuracy": overall_acc,
+        "balanced_accuracy": balanced_acc,
+        "fdr_called_accuracy": fdr_called_acc,
+        "fdr_called_balanced_accuracy": fdr_called_bacc,
+        "fdr_strict_overall_accuracy": fdr_strict_acc,
+        "n_fdr_called": n_fdr_called,
+        "fdr_called_fraction": fdr_fraction,
+    }
+
+
+def evaluate_predicted_cms_concordance(
+    npz_path: Path,
+    patient_calls_df: pd.DataFrame,
+    templates_df: pd.DataFrame,
+    model_names: Optional[Sequence[str]] = None,
+    n_perm: int = 1000,
+    fdr_threshold: float = 0.05,
+    seed: int = 42,
+    logger: Optional[logging.Logger] = None,
+) -> Dict[str, Any]:
+    """
+    Run Nearest Template Prediction (NTP) on each model's predicted test expression
+    matrix (mapped onto overlapping CMS template genes) and evaluate concordance
+    against observed-RNA CMS1-CMS4 calls.
+    """
+    log = logger or logging.getLogger("PathoTx-CMS")
+    with np.load(Path(npz_path), allow_pickle=False) as data:
+        test_patients = [str(p) for p in data["patients"].tolist()]
+        gene_names = [str(g) for g in data["gene_names"].tolist()]
+        gene_ids = (
+            [str(g) for g in data["genes"].tolist()]
+            if "genes" in data.files
+            else list(gene_names)
+        )
+        discovered_models = [k[:-len("_preds")] for k in data.files if k.endswith("_preds")]
+        target_models = list(model_names) if model_names is not None else discovered_models
+        preds_map: Dict[str, np.ndarray] = {}
+        for m in target_models:
+            key = f"{m}_preds"
+            if key in data.files:
+                preds_map[m] = np.asarray(data[key], dtype=np.float64)
+
+    calls = patient_calls_df.copy()
+    if "patient_barcode" in calls.columns:
+        calls = calls.set_index("patient_barcode")
+    obs_cms = [
+        str(calls.loc[p, "predicted_cms"]) if p in calls.index else "Unclassified"
+        for p in test_patients
+    ]
+
+    gene_symbols = {gid: gname for gid, gname in zip(gene_ids, gene_names)}
+    concordance: Dict[str, Any] = {}
+
+    for model_name, preds in preds_map.items():
+        if not np.all(np.isfinite(preds)):
+            raise ValueError(f"Non-finite predicted values encountered for model '{model_name}' in {npz_path}")
+
+        pred_df = pd.DataFrame(preds.T, index=gene_ids, columns=test_patients)
+        struct_pairs = _match_templates_to_expression(
+            pred_df, templates_df, gene_symbols=gene_symbols, require_positive_variance=False
+        )
+        varying_pairs = _match_templates_to_expression(
+            pred_df, templates_df, gene_symbols=gene_symbols, require_positive_variance=True
+        )
+        n_overlap_genes = len({idx for idx, _ in struct_pairs})
+        n_varying_genes = len({idx for idx, _ in varying_pairs})
+        n_overlap_edges = len(struct_pairs)
+        classes_covered = {cls_name for _, cls_name in varying_pairs}
+
+        log.info(
+            "Predicted-RNA NTP [%s]: overlap_template_genes=%d (varying=%d, edges=%d), test_patients=%d",
+            model_name,
+            n_overlap_genes,
+            n_varying_genes,
+            n_overlap_edges,
+            len(test_patients),
+        )
+
+        if len(test_patients) < 2 or len(varying_pairs) < len(CMS_CLASSES) or classes_covered != set(CMS_CLASSES):
+            fallback_unclassified = ["Unclassified"] * len(test_patients)
+            metrics = _compute_ntp_concordance_metrics(obs_cms, fallback_unclassified, fallback_unclassified)
+            metrics["overall_accuracy"] = 0.0 if metrics["n_observed_cms1_to_4"] > 0 else None
+            metrics["balanced_accuracy"] = 0.0 if metrics["n_observed_cms1_to_4"] > 0 else None
+            concordance[model_name] = {
+                "status": "skipped_insufficient_variance",
+                "n_overlap_template_genes": int(n_overlap_genes),
+                "n_varying_template_genes": int(n_varying_genes),
+                "n_overlap_template_edges": int(n_overlap_edges),
+                **metrics,
+                "predicted_cms_counts": {"Unclassified": int(len(test_patients))},
+                "nearest_cms_counts": {},
+            }
+            continue
+
+        pred_ntp_df = run_nearest_template_prediction(
+            pred_df,
+            templates_df,
+            n_perm=n_perm,
+            fdr_threshold=fdr_threshold,
+            seed=seed,
+            gene_symbols=gene_symbols,
+        )
+        pred_nearest = [str(pred_ntp_df.loc[p, "nearest_cms"]) for p in test_patients]
+        pred_called = [str(pred_ntp_df.loc[p, "predicted_cms"]) for p in test_patients]
+
+        metrics = _compute_ntp_concordance_metrics(obs_cms, pred_nearest, pred_called)
+        pred_counts = {str(k): int(v) for k, v in pd.Series(pred_called).value_counts().to_dict().items()}
+        nearest_counts = {str(k): int(v) for k, v in pd.Series(pred_nearest).value_counts().to_dict().items()}
+        concordance[model_name] = {
+            "status": "ok",
+            "n_overlap_template_genes": int(n_overlap_genes),
+            "n_varying_template_genes": int(n_varying_genes),
+            "n_overlap_template_edges": int(n_overlap_edges),
+            **metrics,
+            "predicted_cms_counts": pred_counts,
+            "nearest_cms_counts": nearest_counts,
+        }
+
+    return concordance
+
+
 def evaluate_test_predictions_by_cms(
     npz_path: Path,
     patient_calls_df: pd.DataFrame,
-    model_names: Sequence[str] = ("edge_aware_transformer", "ridge_cv_tuned"),
+    model_names: Optional[Sequence[str]] = None,
+    templates_df: Optional[pd.DataFrame] = None,
+    n_perm: int = 1000,
+    fdr_threshold: float = 0.05,
+    seed: int = 42,
+    logger: Optional[logging.Logger] = None,
 ) -> Dict[str, Any]:
     """
-    Evaluate held-out Cohort v3 test predictions stratified by CMS1-CMS4 classes
-    and verify biological concordance of CMS1 (immune) vs CMS4 (stromal) composites.
+    Evaluate held-out test predictions stratified by CMS1-CMS4 classes, verify
+    biological concordance of CMS1 (immune) vs CMS4 (stromal) composites, and
+    optionally run predicted-transcriptome NTP concordance against observed CMS calls.
     """
     with np.load(Path(npz_path), allow_pickle=False) as data:
         test_patients = [str(p) for p in data["patients"].tolist()]
         gene_names = [str(g) for g in data["gene_names"].tolist()]
         targets = np.asarray(data["targets"], dtype=np.float64)
+        discovered_models = [k[:-len("_preds")] for k in data.files if k.endswith("_preds")]
+        target_models = list(model_names) if model_names is not None else discovered_models
         preds_map: Dict[str, np.ndarray] = {}
-        for m in model_names:
+        for m in target_models:
             key = f"{m}_preds"
             if key in data.files:
                 preds_map[m] = np.asarray(data[key], dtype=np.float64)
@@ -442,7 +712,7 @@ def evaluate_test_predictions_by_cms(
                 "stroma_cms4_gt_cms1": _safe_mannwhitney_greater(pred_stroma[cms4_mask], pred_stroma[cms1_mask]),
             }
 
-    return {
+    summary_out: Dict[str, Any] = {
         "n_cohort_patients": int(len(calls)),
         "n_test_patients": int(len(test_patients)),
         "cohort_cms_counts": {str(k): int(v) for k, v in all_cms_counts.items()},
@@ -452,6 +722,18 @@ def evaluate_test_predictions_by_cms(
         "per_model_test_metrics_by_cms": per_model_cms_metrics,
         "cms1_vs_cms4_signatures_test": cms1_vs_cms4_signatures,
     }
+    if templates_df is not None:
+        summary_out["predicted_cms_ntp_concordance"] = evaluate_predicted_cms_concordance(
+            npz_path=npz_path,
+            patient_calls_df=calls,
+            templates_df=templates_df,
+            model_names=target_models,
+            n_perm=n_perm,
+            fdr_threshold=fdr_threshold,
+            seed=seed,
+            logger=logger,
+        )
+    return summary_out
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -474,6 +756,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "--out-dir",
         type=Path,
         default=PROJECT_ROOT / "results/full_cohort_v3/cms_stratification",
+    )
+    parser.add_argument(
+        "--pancan-cache",
+        type=Path,
+        default=None,
+        help="Optional local PanCanAtlas clinical JSON cache (reuses v3 cache if present before HTTP).",
     )
     parser.add_argument("--n-perm", type=int, default=1000)
     parser.add_argument("--fdr-threshold", type=float, default=0.05)
@@ -508,17 +796,34 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for pid in json.loads(split_file.read_text(encoding="utf-8")):
                 split_map[str(pid)] = split_name
 
+    fallback_caches: List[Path] = []
+    if args.pancan_cache is not None:
+        fallback_caches.append(args.pancan_cache)
+    fallback_caches.append(DEFAULT_PANCAN_CACHE_PATH)
+
     pancan_df = fetch_pancanatlas_coad_clinical(
         list(ntp_df.index),
         cache_json=args.out_dir / "pancanatlas_coadread_clinical_cache.json",
+        fallback_caches=fallback_caches,
     )
     merged = ntp_df.join(pancan_df, how="left")
     merged["split"] = [split_map.get(pid, "unknown") for pid in merged.index]
 
     calls_csv = args.out_dir / "coad_patient_molecular_calls.csv"
-    merged.to_csv(calls_csv, index=True)
+    tmp_calls_csv = calls_csv.with_name(f".{calls_csv.name}.tmp.{os.getpid()}")
+    merged.to_csv(tmp_calls_csv, index=True)
+    os.replace(tmp_calls_csv, calls_csv)
 
-    summary = evaluate_test_predictions_by_cms(args.npz_path, merged)
+    summary = evaluate_test_predictions_by_cms(
+        args.npz_path,
+        merged,
+        templates_df=templates_df,
+        n_perm=args.n_perm,
+        fdr_threshold=args.fdr_threshold,
+        seed=args.seed,
+        logger=logger,
+    )
+    summary["n_slides_matched"] = int(sum(len(r.get("h5_paths", [])) for r in patient_to_record.values()))
     summary["fdr_threshold"] = float(args.fdr_threshold)
     summary["n_perm"] = int(args.n_perm)
     summary["seed"] = int(args.seed)
@@ -528,10 +833,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         summary["calls_csv"] = calls_csv.name
 
     summary_json = args.out_dir / "coad_cms_stratification_summary.json"
-    summary_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    _atomic_write_text(summary_json, json.dumps(summary, indent=2) + "\n")
 
     logger.info("Cohort CMS counts: %s", summary["cohort_cms_counts"])
     logger.info("CMS vs MSI status: %s", summary["cms_vs_msi_status"])
+    for m_name, conc in summary.get("predicted_cms_ntp_concordance", {}).items():
+        if conc.get("status") == "ok":
+            logger.info(
+                "Predicted CMS NTP [%s]: acc=%.3f, balanced_acc=%.3f, fdr_acc=%s (%d/%d FDR-called, %d overlap genes)",
+                m_name,
+                conc["overall_accuracy"],
+                conc["balanced_accuracy"],
+                f"{conc['fdr_called_accuracy']:.3f}" if conc["fdr_called_accuracy"] is not None else "NA",
+                conc["n_fdr_called"],
+                conc["n_observed_cms1_to_4"],
+                conc["n_overlap_template_genes"],
+            )
     logger.info("Saved CMS summary to %s", summary_json)
     return 0
 

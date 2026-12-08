@@ -1,0 +1,58 @@
+{
+  "luad_frozen": {
+    "phikon_feat_dir": "pathotx_multitissue/luad/features_frozen/phikon/slide_features",
+    "wsi_dir": "pathotx_multitissue/luad/wsi_frozen",
+    "out_feat_dir": "pathotx_multitissue/luad/features_frozen/dinov2/slide_features",
+    "backbone": "facebook/dinov2-base",
+    "feature_dim": 768,
+    "total_slides": 200,
+    "newly_extracted": 200,
+    "cached": 0,
+    "failed_count": 0,
+    "failed_slides": [],
+    "median_patches": 570.5,
+    "elapsed_seconds": 1597.04
+  },
+  "luad_ffpe": {
+    "phikon_feat_dir": "pathotx_multitissue/luad/features_ffpe/phikon/slide_features",
+    "wsi_dir": "pathotx_multitissue/luad/wsi_ffpe",
+    "out_feat_dir": "pathotx_multitissue/luad/features_ffpe/dinov2/slide_features",
+    "backbone": "facebook/dinov2-base",
+    "feature_dim": 768,
+    "total_slides": 199,
+    "newly_extracted": 199,
+    "cached": 0,
+    "failed_count": 0,
+    "failed_slides": [],
+    "median_patches": 1021.0,
+    "elapsed_seconds": 3616.79
+  },
+  "brca_frozen": {
+    "phikon_feat_dir": "pathotx_multitissue/brca/features_frozen/phikon/slide_features",
+    "wsi_dir": "pathotx_multitissue/brca/wsi_frozen",
+    "out_feat_dir": "pathotx_multitissue/brca/features_frozen/dinov2/slide_features",
+    "backbone": "facebook/dinov2-base",
+    "feature_dim": 768,
+    "total_slides": 200,
+    "newly_extracted": 200,
+    "cached": 0,
+    "failed_count": 0,
+    "failed_slides": [],
+    "median_patches": 563.5,
+    "elapsed_seconds": 1556.45
+  },
+  "brca_ffpe": {
+    "phikon_feat_dir": "pathotx_multitissue/brca/features_ffpe/phikon/slide_features",
+    "wsi_dir": "pathotx_multitissue/brca/wsi_ffpe",
+    "out_feat_dir": "pathotx_multitissue/brca/features_ffpe/dinov2/slide_features",
+    "backbone": "facebook/dinov2-base",
+    "feature_dim": 768,
+    "total_slides": 200,
+    "newly_extracted": 200,
+    "cached": 0,
+    "failed_count": 0,
+    "failed_slides": [],
+    "median_patches": 1019.0,
+    "elapsed_seconds": 3598.39
+  }
+}

@@ -17,12 +17,14 @@ Writes:
 """
 
 import argparse
+import gc
 import inspect
 import json
 import logging
+import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import h5py
 import matplotlib
@@ -69,6 +71,59 @@ def setup_logging() -> logging.Logger:
         format="%(asctime)s - [%(levelname)s] - %(message)s",
     )
     return logging.getLogger("PathoTx-BiologyHeatmaps")
+
+
+def _atomic_write_json(path: Path, payload: Dict[str, Any]) -> None:
+    """Write JSON payload atomically via a temporary sibling file and os.replace."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = target.with_name(f".{target.name}.tmp.{os.getpid()}")
+    tmp_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp_path, target)
+
+
+def _parse_positive_float(raw_val: Any) -> Optional[float]:
+    """Parse a finite positive float from HDF5 attribute/metadata, else None."""
+    if raw_val is None:
+        return None
+    try:
+        val = float(raw_val)
+    except (TypeError, ValueError):
+        return None
+    if not np.isfinite(val) or val <= 0.0:
+        return None
+    return val
+
+
+def resolve_slide_level0_tile_geometry(
+    h5_attrs: Mapping[str, Any],
+    tile_size: int = 512,
+) -> Dict[str, Any]:
+    """
+    Resolve true Level-0 patch box size (`tile_size_level0`), `target_mpp`, and `mpp_x`
+    from HDF5 slide attributes:
+      1. Explicit `read_size` attribute if finite > 0.
+      2. Else `round(base_tile_size * target_mpp / mpp_x)` when `target_mpp` and `mpp_x` exist (> 0).
+      3. Else fallback to `base_tile_size` (`tile_size` attr if present, else `tile_size`).
+    """
+    attr_tile = _parse_positive_float(h5_attrs.get("tile_size"))
+    base_tile = max(1, int(round(attr_tile))) if attr_tile is not None else max(1, int(tile_size))
+    mpp_x = _parse_positive_float(h5_attrs.get("mpp_x"))
+    target_mpp = _parse_positive_float(h5_attrs.get("target_mpp"))
+    read_size = _parse_positive_float(h5_attrs.get("read_size"))
+
+    if read_size is not None:
+        tile_size_level0 = max(1, int(round(read_size)))
+    elif target_mpp is not None and mpp_x is not None:
+        tile_size_level0 = max(1, int(round(float(base_tile) * target_mpp / mpp_x)))
+    else:
+        tile_size_level0 = base_tile
+
+    return {
+        "tile_size_level0": int(tile_size_level0),
+        "target_mpp": float(target_mpp) if target_mpp is not None else None,
+        "mpp_x": float(mpp_x) if mpp_x is not None else None,
+    }
 
 
 def run_biological_validation(results_dir: Path, logger: logging.Logger) -> Dict[str, Any]:
@@ -200,8 +255,7 @@ def run_biological_validation(results_dir: Path, logger: logging.Logger) -> Dict
     }
 
     summary_json_path = hyp_out_dir / "hypothesis_summary.json"
-    with open(summary_json_path, "w") as f:
-        json.dump(summary_payload, f, indent=2)
+    _atomic_write_json(summary_json_path, summary_payload)
     logger.info("Saved hypothesis validation summary JSON to %s", summary_json_path)
 
     return summary_payload
@@ -462,6 +516,7 @@ def _select_representative_test_slides(
     features_dir: Path,
     n_slides: int,
     logger: logging.Logger,
+    tile_size: int = 512,
 ) -> List[Dict[str, Any]]:
     """Select diverse representative test-set Primary Tumor diagnostic slides with valid .svs and .h5 files."""
     patients = test_npz["patients"].astype(str).tolist()
@@ -509,12 +564,15 @@ def _select_representative_test_slides(
         for stem in candidates:
             svs_path = wsi_dir / f"{stem}.svs"
             h5_path = features_dir / f"{stem}.h5"
+            if not h5_path.exists() and (features_dir / "slide_features").is_dir():
+                h5_path = features_dir / "slide_features" / f"{stem}.h5"
             if not (svs_path.exists() and h5_path.exists()):
                 continue
             try:
                 with h5py.File(h5_path, "r") as hf:
                     n_p = int(hf["features"].shape[0])
                     has_coords = "coordinates" in hf or "coords" in hf
+                    geom = resolve_slide_level0_tile_geometry(hf.attrs, tile_size=tile_size)
                 if not has_coords or n_p < 50:
                     continue
                 if n_p > best_n_patches:
@@ -527,6 +585,9 @@ def _select_representative_test_slides(
                         "h5_path": str(h5_path),
                         "n_patches": n_p,
                         "patient_slide_count": int(patient_slide_count),
+                        "tile_size_level0": geom["tile_size_level0"],
+                        "target_mpp": geom["target_mpp"],
+                        "mpp_x": geom["mpp_x"],
                     }
             except Exception:
                 continue
@@ -704,8 +765,26 @@ def _render_attention_triptych(
     slide_only_preds_np: Optional[np.ndarray] = None,
     patient_npz_preds_np: Optional[np.ndarray] = None,
     target_gene: Optional[str] = None,
+    tile_size_level0: Optional[int] = None,
+    target_mpp: Optional[float] = None,
+    mpp_x: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Render [Raw H&E Thumbnail | Spatial Attention/Attribution Heatmap | Blended Overlay] PNG and return metadata."""
+    effective_tile_size = max(
+        1,
+        int(
+            tile_size_level0
+            if tile_size_level0 is not None
+            else slide_info.get("tile_size_level0", tile_size)
+        ),
+    )
+    eff_target_mpp = _parse_positive_float(
+        target_mpp if target_mpp is not None else slide_info.get("target_mpp")
+    )
+    eff_mpp_x = _parse_positive_float(
+        mpp_x if mpp_x is not None else slide_info.get("mpp_x")
+    )
+
     slide = openslide.OpenSlide(slide_info["svs_path"])
     try:
         w0, h0 = slide.dimensions
@@ -724,7 +803,7 @@ def _render_attention_triptych(
         attn_weights=attn_weights,
         w0=w0,
         h0=h0,
-        tile_size=tile_size,
+        tile_size=effective_tile_size,
     )
 
     cmap = plt.get_cmap("YlOrRd")
@@ -751,7 +830,8 @@ def _render_attention_triptych(
             "patch_idx": int(p_idx),
             "x": int(coords_np[p_idx, 0]),
             "y": int(coords_np[p_idx, 1]),
-            "tile_size": int(tile_size),
+            "tile_size": int(effective_tile_size),
+            "tile_size_level0": int(effective_tile_size),
             "attention_weight": float(attn_weights[p_idx]),
         })
 
@@ -783,13 +863,27 @@ def _render_attention_triptych(
     for g_sym in display_genes:
         g_idx = gene_to_idx.get(str(g_sym).upper())
         if g_idx is not None and g_idx < len(preds_np) and g_idx < len(targets_np):
+            slide_pred_val = (
+                float(effective_slide_preds[g_idx])
+                if g_idx < len(effective_slide_preds)
+                else float(preds_np[g_idx])
+            )
+            bag_pred_val = (
+                float(effective_patient_preds[g_idx])
+                if effective_patient_preds is not None and g_idx < len(effective_patient_preds)
+                else None
+            )
+            true_val = float(targets_np[g_idx])
             entry: Dict[str, Any] = {
-                "true_expr": float(targets_np[g_idx]),
-                "pred_expr": float(effective_slide_preds[g_idx]) if g_idx < len(effective_slide_preds) else float(preds_np[g_idx]),
-                "slide_only_pred_expr": float(effective_slide_preds[g_idx]) if g_idx < len(effective_slide_preds) else float(preds_np[g_idx]),
+                "true_expr": true_val,
+                "true_expression": true_val,
+                "pred_expr": slide_pred_val,
+                "slide_only_pred_expr": slide_pred_val,
+                "slide_pred_expression": slide_pred_val,
+                "patient_bag_pred_expression": bag_pred_val,
             }
-            if effective_patient_preds is not None and g_idx < len(effective_patient_preds):
-                entry["patient_multi_slide_npz_pred_expr"] = float(effective_patient_preds[g_idx])
+            if bag_pred_val is not None:
+                entry["patient_multi_slide_npz_pred_expr"] = bag_pred_val
             key_genes_summary[g_sym] = entry
 
     if target_gene:
@@ -834,8 +928,8 @@ def _render_attention_triptych(
     for tp in top_patches[:3]:
         rx = tp["x"] * scale_x
         ry = tp["y"] * scale_y
-        rw = max(8.0, tile_size * scale_x)
-        rh = max(8.0, tile_size * scale_y)
+        rw = max(8.0, effective_tile_size * scale_x)
+        rh = max(8.0, effective_tile_size * scale_y)
         rect = mpatches.Rectangle(
             (rx, ry), rw, rh,
             linewidth=1.8, edgecolor="#00F5D4", facecolor="none", linestyle="--",
@@ -893,7 +987,7 @@ def _render_attention_triptych(
         png_relpath = out_png_path.name
 
     entropy = float(-np.sum(attn_weights * np.log(attn_weights + 1e-12)))
-    return {
+    meta_out: Dict[str, Any] = {
         "slide_id": slide_info["slide_id"],
         "patient_barcode": slide_info["patient_barcode"],
         "patient_slide_count": patient_slide_count,
@@ -906,6 +1000,9 @@ def _render_attention_triptych(
         "png_relpath": png_relpath,
         "n_patches": int(len(coords_np)),
         "wsi_dimensions": [int(w0), int(h0)],
+        "tile_size_level0": int(effective_tile_size),
+        "target_mpp": eff_target_mpp,
+        "mpp_x": eff_mpp_x,
         "attention_stats": {
             "min": float(attn_weights.min()),
             "max": float(attn_weights.max()),
@@ -922,6 +1019,21 @@ def _render_attention_triptych(
         "patch_y": [int(v) for v in coords_np[:, 1]],
         "patch_attn": [round(float(v), 7) for v in attn_weights],
     }
+    if target_gene:
+        tg_idx = gene_to_idx.get(str(target_gene).upper())
+        if tg_idx is not None and tg_idx < len(targets_np):
+            meta_out["true_expression"] = float(targets_np[tg_idx])
+            meta_out["slide_pred_expression"] = (
+                float(effective_slide_preds[tg_idx])
+                if tg_idx < len(effective_slide_preds)
+                else float(preds_np[tg_idx])
+            )
+            meta_out["patient_bag_pred_expression"] = (
+                float(effective_patient_preds[tg_idx])
+                if effective_patient_preds is not None and tg_idx < len(effective_patient_preds)
+                else None
+            )
+    return meta_out
 
 
 def generate_wsi_attention_heatmaps(
@@ -953,13 +1065,23 @@ def generate_wsi_attention_heatmaps(
         features_dir=features_dir,
         n_slides=n_slides,
         logger=logger,
+        tile_size=tile_size,
     )
     if not selected_slides:
         raise RuntimeError("Could not find any test-set slides with both .svs and .h5 files.")
 
     logger.info("Selected %d test slides for WSI attention visualization:", len(selected_slides))
     for s in selected_slides:
-        logger.info("  - %s (%s, %d patches): %s", s["patient_barcode"], s["slide_id"], s["n_patches"], s.get("selection_rationale"))
+        logger.info(
+            "  - %s (%s, %d patches, tile_size_level0=%s, mpp_x=%s, target_mpp=%s): %s",
+            s["patient_barcode"],
+            s["slide_id"],
+            s["n_patches"],
+            s.get("tile_size_level0", tile_size),
+            s.get("mpp_x"),
+            s.get("target_mpp"),
+            s.get("selection_rationale"),
+        )
 
     ckpt_dir = results_dir / "checkpoints"
     candidate_models = [
@@ -979,7 +1101,7 @@ def generate_wsi_attention_heatmaps(
             reverse=True,
         )
 
-    loaded_models: List[Tuple[str, torch.nn.Module, Optional[np.ndarray], Optional[np.ndarray]]] = []
+    loaded_models: List[Tuple[str, Optional[torch.nn.Module], Optional[np.ndarray], Optional[np.ndarray]]] = []
     for m_name in candidate_models:
         ckpt_path = ckpt_dir / f"{m_name}.pt"
         loaded = _load_attention_checkpoint(ckpt_path, m_name, device)
@@ -993,97 +1115,127 @@ def generate_wsi_attention_heatmaps(
         if probe is not None:
             loaded_models.append((m_name, model, f_mean, f_std))
             logger.info("Loaded attention checkpoint: %s", ckpt_path)
+        else:
+            del model
 
     if not loaded_models:
         raise RuntimeError(f"No attention-capable checkpoints found in {ckpt_dir}")
 
     slide_records: List[Dict[str, Any]] = []
     gene_specific_records: List[Dict[str, Any]] = []
+    models_generated = [m[0] for m in loaded_models]
     primary_model, primary_model_obj, primary_f_mean, primary_f_std = loaded_models[0]
 
-    for m_name, model, f_mean, f_std in loaded_models:
-        test_preds_key = f"{m_name}_preds"
-        npz_preds_all = np.asarray(test_npz[test_preds_key], dtype=float) if test_preds_key in test_npz else None
-
-        for s_info in selected_slides:
-            with h5py.File(s_info["h5_path"], "r") as hf:
-                feats_np = hf["features"][:]
-                coords_np = hf["coordinates"][:] if "coordinates" in hf else hf["coords"][:]
-
-            res = _infer_slide_with_attention(model, m_name, feats_np, coords_np, f_mean, f_std, device, tile_size=tile_size)
-            if res is None:
+    try:
+        for m_idx, (m_name, model, f_mean, f_std) in enumerate(loaded_models):
+            if model is None:
                 continue
-            slide_preds_np, attn_np = res
+            test_preds_key = f"{m_name}_preds"
+            npz_preds_all = np.asarray(test_npz[test_preds_key], dtype=float) if test_preds_key in test_npz else None
 
-            p_idx = s_info["patient_idx"]
-            targets_patient = targets_all[p_idx]
-            patient_npz_preds = npz_preds_all[p_idx] if npz_preds_all is not None else None
-            preds_to_show = patient_npz_preds if patient_npz_preds is not None else slide_preds_np
+            for s_info in selected_slides:
+                with h5py.File(s_info["h5_path"], "r") as hf:
+                    feats_np = hf["features"][:]
+                    coords_np = hf["coordinates"][:] if "coordinates" in hf else hf["coords"][:]
+                    geom = resolve_slide_level0_tile_geometry(hf.attrs, tile_size=tile_size)
 
-            out_png = heatmap_dir / f"{s_info['slide_id']}__{m_name}_attention.png"
-            meta = _render_attention_triptych(
-                slide_info=s_info,
-                attn_weights=attn_np,
-                coords_np=coords_np,
-                preds_np=preds_to_show,
-                targets_np=targets_patient,
-                gene_names=gene_names,
-                model_name=m_name,
-                tile_size=tile_size,
-                out_png_path=out_png,
-                slide_only_preds_np=slide_preds_np,
-                patient_npz_preds_np=patient_npz_preds,
-                target_gene=None,
-            )
-            meta["slide_only_pred_cd8a"] = (
-                float(slide_preds_np[gene_to_idx["CD8A"]]) if "CD8A" in gene_to_idx else None
-            )
-            slide_records.append(meta)
-            logger.info("  Saved global bag attention overlay PNG: %s", out_png.name)
+                res = _infer_slide_with_attention(model, m_name, feats_np, coords_np, f_mean, f_std, device, tile_size=tile_size)
+                if res is None:
+                    continue
+                slide_preds_np, attn_np = res
 
-            # Render gene-specific Input*Grad attribution triptychs on the primary top-ranked model
+                p_idx = s_info["patient_idx"]
+                targets_patient = targets_all[p_idx]
+                patient_npz_preds = npz_preds_all[p_idx] if npz_preds_all is not None else None
+                preds_to_show = patient_npz_preds if patient_npz_preds is not None else slide_preds_np
+
+                out_png = heatmap_dir / f"{s_info['slide_id']}__{m_name}_attention.png"
+                meta = _render_attention_triptych(
+                    slide_info=s_info,
+                    attn_weights=attn_np,
+                    coords_np=coords_np,
+                    preds_np=preds_to_show,
+                    targets_np=targets_patient,
+                    gene_names=gene_names,
+                    model_name=m_name,
+                    tile_size=geom["tile_size_level0"],
+                    out_png_path=out_png,
+                    slide_only_preds_np=slide_preds_np,
+                    patient_npz_preds_np=patient_npz_preds,
+                    target_gene=None,
+                    tile_size_level0=geom["tile_size_level0"],
+                    target_mpp=geom["target_mpp"],
+                    mpp_x=geom["mpp_x"],
+                )
+                meta["slide_only_pred_cd8a"] = (
+                    float(slide_preds_np[gene_to_idx["CD8A"]]) if "CD8A" in gene_to_idx else None
+                )
+                slide_records.append(meta)
+                logger.info("  Saved global bag attention overlay PNG: %s", out_png.name)
+
+                # Render gene-specific Input*Grad attribution triptychs on the primary top-ranked model
+                if m_name == primary_model and primary_model_obj is not None:
+                    x_std = _standardize_features_np(feats_np, primary_f_mean, primary_f_std)
+                    feats_t = torch.tensor(x_std, dtype=torch.float32, device=device)
+                    coords_t = torch.tensor(coords_np.astype(np.float32), dtype=torch.float32, device=device)
+                    slide_ids_t = torch.zeros(feats_t.size(0), dtype=torch.long, device=device)
+
+                    try:
+                        for g_sym in SHOWCASE_ATTRIBUTION_GENES:
+                            g_idx = gene_to_idx.get(g_sym.upper())
+                            if g_idx is None:
+                                continue
+                            attr_np = _compute_gene_specific_attribution(
+                                model=primary_model_obj,
+                                model_name=primary_model,
+                                feats_t=feats_t,
+                                coords_t=coords_t,
+                                slide_ids_t=slide_ids_t,
+                                gene_idx=g_idx,
+                                tile_size=tile_size,
+                            )
+                            if attr_np is None:
+                                continue
+                            gene_png = heatmap_dir / f"{s_info['slide_id']}__{primary_model}__gene_{g_sym}_attribution.png"
+                            gene_meta = _render_attention_triptych(
+                                slide_info=s_info,
+                                attn_weights=attr_np,
+                                coords_np=coords_np,
+                                preds_np=preds_to_show,
+                                targets_np=targets_patient,
+                                gene_names=gene_names,
+                                model_name=primary_model,
+                                tile_size=geom["tile_size_level0"],
+                                out_png_path=gene_png,
+                                slide_only_preds_np=slide_preds_np,
+                                patient_npz_preds_np=patient_npz_preds,
+                                target_gene=g_sym,
+                                tile_size_level0=geom["tile_size_level0"],
+                                target_mpp=geom["target_mpp"],
+                                mpp_x=geom["mpp_x"],
+                            )
+                            gene_specific_records.append(gene_meta)
+                            logger.info("  Saved gene-specific Input*Grad PNG (%s): %s", g_sym, gene_png.name)
+                    finally:
+                        del feats_t, coords_t, slide_ids_t
+
+            loaded_models[m_idx] = (m_name, None, f_mean, f_std)
+            del model
             if m_name == primary_model:
-                x_std = _standardize_features_np(feats_np, primary_f_mean, primary_f_std)
-                feats_t = torch.tensor(x_std, dtype=torch.float32, device=device)
-                coords_t = torch.tensor(coords_np.astype(np.float32), dtype=torch.float32, device=device)
-                slide_ids_t = torch.zeros(feats_t.size(0), dtype=torch.long, device=device)
-
-                for g_sym in SHOWCASE_ATTRIBUTION_GENES:
-                    g_idx = gene_to_idx.get(g_sym.upper())
-                    if g_idx is None:
-                        continue
-                    attr_np = _compute_gene_specific_attribution(
-                        model=primary_model_obj,
-                        model_name=primary_model,
-                        feats_t=feats_t,
-                        coords_t=coords_t,
-                        slide_ids_t=slide_ids_t,
-                        gene_idx=g_idx,
-                        tile_size=tile_size,
-                    )
-                    if attr_np is None:
-                        continue
-                    gene_png = heatmap_dir / f"{s_info['slide_id']}__{primary_model}__gene_{g_sym}_attribution.png"
-                    gene_meta = _render_attention_triptych(
-                        slide_info=s_info,
-                        attn_weights=attr_np,
-                        coords_np=coords_np,
-                        preds_np=preds_to_show,
-                        targets_np=targets_patient,
-                        gene_names=gene_names,
-                        model_name=primary_model,
-                        tile_size=tile_size,
-                        out_png_path=gene_png,
-                        slide_only_preds_np=slide_preds_np,
-                        patient_npz_preds_np=patient_npz_preds,
-                        target_gene=g_sym,
-                    )
-                    gene_specific_records.append(gene_meta)
-                    logger.info("  Saved gene-specific Input*Grad PNG (%s): %s", g_sym, gene_png.name)
+                primary_model_obj = None
+            gc.collect()
+            if device.type == "cuda" or torch.cuda.is_available():
+                torch.cuda.empty_cache()
+    finally:
+        loaded_models.clear()
+        primary_model_obj = None
+        gc.collect()
+        if device.type == "cuda" or torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     metadata_payload = {
         "primary_model": primary_model,
-        "models_generated": [m[0] for m in loaded_models],
+        "models_generated": models_generated,
         "showcase_genes": list(SHOWCASE_ATTRIBUTION_GENES),
         "n_slides": len(selected_slides),
         "slides": slide_records,
@@ -1091,8 +1243,7 @@ def generate_wsi_attention_heatmaps(
     }
 
     meta_json_path = heatmap_dir / "attention_metadata.json"
-    with open(meta_json_path, "w") as f:
-        json.dump(metadata_payload, f, indent=2)
+    _atomic_write_json(meta_json_path, metadata_payload)
     logger.info("Saved attention metadata JSON to %s", meta_json_path)
 
     return metadata_payload
@@ -1127,16 +1278,41 @@ def rerender_heatmaps_from_metadata(
             attn_weights = np.asarray(rec["patch_attn"], dtype=np.float64)
             key_genes = rec.get("key_genes", {})
             gene_names = list(key_genes.keys())
-            targets_np = np.asarray([float(key_genes[g]["true_expr"]) for g in gene_names], dtype=np.float64)
-            slide_only_preds_np = np.asarray(
-                [float(key_genes[g].get("slide_only_pred_expr", key_genes[g]["pred_expr"])) for g in gene_names],
+            targets_np = np.asarray(
+                [float(key_genes[g].get("true_expr", key_genes[g].get("true_expression"))) for g in gene_names],
                 dtype=np.float64,
             )
-            has_patient_bag = any("patient_multi_slide_npz_pred_expr" in key_genes[g] for g in gene_names)
+            slide_only_preds_np = np.asarray(
+                [
+                    float(
+                        key_genes[g].get(
+                            "slide_only_pred_expr",
+                            key_genes[g].get("slide_pred_expression", key_genes[g]["pred_expr"]),
+                        )
+                    )
+                    for g in gene_names
+                ],
+                dtype=np.float64,
+            )
+            has_patient_bag = any(
+                (
+                    key_genes[g].get("patient_multi_slide_npz_pred_expr") is not None
+                    or key_genes[g].get("patient_bag_pred_expression") is not None
+                )
+                for g in gene_names
+            )
             patient_npz_preds_np = (
                 np.asarray(
                     [
-                        float(key_genes[g].get("patient_multi_slide_npz_pred_expr", key_genes[g]["pred_expr"]))
+                        float(
+                            key_genes[g]["patient_multi_slide_npz_pred_expr"]
+                            if key_genes[g].get("patient_multi_slide_npz_pred_expr") is not None
+                            else (
+                                key_genes[g]["patient_bag_pred_expression"]
+                                if key_genes[g].get("patient_bag_pred_expression") is not None
+                                else key_genes[g]["pred_expr"]
+                            )
+                        )
                         for g in gene_names
                     ],
                     dtype=np.float64,
@@ -1147,9 +1323,12 @@ def rerender_heatmaps_from_metadata(
             preds_np = patient_npz_preds_np if patient_npz_preds_np is not None else slide_only_preds_np
 
             rec_tile_size = int(
-                rec.get("top_patches", [{}])[0].get("tile_size", tile_size)
-                if rec.get("top_patches")
-                else tile_size
+                rec.get("tile_size_level0")
+                or (
+                    rec.get("top_patches", [{}])[0].get("tile_size", tile_size)
+                    if rec.get("top_patches")
+                    else tile_size
+                )
             )
             slide_info = {
                 "slide_id": slide_id,
@@ -1157,6 +1336,9 @@ def rerender_heatmaps_from_metadata(
                 "patient_slide_count": int(rec.get("patient_slide_count", 1)),
                 "selection_rationale": rec.get("selection_rationale", ""),
                 "svs_path": svs_path,
+                "tile_size_level0": rec_tile_size,
+                "target_mpp": rec.get("target_mpp"),
+                "mpp_x": rec.get("mpp_x"),
             }
             out_png = heatmap_dir / str(rec["png_filename"])
             _render_attention_triptych(
@@ -1172,6 +1354,9 @@ def rerender_heatmaps_from_metadata(
                 slide_only_preds_np=slide_only_preds_np,
                 patient_npz_preds_np=patient_npz_preds_np,
                 target_gene=rec.get("target_gene"),
+                tile_size_level0=rec_tile_size,
+                target_mpp=rec.get("target_mpp"),
+                mpp_x=rec.get("mpp_x"),
             )
             rendered_files.append(out_png.name)
             if logger is not None:
