@@ -151,6 +151,8 @@ data/features*/
 data/tiles*/
 results/*/linear_models/
 results/*/checkpoints/
+results/*/*_cache/
+*gene_lookup.json
 *.pkl
 *.joblib
 *.aux

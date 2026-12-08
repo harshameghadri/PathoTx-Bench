@@ -8,6 +8,7 @@ coordinates, and CUDA FP16 autocast inference.
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import gc
 import json
 import logging
 import os
@@ -274,6 +275,20 @@ def run_batched_inference(
     return np.vstack(all_batches) if all_batches else np.empty((0, extractor.feature_dim), dtype=np.float32)
 
 
+def _save_cohort_artifacts_atomic(
+    out_path: Path,
+    mean_slide_features: List[np.ndarray],
+    slide_metadata_list: List[dict],
+) -> None:
+    tmp_npy = out_path / "cohort_mean_features.tmp.npy"
+    np.save(tmp_npy, np.array(mean_slide_features, dtype=np.float32))
+    os.replace(tmp_npy, out_path / "cohort_mean_features.npy")
+
+    tmp_csv = out_path / "cohort_features_metadata.tmp.csv"
+    pd.DataFrame(slide_metadata_list).to_csv(tmp_csv, index=False)
+    os.replace(tmp_csv, out_path / "cohort_features_metadata.csv")
+
+
 def extract_features_for_slides(
     wsi_dir: Path,
     out_dir: Path,
@@ -454,22 +469,25 @@ def extract_features_for_slides(
                 )
 
             if processed_count % 20 == 0:
-                np.save(out_path / "cohort_mean_features.npy", np.array(mean_slide_features, dtype=np.float32))
-                pd.DataFrame(slide_metadata_list).to_csv(out_path / "cohort_features_metadata.csv", index=False)
+                _save_cohort_artifacts_atomic(out_path, mean_slide_features, slide_metadata_list)
 
         except Exception as e:
             logger.error(f"[{idx}/{len(wsi_files)}] Error processing slide {slide_name}: {e}")
             continue
 
     if mean_slide_features:
-        np.save(out_path / "cohort_mean_features.npy", np.array(mean_slide_features, dtype=np.float32))
-        pd.DataFrame(slide_metadata_list).to_csv(out_path / "cohort_features_metadata.csv", index=False)
+        _save_cohort_artifacts_atomic(out_path, mean_slide_features, slide_metadata_list)
         logger.info("=" * 55)
         logger.info(f"Feature extraction complete ({extractor.model_id})!")
         logger.info(f"   Successfully extracted: {processed_count}/{len(wsi_files)} slides")
         logger.info(f"   Total elapsed time: {(time.time() - start_total_time) / 60:.2f} minutes")
         logger.info(f"   Saved feature bags to: {slide_feat_dir}")
         logger.info("=" * 55)
+
+    del extractor
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
     return slide_metadata_list
 

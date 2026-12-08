@@ -8,12 +8,13 @@ evaluation directly from scripts/run_full_cohort_training.py (Single Source of T
 """
 
 import argparse
+import gc
 import json
 import logging
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -46,6 +47,7 @@ from scripts.run_full_cohort_training import (
 )
 from src.models.loss_functions import HybridMSEPearsonLoss
 from src.models.spatial_graph_models import EdgeAwareSpatialTransformer, PatchGCNRegressor
+from src.stats_eval import compute_calibration_metrics
 from src.utils import set_random_seeds
 
 ALL_DEEP_MODELS = [
@@ -88,6 +90,7 @@ def train_deep_model_with_history(
     lr: float = 3e-4,
     weight_decay: float = 1e-3,
     model_name: str = "Model",
+    cosine_t_max: Optional[int] = None,
 ) -> Tuple[nn.Module, Dict, List[Dict], Dict[str, torch.Tensor]]:
     """
     Train model for `epochs` with HybridMSEPearsonLoss, logging per-epoch train/val
@@ -96,11 +99,13 @@ def train_deep_model_with_history(
     model = model.to(device)
     optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     criterion = HybridMSEPearsonLoss(lambda_mse=0.25, lambda_corr=0.75)
-    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs), eta_min=1e-6)
+    t_max = max(1, int(cosine_t_max) if cosine_t_max is not None else int(epochs))
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=t_max, eta_min=1e-6)
     use_ckpt = isinstance(model, (EdgeAwareSpatialTransformer, PatchGCNRegressor))
 
     best_val_median_r = -float("inf")
-    best_val_loss = float("inf")
+    best_val_loss_at_best_epoch = float("inf")
+    min_val_loss = float("inf")
     best_epoch = 0
     best_state: Dict[str, torch.Tensor] = {}
     history: List[Dict] = []
@@ -139,10 +144,11 @@ def train_deep_model_with_history(
             )
         avg_train = float(np.mean(train_losses)) if train_losses else 0.0
 
+        min_val_loss = min(min_val_loss, val_loss)
         is_best = val_median_r > best_val_median_r
         if is_best:
             best_val_median_r = val_median_r
-            best_val_loss = val_loss
+            best_val_loss_at_best_epoch = val_loss
             best_epoch = epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
@@ -172,9 +178,11 @@ def train_deep_model_with_history(
     elapsed = time.time() - start_time
     meta = {
         "epoch_budget": int(epochs),
+        "cosine_t_max": int(t_max),
         "best_epoch": int(best_epoch),
         "best_val_median_r": float(best_val_median_r),
-        "best_val_loss": float(best_val_loss),
+        "best_val_loss": float(min_val_loss),
+        "best_val_loss_at_best_epoch": float(best_val_loss_at_best_epoch),
         "final_val_median_r": float(history[-1]["val_median_r"]) if history else 0.0,
         "final_val_loss": float(history[-1]["val_loss"]) if history else 0.0,
         "training_seconds": round(elapsed, 2),
@@ -211,6 +219,13 @@ def main():
     parser.add_argument("--weight-decay", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument(
+        "--cosine-t-max",
+        type=int,
+        default=None,
+        help="Optional shared CosineAnnealingLR T_max across all epoch budgets (e.g., 200)",
+    )
+    parser.add_argument("--no-resume", action="store_true", help="Re-run even if run outputs already exist")
     parser.add_argument("--max-patients", type=int, default=None, help="Optional patient cap for smoke tests")
     args = parser.parse_args()
 
@@ -298,16 +313,31 @@ def main():
         train_dataset,
         batch_size=args.batch_size,
         shuffle=True,
-        drop_last=(len(train_dataset) > args.batch_size),
+        drop_last=(len(train_dataset) > args.batch_size and len(train_dataset) % args.batch_size == 1),
         collate_fn=collate_bag,
     )
     val_loader = DataLoader(val_dataset, batch_size=args.batch_size, shuffle=False, collate_fn=collate_bag)
     test_loader = DataLoader(test_dataset, batch_size=args.batch_size, shuffle=False, collate_fn=collate_bag)
 
+    summary_path = out_dir / "epoch_ablation_summary.json"
+    curves_path = out_dir / "epoch_curves.csv"
     all_curves: List[Dict] = []
+    existing_runs: Dict[str, Dict] = {}
+    if not args.no_resume and summary_path.is_file():
+        try:
+            existing_runs = json.loads(summary_path.read_text(encoding="utf-8")).get("runs", {})
+        except Exception:
+            existing_runs = {}
+    if not args.no_resume and curves_path.is_file():
+        try:
+            all_curves = pd.read_csv(curves_path).to_dict(orient="records")
+        except Exception:
+            all_curves = []
+
     summary: Dict = {
         "experiment": "epoch_ablation_v3",
         "budgets": [int(b) for b in args.budgets],
+        "cosine_t_max": int(args.cosine_t_max) if args.cosine_t_max is not None else None,
         "models": list(args.models),
         "n_patients": len(cohort_patients),
         "split_counts": {"train": len(train_records), "val": len(val_records), "test": len(test_records)},
@@ -316,12 +346,17 @@ def main():
         "weight_decay": args.weight_decay,
         "batch_size": args.batch_size,
         "seed": args.seed,
-        "runs": {},
+        "runs": dict(existing_runs),
     }
 
     for budget in args.budgets:
         for model_name in args.models:
             run_key = f"{model_name}_ep{budget}"
+            eval_csv_path = evals_dir / f"{run_key}_gene_evaluations.csv"
+            if not args.no_resume and eval_csv_path.is_file() and run_key in summary["runs"]:
+                logger.info(f"\n=== Skipping completed {run_key} (resumed) ===")
+                continue
+
             logger.info(f"\n=== Running {run_key} ===")
             set_random_seeds(args.seed)
             train_dataset.rng = np.random.default_rng(args.seed)
@@ -340,6 +375,7 @@ def main():
                 lr=args.lr,
                 weight_decay=args.weight_decay,
                 model_name=model_name,
+                cosine_t_max=args.cosine_t_max,
             )
 
             # Best-val checkpoint evaluation on held-out test split
@@ -347,8 +383,9 @@ def main():
             df_eval = evaluate_model_predictions(
                 best_preds_np, targets_np, target_genes, target_gene_names, target_gene_types
             )
-            _atomic_write_csv(evals_dir / f"{run_key}_gene_evaluations.csv", df_eval)
+            _atomic_write_csv(eval_csv_path, df_eval)
             best_summary = summarize_eval_df(df_eval)
+            calib = compute_calibration_metrics(best_preds_np, targets_np)
 
             # Final-epoch (un-reverted) test evaluation to quantify late-epoch overfitting
             trained_model.load_state_dict(final_state)
@@ -365,13 +402,22 @@ def main():
                 "best_ckpt_test_median_rho": best_summary["median_spearman_rho"],
                 "best_ckpt_test_fdr05": best_summary["significant_genes_fdr05"],
                 "best_ckpt_test_mean_mse": best_summary["mean_mse"],
+                "best_ckpt_test_median_mse": calib["median_mse"],
+                "best_ckpt_test_mean_r2": calib["mean_r2"],
+                "best_ckpt_test_median_r2": calib["median_r2"],
+                "best_ckpt_test_pct_r2_gt_0": calib["pct_r2_gt_0"],
+                "best_ckpt_test_median_ols_slope": calib["median_ols_slope"],
                 "final_epoch_test_median_r": float(final_df_eval["pearson_r"].median()),
                 "final_epoch_test_fdr05": int((final_df_eval["spearman_q"] < 0.05).sum()),
             }
 
+            all_curves = [
+                c for c in all_curves
+                if not (str(c.get("model")) == model_name and int(c.get("epoch_budget", -1)) == int(budget))
+            ]
             all_curves.extend(history)
-            _atomic_write_csv(out_dir / "epoch_curves.csv", pd.DataFrame(all_curves))
-            _atomic_write_json(out_dir / "epoch_ablation_summary.json", summary)
+            _atomic_write_csv(curves_path, pd.DataFrame(all_curves))
+            _atomic_write_json(summary_path, summary)
 
             logger.info(
                 f"[{run_key}] Best Ep={train_meta['best_epoch']}/{budget} | "
@@ -382,6 +428,7 @@ def main():
             )
 
             del trained_model, model, final_state
+            gc.collect()
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
 
