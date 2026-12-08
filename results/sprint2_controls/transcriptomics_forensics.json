@@ -1,0 +1,704 @@
+{
+  "panel_composition": {
+    "n_evaluated": 1000,
+    "n_pure_top_n_overlap": 949,
+    "n_curated_panel_total": 65,
+    "n_curated_panel_natural_in_top_n": 14,
+    "n_curated_panel_forced_only": 51,
+    "n_core_23_natural_in_top_n": 7,
+    "core_23_natural_symbols": [
+      "ACTA2",
+      "CD163",
+      "CD8A",
+      "COL1A1",
+      "FAP",
+      "IGKC",
+      "PTPRC"
+    ]
+  },
+  "ridge_pure_top_n": {
+    "mean_pearson_r": 0.3164739102835301,
+    "median_pearson_r": 0.30432747304439545,
+    "mean_spearman_rho": 0.31738651527441986,
+    "median_spearman_rho": 0.3072872014696877,
+    "significant_genes_fdr05": 652,
+    "significant_genes_pearson_fdr05": 642,
+    "mean_r2": 0.07248476250630335,
+    "median_r2": 0.062437939310848345,
+    "pct_r2_gt_0": 70.8,
+    "mean_mse": 2.2075557678215976,
+    "median_mse": 1.7851315442821827,
+    "median_ols_slope": 0.8503361015209343,
+    "mean_ols_slope": 0.8637761431700977
+  },
+  "subset_breakdown_v4": {
+    "all_evaluated": {
+      "n_genes": 1000,
+      "models": {
+        "ridge_cv_tuned": {
+          "median_r": 0.30864269507073827,
+          "mean_r": 0.3202018458479618
+        },
+        "edge_aware_transformer": {
+          "median_r": 0.36414980586569745,
+          "mean_r": 0.35250192563241195
+        },
+        "gated_attention_mil": {
+          "median_r": 0.3296650029496657,
+          "mean_r": 0.3284379277039812
+        },
+        "patch_gcn_network": {
+          "median_r": 0.37467803745028305,
+          "mean_r": 0.35630711586793407
+        }
+      }
+    },
+    "non_panel_fill": {
+      "n_genes": 935,
+      "models": {
+        "ridge_cv_tuned": {
+          "median_r": 0.30019629662259756,
+          "mean_r": 0.3138547579443312
+        },
+        "edge_aware_transformer": {
+          "median_r": 0.36187384864728805,
+          "mean_r": 0.34922755128168015
+        },
+        "gated_attention_mil": {
+          "median_r": 0.3234609662999461,
+          "mean_r": 0.3238818487671548
+        },
+        "patch_gcn_network": {
+          "median_r": 0.367590279224272,
+          "mean_r": 0.35252652633554055
+        }
+      }
+    },
+    "curated_panel_all": {
+      "n_genes": 65,
+      "models": {
+        "ridge_cv_tuned": {
+          "median_r": 0.42180753309830965,
+          "mean_r": 0.41150226415403157
+        },
+        "edge_aware_transformer": {
+          "median_r": 0.4219448275166863,
+          "mean_r": 0.39960254129293843
+        },
+        "gated_attention_mil": {
+          "median_r": 0.402938443870568,
+          "mean_r": 0.3939753708721769
+        },
+        "patch_gcn_network": {
+          "median_r": 0.4499718840700081,
+          "mean_r": 0.410689442218517
+        }
+      }
+    },
+    "curated_panel_natural": {
+      "n_genes": 14,
+      "models": {
+        "ridge_cv_tuned": {
+          "median_r": 0.5394757110833219,
+          "mean_r": 0.5165127298609092
+        },
+        "edge_aware_transformer": {
+          "median_r": 0.5118180532664525,
+          "mean_r": 0.4934446362526363
+        },
+        "gated_attention_mil": {
+          "median_r": 0.5073887663645791,
+          "mean_r": 0.5152486821067795
+        },
+        "patch_gcn_network": {
+          "median_r": 0.5434139822775176,
+          "mean_r": 0.5064452173817802
+        }
+      }
+    },
+    "curated_panel_forced_only": {
+      "n_genes": 51,
+      "models": {
+        "ridge_cv_tuned": {
+          "median_r": 0.3889093786125846,
+          "mean_r": 0.382675861803124
+        },
+        "edge_aware_transformer": {
+          "median_r": 0.3854953424939671,
+          "mean_r": 0.37384196620596255
+        },
+        "gated_attention_mil": {
+          "median_r": 0.3579185712219217,
+          "mean_r": 0.3606846579842467
+        },
+        "patch_gcn_network": {
+          "median_r": 0.39368218563792645,
+          "mean_r": 0.3844035431540918
+        }
+      }
+    },
+    "overlap_with_pure_top_n": {
+      "n_genes": 949,
+      "models": {
+        "ridge_cv_tuned": {
+          "median_r": 0.3057904351694915,
+          "mean_r": 0.31684444351528185
+        },
+        "edge_aware_transformer": {
+          "median_r": 0.36298792964843224,
+          "mean_r": 0.3513550952117048
+        },
+        "gated_attention_mil": {
+          "median_r": 0.3266941650139225,
+          "mean_r": 0.3267049632737457
+        },
+        "patch_gcn_network": {
+          "median_r": 0.37386084409624276,
+          "mean_r": 0.354797191956876
+        }
+      }
+    }
+  },
+  "cd68_mpdu1_star_audit": {
+    "CD68": {
+      "found": true,
+      "n_patients": 458,
+      "unstranded_median": 1.0,
+      "unstranded_mean": 1.9912663755458515,
+      "unstranded_pct_zero": 26.419213973799128,
+      "stranded_first_median": 11.0,
+      "stranded_first_mean": 12.611353711790393,
+      "stranded_first_pct_zero": 0.6550218340611353,
+      "stranded_second_median": 10.0,
+      "stranded_second_mean": 11.62227074235808,
+      "stranded_second_pct_zero": 3.711790393013101,
+      "tpm_unstranded_median": 0.06434999999999999,
+      "tpm_unstranded_mean": 0.08644541484716158,
+      "tpm_unstranded_pct_zero": 26.419213973799128
+    },
+    "MPDU1": {
+      "found": true,
+      "n_patients": 458,
+      "unstranded_median": 1939.0,
+      "unstranded_mean": 2162.1768558951967,
+      "unstranded_pct_zero": 0.0,
+      "stranded_first_median": 1149.5,
+      "stranded_first_mean": 1249.9301310043668,
+      "stranded_first_pct_zero": 0.0,
+      "stranded_second_median": 1175.5,
+      "stranded_second_mean": 1293.6965065502184,
+      "stranded_second_pct_zero": 0.0,
+      "tpm_unstranded_median": 57.26475,
+      "tpm_unstranded_mean": 60.792797161572054,
+      "tpm_unstranded_pct_zero": 0.0
+    },
+    "CD68_median_tpm_rank_across_all_gencode_genes": 26782.5,
+    "genomic_orientation_note": "Both CD68 (ENSG00000129226, chr17:7,579,510-7,582,515) and MPDU1 (ENSG00000129255, chr17:7,583,214-7,594,419) sit on the same (+) sense strand; overlapping/readthrough GENCODE transcripts cause STAR --quantMode GeneCounts ambiguity (N_ambiguous), collapsing CD68 counts in both unstranded and stranded columns."
+  },
+  "autosomal_sensitivity": {
+    "n_annotated_genes": 999,
+    "n_autosomal": 951,
+    "n_non_autosomal_xy_mt": 48,
+    "non_autosomal_symbols": [
+      "RPS4Y1",
+      "CLDN2",
+      "DDX3Y",
+      "EIF1AY",
+      "PCSK1N",
+      "CAPN6",
+      "MAGEA3",
+      "MAP7D2",
+      "BEX2",
+      "XPNPEP2",
+      "MAGEA6",
+      "HS6ST2",
+      "NOX1",
+      "KDM5D",
+      "SLC38A5",
+      "SLC6A14",
+      "TMSB4Y",
+      "MAGEB17",
+      "GPR143",
+      "ARSL",
+      "OTC",
+      "BEX5",
+      "GPC3",
+      "CHRDL1",
+      "L1CAM",
+      "ARHGAP4",
+      "BGN",
+      "MXRA5",
+      "MAOB",
+      "VSIG4",
+      "MAGEA12",
+      "GSPT2",
+      "RTL8A",
+      "SRPX2",
+      "CSAG1",
+      "RPL39",
+      "CYBB",
+      "NXF3",
+      "ZFY",
+      "SLC6A8",
+      "SYTL5",
+      "UTY",
+      "ACE2",
+      "BEX3",
+      "GYG2",
+      "HMGN5",
+      "BEX4",
+      "FLNA"
+    ],
+    "models": {
+      "ridge_cv_tuned": {
+        "all_median_r": 0.30864269507073827,
+        "autosomal_median_r": 0.31491340591933326
+      },
+      "edge_aware_transformer": {
+        "all_median_r": 0.36414980586569745,
+        "autosomal_median_r": 0.3677250871113877
+      },
+      "gated_attention_mil": {
+        "all_median_r": 0.3296650029496657,
+        "autosomal_median_r": 0.3330754678288517
+      }
+    },
+    "ridge_cv_autosomal_refit": {
+      "mean_pearson_r": 0.3247941162692689,
+      "median_pearson_r": 0.31491340591933326,
+      "mean_spearman_rho": 0.3243193335085308,
+      "median_spearman_rho": 0.32187910069110315,
+      "significant_genes_fdr05": 636,
+      "significant_genes_pearson_fdr05": 636,
+      "mean_r2": 0.11039915117436144,
+      "median_r2": 0.07027048249268886,
+      "pct_r2_gt_0": 73.39642481598318,
+      "mean_mse": 2.1653686398900547,
+      "median_mse": 1.7776510240991417,
+      "median_ols_slope": 0.8571837828807163,
+      "mean_ols_slope": 0.869484391610589
+    }
+  },
+  "target_scaling_sensitivity": {
+    "ridge_cv_log2_tpm_p1": {
+      "mean_pearson_r": 0.3202018458479618,
+      "median_pearson_r": 0.3086426950707383,
+      "mean_spearman_rho": 0.32004795164309907,
+      "median_spearman_rho": 0.3099466363397778,
+      "significant_genes_fdr05": 658,
+      "significant_genes_pearson_fdr05": 656,
+      "mean_r2": 0.07588829706614807,
+      "median_r2": 0.06790051579219908,
+      "pct_r2_gt_0": 72.0,
+      "mean_mse": 2.1681536238060186,
+      "median_mse": 1.775799213543749,
+      "median_ols_slope": 0.8577505198495092,
+      "mean_ols_slope": 0.866587428149605
+    },
+    "ridge_cv_train_zscore": {
+      "mean_pearson_r": 0.32020184557873455,
+      "median_pearson_r": 0.3086426778016182,
+      "mean_spearman_rho": 0.32004915664665123,
+      "median_spearman_rho": 0.3099466363397778,
+      "significant_genes_fdr05": 658,
+      "significant_genes_pearson_fdr05": 656,
+      "mean_r2": 0.07588829330846633,
+      "median_r2": 0.06790050895248528,
+      "pct_r2_gt_0": 72.0,
+      "mean_mse": 0.8716356715335926,
+      "median_mse": 0.855324724957687,
+      "median_ols_slope": 0.8577506139718621,
+      "mean_ols_slope": 0.866587419218111
+    }
+  },
+  "camera_vif_enrichment": {
+    "edge_aware_transformer": [
+      {
+        "gene_set": "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",
+        "n_genes": 8,
+        "mean_in": 0.5983505160532093,
+        "mean_out": 0.3505192757096636,
+        "delta": 0.2478312403435457,
+        "mean_intergene_corr": 0.7115253527394874,
+        "vif": 5.9806774691764115,
+        "t_stat": 1.6092567983971535,
+        "p_value": 0.05393822602720588,
+        "q_value": 0.4974844313606726
+      },
+      {
+        "gene_set": "DOMAIN_C_Desmoplastic Stroma",
+        "n_genes": 4,
+        "mean_in": 0.5988782801949478,
+        "mean_out": 0.3515124623610764,
+        "delta": 0.2473658178338714,
+        "mean_intergene_corr": 0.7944717071480795,
+        "vif": 3.3834151214442385,
+        "t_stat": 1.504387285216074,
+        "p_value": 0.06639903253473284,
+        "q_value": 0.4974844313606726
+      },
+      {
+        "gene_set": "DOMAIN_D_Angiogenesis / Vasculature",
+        "n_genes": 3,
+        "mean_in": 0.5011957754607028,
+        "mean_out": 0.35205450181146425,
+        "delta": 0.14914127364923857,
+        "mean_intergene_corr": 0.3064302872472468,
+        "vif": 1.6128605744944937,
+        "t_stat": 1.1341640828866864,
+        "p_value": 0.128499037848144,
+        "q_value": 0.4974844313606726
+      },
+      {
+        "gene_set": "HALLMARK_INTERFERON_GAMMA_RESPONSE",
+        "n_genes": 6,
+        "mean_in": 0.48921463514665087,
+        "mean_out": 0.3516766980095896,
+        "delta": 0.13753793713706125,
+        "mean_intergene_corr": 0.6559613088230627,
+        "vif": 4.2798065441153135,
+        "t_stat": 0.9088967248399815,
+        "p_value": 0.1818120378196145,
+        "q_value": 0.4974844313606726
+      },
+      {
+        "gene_set": "DOMAIN_Checkpoint_Immune Checkpoint & Immunotherapy",
+        "n_genes": 3,
+        "mean_in": 0.4963115059719683,
+        "mean_out": 0.3520691987106279,
+        "delta": 0.1442423072613404,
+        "mean_intergene_corr": 0.7034604082311239,
+        "vif": 2.4069208164622475,
+        "t_stat": 0.8981368691548482,
+        "p_value": 0.18466460385983527,
+        "q_value": 0.4974844313606726
+      },
+      {
+        "gene_set": "HALLMARK_ANGIOGENESIS",
+        "n_genes": 7,
+        "mean_in": 0.480389405501473,
+        "mean_out": 0.35160040261218695,
+        "delta": 0.12878900288928607,
+        "mean_intergene_corr": 0.5924776410974691,
+        "vif": 4.554865846584815,
+        "t_stat": 0.891057060919803,
+        "p_value": 0.18655666176025223,
+        "q_value": 0.4974844313606726
+      },
+      {
+        "gene_set": "HALLMARK_INFLAMMATORY_RESPONSE",
+        "n_genes": 8,
+        "mean_in": 0.4406908678242324,
+        "mean_out": 0.35179072448570375,
+        "delta": 0.08890014333852864,
+        "mean_intergene_corr": 0.679032528466622,
+        "vif": 5.753227699266354,
+        "t_stat": 0.5846315638978135,
+        "p_value": 0.2794638082707875,
+        "q_value": 0.6387744189046571
+      },
+      {
+        "gene_set": "HALLMARK_ALLOGRAFT_REJECTION",
+        "n_genes": 7,
+        "mean_in": 0.4061317311925489,
+        "mean_out": 0.3521238706083224,
+        "delta": 0.05400786058422652,
+        "mean_intergene_corr": 0.5904660837127952,
+        "vif": 4.542796502276771,
+        "t_stat": 0.37360696559924,
+        "p_value": 0.35438804972538934,
+        "q_value": 0.6400853250441976
+      },
+      {
+        "gene_set": "DOMAIN_A_Immune Infiltration",
+        "n_genes": 7,
+        "mean_in": 0.40220733247955925,
+        "mean_out": 0.3521515350504079,
+        "delta": 0.05005579742915134,
+        "mean_intergene_corr": 0.5398082473274789,
+        "vif": 4.238849483964874,
+        "t_stat": 0.3584318137047985,
+        "p_value": 0.36004799533736115,
+        "q_value": 0.6400853250441976
+      },
+      {
+        "gene_set": "HALLMARK_E2F_TARGETS",
+        "n_genes": 7,
+        "mean_in": 0.3295002823814264,
+        "mean_out": 0.3526640721608681,
+        "delta": -0.023163789779441668,
+        "mean_intergene_corr": 0.4420639923679988,
+        "vif": 3.652383954207993,
+        "t_stat": -0.1786269918364696,
+        "p_value": 0.5708665736552023,
+        "q_value": 0.7386533541606541
+      },
+      {
+        "gene_set": "HALLMARK_HYPOXIA",
+        "n_genes": 6,
+        "mean_in": 0.33238847470528504,
+        "mean_out": 0.3526233347929379,
+        "delta": -0.02023486008765285,
+        "mean_intergene_corr": 0.18461816910052858,
+        "vif": 1.923090845502643,
+        "t_stat": -0.19896746734711224,
+        "p_value": 0.5788356401565988,
+        "q_value": 0.7386533541606541
+      },
+      {
+        "gene_set": "DOMAIN_B_Tumor Proliferation",
+        "n_genes": 3,
+        "mean_in": 0.3190944841130204,
+        "mean_out": 0.3526024495286589,
+        "delta": -0.033507965415638497,
+        "mean_intergene_corr": 0.37495053237792897,
+        "vif": 1.749901064755858,
+        "t_stat": -0.24441154738981427,
+        "p_value": 0.5965188308146647,
+        "q_value": 0.7386533541606541
+      },
+      {
+        "gene_set": "HALLMARK_G2M_CHECKPOINT",
+        "n_genes": 7,
+        "mean_in": 0.31887947407483125,
+        "mean_out": 0.3527389419072388,
+        "delta": -0.033859467832407564,
+        "mean_intergene_corr": 0.47767835985682794,
+        "vif": 3.8660701591409676,
+        "t_stat": -0.25381819132098676,
+        "p_value": 0.6001558502555315,
+        "q_value": 0.7386533541606541
+      },
+      {
+        "gene_set": "HALLMARK_APOPTOSIS",
+        "n_genes": 7,
+        "mean_in": 0.288856931327022,
+        "mean_out": 0.35295058118139255,
+        "delta": -0.06409364985437055,
+        "mean_intergene_corr": 0.1388687595036939,
+        "vif": 1.8332125570221633,
+        "t_stat": -0.6972484525736008,
+        "p_value": 0.7570951458105895,
+        "q_value": 0.8112460052034045
+      },
+      {
+        "gene_set": "HALLMARK_MYC_TARGETS_V1",
+        "n_genes": 6,
+        "mean_in": 0.2713213862650422,
+        "mean_out": 0.352991949008875,
+        "delta": -0.08167056274383278,
+        "mean_intergene_corr": 0.2953114056094866,
+        "vif": 2.476557028047433,
+        "t_stat": -0.7083171322546377,
+        "p_value": 0.7605431298781917,
+        "q_value": 0.8112460052034045
+      },
+      {
+        "gene_set": "DOMAIN_E_Apoptosis / Cell Death",
+        "n_genes": 3,
+        "mean_in": 0.2200118680194998,
+        "mean_out": 0.3529005918037647,
+        "delta": -0.13288872378426492,
+        "mean_intergene_corr": 0.06849620733631756,
+        "vif": 1.1369924146726351,
+        "t_stat": -1.202883950129338,
+        "p_value": 0.8853467408493784,
+        "q_value": 0.8853467408493784
+      }
+    ],
+    "ridge_cv_tuned": [
+      {
+        "gene_set": "HALLMARK_EPITHELIAL_MESENCHYMAL_TRANSITION",
+        "n_genes": 8,
+        "mean_in": 0.6698453940779591,
+        "mean_out": 0.31738213981384894,
+        "delta": 0.3524632542641101,
+        "mean_intergene_corr": 0.7115253527394874,
+        "vif": 5.9806774691764115,
+        "t_stat": 1.9385236618272446,
+        "p_value": 0.026420527299264432,
+        "q_value": 0.23281679699488309
+      },
+      {
+        "gene_set": "DOMAIN_C_Desmoplastic Stroma",
+        "n_genes": 4,
+        "mean_in": 0.6872980127214903,
+        "mean_out": 0.318727564053289,
+        "delta": 0.36857044866820127,
+        "mean_intergene_corr": 0.7944717071480795,
+        "vif": 3.3834151214442385,
+        "t_stat": 1.8963361527584552,
+        "p_value": 0.029102099624360386,
+        "q_value": 0.23281679699488309
+      },
+      {
+        "gene_set": "DOMAIN_D_Angiogenesis / Vasculature",
+        "n_genes": 3,
+        "mean_in": 0.5669226394937932,
+        "mean_out": 0.3194594562983755,
+        "delta": 0.24746318319541766,
+        "mean_intergene_corr": 0.3064302872472468,
+        "vif": 1.6128605744944937,
+        "t_stat": 1.5901154699561089,
+        "p_value": 0.05606274167775638,
+        "q_value": 0.24007520805879154
+      },
+      {
+        "gene_set": "HALLMARK_ANGIOGENESIS",
+        "n_genes": 7,
+        "mean_in": 0.5837861154827485,
+        "mean_out": 0.3183437492845746,
+        "delta": 0.2654423661981739,
+        "mean_intergene_corr": 0.5924776410974691,
+        "vif": 4.554865846584815,
+        "t_stat": 1.5559475557968692,
+        "p_value": 0.060018802014697885,
+        "q_value": 0.24007520805879154
+      },
+      {
+        "gene_set": "HALLMARK_INFLAMMATORY_RESPONSE",
+        "n_genes": 8,
+        "mean_in": 0.44323898199745626,
+        "mean_out": 0.3192096108790142,
+        "delta": 0.12402937111844203,
+        "mean_intergene_corr": 0.679032528466622,
+        "vif": 5.753227699266354,
+        "t_stat": 0.6887709401356222,
+        "p_value": 0.24556375407481013,
+        "q_value": 0.5631109507903784
+      },
+      {
+        "gene_set": "DOMAIN_Checkpoint_Immune Checkpoint & Immunotherapy",
+        "n_genes": 3,
+        "mean_in": 0.4469152729337284,
+        "mean_out": 0.31982056171430356,
+        "delta": 0.12709471121942484,
+        "mean_intergene_corr": 0.7034604082311239,
+        "vif": 2.4069208164622475,
+        "t_stat": 0.667720886724195,
+        "p_value": 0.2522330742210551,
+        "q_value": 0.5631109507903784
+      },
+      {
+        "gene_set": "HALLMARK_ALLOGRAFT_REJECTION",
+        "n_genes": 7,
+        "mean_in": 0.4261208871819822,
+        "mean_out": 0.3194551859392627,
+        "delta": 0.10666570124271951,
+        "mean_intergene_corr": 0.5904660837127952,
+        "vif": 4.542796502276771,
+        "t_stat": 0.623208017769928,
+        "p_value": 0.2666451118679801,
+        "q_value": 0.5631109507903784
+      },
+      {
+        "gene_set": "HALLMARK_INTERFERON_GAMMA_RESPONSE",
+        "n_genes": 6,
+        "mean_in": 0.40922161128331164,
+        "mean_out": 0.3196645031994587,
+        "delta": 0.08955710808385292,
+        "mean_intergene_corr": 0.6559613088230627,
+        "vif": 4.2798065441153135,
+        "t_stat": 0.4989583681034893,
+        "p_value": 0.3089593365563108,
+        "q_value": 0.5631109507903784
+      },
+      {
+        "gene_set": "DOMAIN_A_Immune Infiltration",
+        "n_genes": 7,
+        "mean_in": 0.394395171136746,
+        "mean_out": 0.31967883147029663,
+        "delta": 0.07471633966644936,
+        "mean_intergene_corr": 0.5398082473274789,
+        "vif": 4.238849483964874,
+        "t_stat": 0.45169259303880605,
+        "p_value": 0.32579429907464647,
+        "q_value": 0.5631109507903784
+      },
+      {
+        "gene_set": "HALLMARK_E2F_TARGETS",
+        "n_genes": 7,
+        "mean_in": 0.37818638895538914,
+        "mean_out": 0.3197930927746969,
+        "delta": 0.05839329618069222,
+        "mean_intergene_corr": 0.4420639923679988,
+        "vif": 3.652383954207993,
+        "t_stat": 0.38018540526754235,
+        "p_value": 0.3519443442439865,
+        "q_value": 0.5631109507903784
+      },
+      {
+        "gene_set": "DOMAIN_B_Tumor Proliferation",
+        "n_genes": 3,
+        "mean_in": 0.3367588622251069,
+        "mean_out": 0.3201520253372984,
+        "delta": 0.016606836887808507,
+        "mean_intergene_corr": 0.37495053237792897,
+        "vif": 1.749901064755858,
+        "t_stat": 0.102246346345456,
+        "p_value": 0.4592908404436493,
+        "q_value": 0.6358557450555369
+      },
+      {
+        "gene_set": "HALLMARK_G2M_CHECKPOINT",
+        "n_genes": 7,
+        "mean_in": 0.32930013811575953,
+        "mean_out": 0.3201377088430528,
+        "delta": 0.009162429272706718,
+        "mean_intergene_corr": 0.47767835985682794,
+        "vif": 3.8660701591409676,
+        "t_stat": 0.057970642625203996,
+        "p_value": 0.47689180879165266,
+        "q_value": 0.6358557450555369
+      },
+      {
+        "gene_set": "HALLMARK_MYC_TARGETS_V1",
+        "n_genes": 6,
+        "mean_in": 0.2894512603764141,
+        "mean_out": 0.3203874630640879,
+        "delta": -0.030936202687673775,
+        "mean_intergene_corr": 0.2953114056094866,
+        "vif": 2.476557028047433,
+        "t_stat": -0.22635675006650094,
+        "p_value": 0.5895148426965835,
+        "q_value": 0.7225040513748874
+      },
+      {
+        "gene_set": "HALLMARK_HYPOXIA",
+        "n_genes": 6,
+        "mean_in": 0.2797562829378621,
+        "mean_out": 0.3204459840546626,
+        "delta": -0.040689701116800536,
+        "mean_intergene_corr": 0.18461816910052858,
+        "vif": 1.923090845502643,
+        "t_stat": -0.33775625118880115,
+        "p_value": 0.6321910449530265,
+        "q_value": 0.7225040513748874
+      },
+      {
+        "gene_set": "HALLMARK_APOPTOSIS",
+        "n_genes": 7,
+        "mean_in": 0.22833010995745837,
+        "mean_out": 0.32084948144839837,
+        "delta": -0.09251937149094,
+        "mean_intergene_corr": 0.1388687595036939,
+        "vif": 1.8332125570221633,
+        "t_stat": -0.8497768619432474,
+        "p_value": 0.802173519373924,
+        "q_value": 0.8556517539988523
+      },
+      {
+        "gene_set": "DOMAIN_E_Apoptosis / Cell Death",
+        "n_genes": 3,
+        "mean_in": 0.13190009530682095,
+        "mean_out": 0.32076845091478573,
+        "delta": -0.18886835560796478,
+        "mean_intergene_corr": 0.06849620733631756,
+        "vif": 1.1369924146726351,
+        "t_stat": -1.4436370074189788,
+        "p_value": 0.9254225347535258,
+        "q_value": 0.9254225347535258
+      }
+    ]
+  }
+}
