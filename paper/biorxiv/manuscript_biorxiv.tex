@@ -11,7 +11,6 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{setspace}
-\usepackage{fancyhdr}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{microtype}
 \usepackage{xcolor}
@@ -21,21 +20,14 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
 
-\pagestyle{fancy}
-\fancyhf{}
-\lhead{\footnotesize\textit{PathoTx-Bench: Leakage-Free WSI-to-RNA Benchmark}}
-\rhead{\footnotesize\textit{Meghadri (v2.0 Preprint)}}
-\cfoot{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\pagestyle{plain}
 
 \begin{document}
 
 % =========================================================================
-% PREPRINT HEADER / TITLE BLOCK
+% TITLE BLOCK
 % =========================================================================
-\thispagestyle{plain}
 \begin{flushleft}
-{\footnotesize\bfseries bioRxiv / BMC Bioinformatics PREPRINT (v2.0) \quad|\quad Computational Pathology \& Multi-Omics Benchmarking}\\[0.5em]
 {\LARGE\bfseries PathoTx-Bench: Leakage-Free, Multi-Tissue Benchmarking of Whole-Slide Image-to-Transcriptome Prediction Across Linear Baselines, Spatial Transformers, and Foundation Encoders\par}
 \vspace{0.9em}
 {\large Sri Harsha Meghadri\textsuperscript{1,*}}\\[0.4em]
