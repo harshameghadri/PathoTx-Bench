@@ -16,7 +16,7 @@
 
 Across **857 aligned TCGA patients** (**1,656 matched $20\times$ WSI bags** across **TCGA-COAD**, **TCGA-LUAD**, and **TCGA-BRCA**), PathoTx-Bench systematically measures:
 - **Pre-analytical data hygiene**: removing **18.1%** (`219 / 1,209`) same-patient tissue-state mismatches, **39.4%** (`394 / 1,000`) non-protein-coding STAR variance artifacts, and diagnosing sense-strand `CD68`/`MPDU1` STAR readthrough overlap (`chr17p13.1`).
-- **Regularized linear anchors & early-stopping discipline**: benchmarking 13 estimators against fast 25-point Generalized Cross-Validation ridge regression (`RidgeCV`), multi-seed stability, fair `MSELoss` controls, unseen-hospital 5-fold `GroupKFold`, and fixed-$T_{\max}=200$ early-stopping dynamics.
+- **Regularized linear anchors & early-stopping discipline**: benchmarking 13 estimators against fast 25-point Generalized Cross-Validation ridge regression (`RidgeCV`), multi-seed stability, fair `MSELoss` controls, unseen-hospital 5-fold `GroupKFold`, and fixed-`T_max=200` early-stopping dynamics.
 - **Molecular, biological, and spatial interpretability**: testing predicted-transcriptome `CMS1–CMS4` NTP concordance, six pre-specified biological domains under BH-FDR (`q < 0.05`), correlation-adjusted **CAMERA-VIF** enrichment, and gene-specific `Input × Grad` spatial attribution verified alongside $20\times$ H&E patch crops and physical scale bars.
 - **Non-pathology ViT controls, 5-fold multi-tissue CV, and fair $2\times$-view controls**: benchmarking **ImageNet ResNet-50**, non-pathology **`facebook/dinov2-base`** (`0` TCGA slides), and pathology **`owkin/phikon`** across COAD-120 exact coordinates and 5-fold outer CV in paired Frozen + FFPE **LUAD (`N=199`)** and **BRCA (`N=200`)** cohorts, plus fair same-modality 2-seed vs. `50/50` Frozen+FFPE ensembles.
 
@@ -73,52 +73,6 @@ marimo run marimo_app.py
 marimo edit notebooks/eda/01_cohort_hygiene_and_cms_eda.py
 marimo edit notebooks/eda/02_model_zoo_and_epoch_ablation_eda.py
 marimo edit notebooks/eda/03_multitissue_and_frozen_vs_ffpe_eda.py
-```
-
----
-
-## Manuscript, Figures & Submission Suite
-
-- **Preprint (bioRxiv / *BMC Bioinformatics* v2.0, inline figures):** [paper/biorxiv/PathoTx_Bench_bioRxiv_Preprint.pdf](paper/biorxiv/PathoTx_Bench_bioRxiv_Preprint.pdf) ([LaTeX source](paper/biorxiv/manuscript_biorxiv.tex))
-- **Journal Line-Numbered Package (`paper/plos_one/`):**
-  - Double-spaced, line-numbered manuscript PDF (text, tables, and figure legends only): [paper/plos_one/PathoTx_Bench_PLOS_ONE_Manuscript.pdf](paper/plos_one/PathoTx_Bench_PLOS_ONE_Manuscript.pdf) ([LaTeX source](paper/plos_one/manuscript_plos_one.tex))
-  - Supporting Information PDF (`S1 Text`, `S1–S3 Tables`, `S1–S6 Figs`): [paper/plos_one/S1_Appendix.pdf](paper/plos_one/S1_Appendix.pdf) ([LaTeX source](paper/plos_one/s1_appendix.tex))
-- **5 Dense Main + 6 Supplementary Figures (`300-DPI PNG` + `Vector PDF` under [paper/figures/](paper/figures/)):**
-  - Main: `fig1_pipeline_and_cohort_audit`, `fig2_coad_benchmark_generalization`, `fig3_cms_subtypes_and_biology`, `fig4_spatial_attribution_and_crops`, `fig5_dinov2_multitissue_cv_and_transfer`
-  - Supplementary: `figS1_loss_calibration_and_forensics` through `figS6_cms_audit_and_multitissue_distributions`
-- **Markdown Mirror, Bibliography & Upload Guide:** [paper/MANUSCRIPT.md](paper/MANUSCRIPT.md), [paper/references.bib](paper/references.bib), [paper/SUBMISSION_CHECKLIST.md](paper/SUBMISSION_CHECKLIST.md)
-
-Reproduce all 11 PNG and vector PDF publication figures directly from committed benchmark JSON/CSV outputs:
-
-```bash
-.venv/bin/python scripts/generate_whitepaper_figures.py
-.venv/bin/pytest -v tests/
-```
-
----
-
-## Repository Layout
-
-```text
-PathoTx-Bench/
-├── main.nf                         # Nextflow DSL2 entrypoint (test, local, docker, singularity, slurm)
-├── nextflow.config                 # Resource labels & container/executor profiles
-├── workflows/pathotx_bench.nf      # End-to-end 11-process benchmarking DAG
-├── modules/local/                  # Modular DSL2 processes (11 stages)
-├── conf/                           # test.config & slurm.config profiles
-├── src/
-│   ├── pathotx/                    # Universal package: io, presets (qc/panels YAML), cli, pipeline
-│   └── models/                     # RidgeCV, ElasticNet, RF, MIL, M2OST, CrossModal, Patch-GCN, Edge-Aware, DINOv2
-├── scripts/                        # Training, multi-tissue benchmarks, spatial heatmaps & figure scripts
-├── notebooks/eda/                  # Three fresh-clone-safe Marimo EDA notebooks
-├── marimo_app.py                   # Six-tab interactive benchmark explorer
-├── examples/                       # Universal samplesheet.csv & YAML config templates
-├── manifests/                      # TCGA COAD, LUAD, and BRCA cohort manifests & paired tables
-├── results/                        # Tracked JSON/CSV benchmark, ablation, CMS, DINOv2 & biology summaries
-├── paper/                          # bioRxiv PDF, PLOS ONE/BMC package, S1 Appendix, 11 PNG+PDF figures, BibTeX
-├── tests/                          # Automated unit, hygiene, Nextflow & figure regression suite (225 tests)
-├── Dockerfile / Singularity.def    # Reproducible runtime containers
-└── pyproject.toml                  # pathotx-bench package specification
 ```
 
 ---
