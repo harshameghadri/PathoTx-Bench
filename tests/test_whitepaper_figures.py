@@ -289,6 +289,17 @@ class TestEndToEndGenerationAndOutputs:
             for sf in stale_figs:
                 assert sf not in txt, f"{rel} still references deleted legacy figure {sf!r}"
 
+        biorxiv_tex = (REPO_ROOT / "paper/biorxiv/manuscript_biorxiv.tex").read_text(encoding="utf-8")
+        for unwanted_hdr in (
+            "bioRxiv / BMC Bioinformatics PREPRINT",
+            "Meghadri (v2.0 Preprint)",
+            "\\lhead",
+            "\\rhead",
+        ):
+            assert unwanted_hdr not in biorxiv_tex, (
+                f"paper/biorxiv/manuscript_biorxiv.tex still contains unwanted header {unwanted_hdr!r}"
+            )
+
         for pdf_rel in (
             "paper/biorxiv/PathoTx_Bench_bioRxiv_Preprint.pdf",
             "paper/plos_one/PathoTx_Bench_PLOS_ONE_Manuscript.pdf",
