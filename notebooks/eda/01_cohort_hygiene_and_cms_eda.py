@@ -64,7 +64,8 @@ def _(Path, json, os, pd):
 
     PROJECT_ROOT, RESULTS_ROOT = _resolve_roots()
     SPLITS_DIR = PROJECT_ROOT / "splits"
-    COAD_DIR = RESULTS_ROOT / "full_cohort_v3"
+    _coad_v4 = RESULTS_ROOT / "full_cohort_v4_20x"
+    COAD_DIR = _coad_v4 if (_coad_v4 / "final_benchmark_report.json").is_file() else (RESULTS_ROOT / "full_cohort_v3")
     CMS_DIR = COAD_DIR / "cms_stratification"
 
     SPLIT_INFO = _safe_json(SPLITS_DIR / "split_info.json")

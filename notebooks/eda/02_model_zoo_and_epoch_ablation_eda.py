@@ -66,7 +66,8 @@ def _(Path, json, np, os, pd):
         return pd.DataFrame()
 
     PROJECT_ROOT, RESULTS_ROOT = _resolve_roots()
-    COAD_DIR = RESULTS_ROOT / "full_cohort_v3"
+    _coad_v4 = RESULTS_ROOT / "full_cohort_v4_20x"
+    COAD_DIR = _coad_v4 if (_coad_v4 / "final_benchmark_report.json").is_file() else (RESULTS_ROOT / "full_cohort_v3")
     EPOCH_DIR = RESULTS_ROOT / "epoch_ablation_v3"
     PHIKON_DIR = RESULTS_ROOT / "phikon_vs_resnet50_benchmark_v2"
 

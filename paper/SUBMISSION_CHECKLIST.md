@@ -1,60 +1,41 @@
-# PathoTx-Bench Submission Checklist (bioRxiv, arXiv, and PLOS ONE)
+# PathoTx-Bench Submission Checklist (*BMC Bioinformatics*, *bioRxiv v2.0*, and *arXiv*)
 
 **Manuscript Title:** PathoTx-Bench: Leakage-Free, Multi-Tissue Benchmarking of Whole-Slide Image-to-Transcriptome Prediction Across Linear Baselines, Spatial Transformers, and Foundation Encoders  
-**Short Running Title (48/50 chars):** `PathoTx-Bench: Leakage-Free WSI-to-RNA Benchmark`  
-**Author:** Sri Harsha Meghadri  
+**Short Running Title:** `PathoTx-Bench: Leakage-Free WSI-to-RNA Benchmark`  
+**Author:** Sri Harsha Meghadri (`harsha@newgenia.com`)  
+**Affiliation:** newGenia (Chrom 1 AB), Hornsbergs Strand 15F, 112 17 Stockholm, Sweden  
+**ORCID:** `0000-0001-8765-5162`  
 **Code Repository:** `https://github.com/harshameghadri/PathoTx-Bench`
 
 ---
 
-## 1. Author & Submission Metadata (Completed)
+## 1. Publication Package Overview (5 Main + 6 Supplementary Figures)
 
-- **Affiliation:** `newGenia (Chrom 1 AB), Hornsbergs Strand 15F, 112 17 Stockholm, Sweden`
-- **Corresponding Author Email:** `harsha@newgenia.com`
-- **ORCID:** `0000-0001-8765-5162`
+All figures are deterministically exported by `scripts/generate_whitepaper_figures.py` as both `300-DPI RGB PNG` (`2,250 px` double-column width) and **vector PDF** under `paper/figures/`:
 
----
+### Main Figures (`Fig 1`–`Fig 5`)
+1. `paper/figures/fig1_pipeline_and_cohort_audit.{png,pdf}` — Pre-analytical contamination audit (`219/1,209` mismatches, `394/1,000` biotypes, `CD68/MPDU1`) & `PathoTx-Bench` Nextflow DSL2 DAG.
+2. `paper/figures/fig2_coad_benchmark_generalization.{png,pdf}` — TCGA-COAD $20\times$ 13-model raincloud leaderboard, compute Pareto & fair-loss controls, hospital-site `TSS` dumbbell + 5-fold `GroupKFold`, 3-seed stability, and fixed-$T_{\max}=200$ epoch ablation across all 6 deep models.
+3. `paper/figures/fig3_cms_subtypes_and_biology.{png,pdf}` — Predicted-transcriptome CMS1–4 NTP concordance, patient-level `CMS1` vs. `CMS4` box + beeswarm contrasts, 6-domain biological validation & 23 markers, and `CAMERA-VIF` enrichment.
+4. `paper/figures/fig4_spatial_attribution_and_crops.{png,pdf}` — Global bag vs. gene-specific $\text{Input} \times \text{Grad}$ focus/entropy, same-slide specificity proof (`TCGA-AZ-4615`) + immune-excluded control (`TCGA-DM-A28E`), and $20\times$ high-mag H&E patch crops with physical `2 mm` / `100 µm` scale bars.
+5. `paper/figures/fig5_dinov2_multitissue_cv_and_transfer.{png,pdf}` — COAD-120 3-backbone exact-coordinate parity (`ResNet-50`, `DINOv2`, `Phikon`) + 5-fold `GroupKFold`, 5-fold outer CV in LUAD ($N=199$) & BRCA ($N=200$) with fair $2\times$-view controls, cross-modality transfer dumbbell, `TwoSlopeNorm(vcenter=0)` `Phikon − ResNet-50` deltas, and cross-tissue biology heatmap.
 
-## 2. PLOS ONE Initial Submission Package (`paper/plos_one/`)
-
-- **Main Manuscript File (PDF or `.docx`):** `paper/plos_one/PathoTx_Bench_PLOS_ONE_Manuscript.pdf`
-  - Double-spaced (`\doublespacing`), continuous line numbers (`\linenumbers`).
-  - Single continuous Abstract ($\le 300$ words, zero citations, zero bullets, zero undefined acronyms).
-  - Introduction contains zero subheadings and zero bullet lists.
-  - Strictly $\le 3$ heading levels; zero embedded images (`\includegraphics` excluded).
-  - Inline `Tables 1–3`, inline `Fig 1–Fig 7` legends (`Fig X. Declarative sentence. (A) ...`), Vancouver numbered references (`references.bib`), and mandatory Back-Matter sections (`Acknowledgments`, `Author Contributions` CRediT roles, `Competing Interests`, `Funding`, `Data and Code Availability`, `Supporting Information` captions).
-- **Separate 300-DPI LZW TIFF Figure Uploads (`paper/plos_one/figures/`):**
-  - `Fig1.tif` — Overview of cohort audit, leakage-free workflow, and principal benchmark outcomes
-  - `Fig2.tif` — TCGA-COAD 13-model leaderboard and 25-hospital TSS generalization
-  - `Fig3.tif` — Temporal early-stopping ablation and CMS1–CMS4 stratification
-  - `Fig4.tif` — TCGA-COAD 6-domain biological validation and Hallmark enrichment
-  - `Fig5.tif` — Gene-specific Input × Grad spatial attribution
-  - `Fig6.tif` — Multi-tissue Frozen vs. FFPE factorial, 50/50 ensembles, and cross-modality transfer
-  - `Fig7.tif` — Paired Phikon minus ResNet-50 Wilcoxon deltas and 9-arm 6-domain biological heatmap
-- **Supporting Information Uploads:**
-  - `paper/plos_one/S1_Appendix.pdf` (contains `S1 Text`, `S1 Table`, `S2 Table`, `S3 Table`, and `S1 Fig`)
-  - `paper/plos_one/figures/S1_Fig.tif` (standalone 300-DPI LZW TIFF for `S1 Fig`, if requested separately by PLOS Editorial Manager)
-- **Reporting & Licensing Compliance:**
-  - **License:** PLOS ONE applies Creative Commons Attribution (**CC BY 4.0**) upon publication.
-  - **Reporting Guidelines:** Attach completed **CLAIM** (Checklist for Artificial Intelligence in Medical Imaging) and/or **TRIPOD+AI** reporting checklists as optional editorial review files if requested by the handling editor.
-  - **Archival DOI (Zenodo):** Mint a release tag (`v1.0.0`) on `https://github.com/harshameghadri/PathoTx-Bench` via Zenodo before final acceptance and add the resulting `10.5281/zenodo.XXXXXXX` DOI to **Data and Code Availability**.
+### Supplementary Figures (`S1 Fig`–`S6 Fig`, embedded in `paper/plos_one/S1_Appendix.pdf`)
+1. `paper/figures/figS1_loss_calibration_and_forensics.{png,pdf}` — Fair-loss calibration & transcriptomics sensitivity controls.
+2. `paper/figures/figS2_epoch_ablation_all6_models.{png,pdf}` — Complete $2 \times 3$ small-multiple learning curves across all 6 deep architectures (`45`, `100`, `200` budgets).
+3. `paper/figures/figS3_coad_gene_concordance_and_scatters.{png,pdf}` — `Patch-GCN` vs. `RidgeCV` per-gene scatter & 6-domain predicted-vs-observed scatter diagnostics.
+4. `paper/figures/figS4_global_attention_gallery.{png,pdf}` — Extended global bag attention maps with physical `2 mm` scale bars.
+5. `paper/figures/figS5_gene_attribution_full_gallery.{png,pdf}` — Complete 5-slide × 3-gene $\text{Input} \times \text{Grad}$ spatial gallery.
+6. `paper/figures/figS6_cms_audit_and_multitissue_distributions.{png,pdf}` — Cohort PanCanAtlas CMS cross-tabs & LUAD/BRCA 5-fold OOF backbone gain distributions.
 
 ---
 
-## 3. bioRxiv Preprint Upload (`paper/biorxiv/`)
+## 2. *bioRxiv v2.0* & *BMC Bioinformatics* Submission Package
 
-- **Primary Manuscript PDF:** `paper/biorxiv/PathoTx_Bench_bioRxiv_Preprint.pdf`
-  - Single-column 1.15-spaced layout embedding all 7 main figures (`Fig 1–Fig 7`) and `Tables 1–3`.
-- **Supplementary File:** `paper/plos_one/S1_Appendix.pdf` (upload as Supplementary Material).
-- **bioRxiv Subject Area:** *Bioinformatics* or *Cancer Biology* (Article Type: *New Results*).
-- **License Selection:** **CC BY 4.0** (matching PLOS ONE compatibility).
-- **Metadata:** Paste plain-text Abstract (`<= 300` words), complete author ORCID and affiliation, declare no competing interests and no external funding, and link `https://github.com/harshameghadri/PathoTx-Bench`.
-
----
-
-## 4. arXiv Cross-List Submission (`q-bio.GN` / `cs.CV`)
-
-- **Primary Category:** `q-bio.GN` (Genomics) or `cs.CV` (Computer Vision and Pattern Recognition); cross-list the complementary category.
-- **Source Bundle (`.tar.gz`):** Include `biorxiv/manuscript_biorxiv.tex`, `references.bib`, `plos_one/s1_appendix.tex`, and `figures/*.png` (adjusting relative `../figures/` and `../references` paths to `./` inside a flat tarball if uploading raw LaTeX sources to arXiv).
-- **Compile Check:** Verify `pdflatex` + `bibtex` + `pdflatex` x2 builds with 0 undefined references/citations and 0 overfull warnings.
-- **License:** **CC BY 4.0** (compatible with bioRxiv and PLOS ONE).
+- **Preprint PDF (`19 pages`, inline figures):** `paper/biorxiv/PathoTx_Bench_bioRxiv_Preprint.pdf` (`paper/biorxiv/manuscript_biorxiv.tex`)
+- **Double-Spaced Line-Numbered Journal Manuscript PDF (without inline images):** `paper/plos_one/PathoTx_Bench_PLOS_ONE_Manuscript.pdf` (`paper/plos_one/manuscript_plos_one.tex`)
+- **Supporting Information PDF (`S1 Text`, `S1–S3 Tables`, `S1–S6 Figs`):** `paper/plos_one/S1_Appendix.pdf` (`paper/plos_one/s1_appendix.tex`)
+- **Separate High-Resolution Figures for Journal Portal Upload:** Vector PDFs `paper/figures/fig1_*.pdf`–`fig5_*.pdf` (and `300-DPI PNG` mirrors)
+- **BioRxiv Subject Area:** *Bioinformatics* or *Cancer Biology* (Article Type: *New Results*) | **License:** CC BY 4.0
+- **arXiv Categories (`q-bio.GN` / `cs.CV`):** Upload flat source archive containing `manuscript_biorxiv.tex`, `references.bib`, `s1_appendix.tex`, and `fig*.png`/`fig*.pdf`.
+- **GitHub Release & Zenodo DOI:** Tag `v2.0.0` on `https://github.com/harshameghadri/PathoTx-Bench` so Zenodo mints a permanent archival DOI for **Data and Code Availability**.
