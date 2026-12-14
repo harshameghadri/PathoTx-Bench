@@ -7,13 +7,11 @@
 
 ---
 
-## 1. Title-Page Placeholders to Complete Before Upload
+## 1. Author & Submission Metadata (Completed)
 
-Before uploading to bioRxiv, arXiv, or PLOS ONE Editorial Manager, replace the three bracketed placeholders in `plos_one/manuscript_plos_one.tex` and `biorxiv/manuscript_biorxiv.tex`:
-
-1. `[Department, Institution, City, Country]` — Author affiliation address.
-2. `[corresponding-email@institution.edu]` — Corresponding author institutional email address.
-3. `[ORCID: 0000-0000-0000-0000]` — Verified 16-digit ORCID identifier.
+- **Affiliation:** `newGenia (Chrom 1 AB), Hornsbergs Strand 15F, 112 17 Stockholm, Sweden`
+- **Corresponding Author Email:** `harsha@newgenia.com`
+- **ORCID:** `0000-0001-8765-5162`
 
 ---
 
