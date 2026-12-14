@@ -99,7 +99,8 @@ def _(Path, json, np, os, pd):
 
     PROJECT_ROOT, RESULTS_ROOT = _resolve_roots()
     MT_DIR = RESULTS_ROOT / "multitissue_v1"
-    COAD_DIR = RESULTS_ROOT / "full_cohort_v3"
+    _coad_v4 = RESULTS_ROOT / "full_cohort_v4_20x"
+    COAD_DIR = _coad_v4 if (_coad_v4 / "final_benchmark_report.json").is_file() else (RESULTS_ROOT / "full_cohort_v3")
     MANIFESTS_DIR = PROJECT_ROOT / "manifests"
 
     MULTITISSUE_SUMMARY = _safe_json(MT_DIR / "multitissue_benchmark_summary.json")

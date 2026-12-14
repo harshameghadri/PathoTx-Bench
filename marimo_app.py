@@ -44,11 +44,11 @@ def _(Path, json, np, os, pd):
             cand = Path(env_val).expanduser().resolve()
             if (cand / "results").is_dir():
                 return cand, cand / "results"
-            if (cand / "full_cohort_v3").is_dir() or cand.name == "results":
+            if (cand / "full_cohort_v4_20x").is_dir() or (cand / "full_cohort_v3").is_dir() or cand.name == "results":
                 return cand.parent, cand
             return cand, cand / "results"
         cwd = Path.cwd()
-        if (cwd / "results" / "full_cohort_v3").is_dir() or ((cwd / "results").is_dir() and (cwd / "splits").is_dir()):
+        if (cwd / "results" / "full_cohort_v4_20x").is_dir() or (cwd / "results" / "full_cohort_v3").is_dir() or ((cwd / "results").is_dir() and (cwd / "splits").is_dir()):
             return cwd.resolve(), (cwd / "results").resolve()
         proj = Path(__file__).resolve().parent
         return proj, proj / "results"
@@ -120,7 +120,8 @@ def _(Path, json, np, os, pd):
         CMS_DIR = RESULTS_ROOT / "subtypes"
         HEATMAP_DIR = RESULTS_ROOT / "attention_heatmaps"
     else:
-        COAD_DIR = RESULTS_ROOT / "full_cohort_v3"
+        _coad_v4 = RESULTS_ROOT / "full_cohort_v4_20x"
+        COAD_DIR = _coad_v4 if (_coad_v4 / "final_benchmark_report.json").is_file() else (RESULTS_ROOT / "full_cohort_v3")
         HYP_DIR = COAD_DIR / "hypothesis_validation"
         CMS_DIR = COAD_DIR / "cms_stratification"
         HEATMAP_DIR = COAD_DIR / "attention_heatmaps"

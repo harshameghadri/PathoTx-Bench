@@ -270,3 +270,31 @@ class TestEndToEndGenerationAndOutputs:
                 assert dpi[0] == pytest.approx(300.0, abs=0.5)
                 assert dpi[1] == pytest.approx(300.0, abs=0.5)
                 assert im.mode == "RGB"
+
+    def test_public_release_docs_and_tex_have_zero_placeholders_or_broken_figure_refs(self):
+        docs = (
+            "README.md",
+            "paper/MANUSCRIPT.md",
+            "paper/SUBMISSION_CHECKLIST.md",
+            "paper/biorxiv/manuscript_biorxiv.tex",
+            "paper/plos_one/manuscript_plos_one.tex",
+            "paper/plos_one/s1_appendix.tex",
+        )
+        placeholders = ("[Department", "[corresponding-email", "0000-0000-0000-0000")
+        stale_figs = ("fig1_visual_abstract.png", "s1_global_spatial_attention.png", "Fig7.tif")
+        for rel in docs:
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            for ph in placeholders:
+                assert ph not in txt, f"{rel} still contains placeholder {ph!r}"
+            for sf in stale_figs:
+                assert sf not in txt, f"{rel} still references deleted legacy figure {sf!r}"
+
+        for pdf_rel in (
+            "paper/biorxiv/PathoTx_Bench_bioRxiv_Preprint.pdf",
+            "paper/plos_one/PathoTx_Bench_PLOS_ONE_Manuscript.pdf",
+            "paper/plos_one/S1_Appendix.pdf",
+        ):
+            pdf_p = REPO_ROOT / pdf_rel
+            assert pdf_p.is_file(), f"Compiled submission PDF missing: {pdf_rel}"
+            assert pdf_p.stat().st_size > 100_000
+            assert pdf_p.read_bytes()[:5] == b"%PDF-"
