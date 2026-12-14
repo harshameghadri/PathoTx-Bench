@@ -395,8 +395,8 @@ def test_whitepaper_figures_and_marimo_app_smoke(tmp_path: Path, monkeypatch):
     # Whitepaper figure script should resolve directories cleanly and include tuned linear labels
     assert "ridge_cv_tuned" in gwf.MODEL_LABELS
     assert "elastic_net_tuned" in gwf.MODEL_LABELS
-    assert gwf.resolve_cohort_dir().name in {"full_cohort_v2", "full_cohort_v3"}
-    assert gwf.resolve_phikon_dir().name in {"phikon_vs_resnet50_benchmark", "phikon_vs_resnet50_benchmark_v2"}
+    assert gwf.resolve_cohort_dir().name in {"full_cohort_v2", "full_cohort_v3", "full_cohort_v4_20x"}
+    assert gwf.resolve_phikon_dir().name in {"phikon_vs_resnet50_benchmark", "phikon_vs_resnet50_benchmark_v2", "sprint3_coad_parity"}
 
     # Verify Fig 5 & S1 dynamically prefer edge_aware_transformer in fallback mode
     from PIL import Image
@@ -445,13 +445,12 @@ def test_whitepaper_figures_and_marimo_app_smoke(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(gwf, "FIG_DIR", fig_tmp)
     monkeypatch.setattr(gwf, "PLOS_FIG_DIR", plos_tmp)
     gwf.build_fig4_spatial_attention_composite(cohort_tmp, wsi_dir=tmp_path / "missing_wsi")
-    assert (fig_tmp / "s1_global_spatial_attention.png").exists()
-    assert (fig_tmp / "fig5_gene_specific_attribution.png").exists()
-    assert (plos_tmp / "S1_Fig.tif").exists()
-    assert (plos_tmp / "Fig5.tif").exists()
+    assert (fig_tmp / "fig4_spatial_attribution_and_crops.png").exists()
+    assert (fig_tmp / "figS4_global_attention_gallery.png").exists()
+    assert (fig_tmp / "figS5_gene_attribution_full_gallery.png").exists()
 
     # Confirm edge_aware_transformer image (blue-ish) was selected rather than gated_attention_mil (red)
-    comp_im = np.asarray(Image.open(fig_tmp / "s1_global_spatial_attention.png"))
+    comp_im = np.asarray(Image.open(fig_tmp / "figS4_global_attention_gallery.png"))
     assert comp_im[..., 2].mean() > comp_im[..., 0].mean()
 
     # Marimo app must run cleanly end-to-end without exceptions
